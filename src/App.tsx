@@ -3,7 +3,7 @@
  * Authentic Guntur Catering & Worldwide Export by Mr. Parvateesam Viswanadhuni
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FounderStory } from './components/FounderStory';
@@ -17,6 +17,7 @@ import { ReserveDatesBanner } from './components/ReserveDatesBanner';
 import { Footer } from './components/Footer';
 import { FloatingActions } from './components/FloatingActions';
 import { QuoteSuccessModal } from './components/QuoteSuccessModal';
+import { ScrollReveal } from './components/ScrollReveal';
 import { Language } from './data/translations';
 import { CONTACTS } from './data/constants';
 
@@ -25,33 +26,63 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
   const [selectedOccasion, setSelectedOccasion] = useState<string>('Marriages & Reception Banquets');
-  
+
   // Quote modal state
   const [submittedQuote, setSubmittedQuote] = useState<{
     data: QuoteFormData;
     quoteId: string;
   } | null>(null);
 
-  // Scroll listener to update active tab dynamically
+  const manualScrollUntilRef = useRef<number>(0);
+
+  // Scroll listener to update active tab dynamically in matching section order
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 160;
-      // Ordered from bottom to top so that we match the current section accurately
+      if (Date.now() < manualScrollUntilRef.current) {
+        return;
+      }
+
+      // Always default to Home when at the top of the page
+      if (window.scrollY < 40) {
+        setActiveSection('hero');
+        return;
+      }
+
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 120;
+
+      // Only trigger bottom-of-page fallback when user has scrolled down substantially
+      const docHeight = document.documentElement.scrollHeight;
+      const nearBottom =
+        docHeight > window.innerHeight + 200 &&
+        window.scrollY > 200 &&
+        window.innerHeight + window.scrollY >= docHeight - 24;
+
+      if (nearBottom) {
+        setActiveSection('founder-story');
+        return;
+      }
+
+      const activationLine = headerHeight + 100;
+
+      // Ordered from bottom to top of the page
       const sections = [
+        { id: 'founder-story', navId: 'founder-story' },
         { id: 'quote-section', navId: 'quote-section' },
         { id: 'menu-help', navId: 'quote-section' },
         { id: 'occasions', navId: 'occasions' },
+        { id: 'testimonials', navId: 'testimonials' },
         { id: 'worldwide-export', navId: 'worldwide-export' },
         { id: 'specialities', navId: 'specialities' },
-        { id: 'founder-story', navId: 'founder-story' },
         { id: 'hero', navId: 'hero' },
       ];
 
       for (const sec of sections) {
         const el = document.getElementById(sec.id);
         if (el) {
-          const top = el.offsetTop;
-          if (scrollPos >= top) {
+          const measureEl = el.closest('[data-reveal-root]') || el;
+          const rect = measureEl.getBoundingClientRect();
+          if (rect.top <= activationLine && rect.bottom > headerHeight + 20) {
             setActiveSection(sec.navId);
             break;
           }
@@ -60,15 +91,35 @@ export default function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    // Run after layout settles on initial load
+    const timer = window.setTimeout(handleScroll, 50);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const scrollToSection = (sectionId: string) => {
+    manualScrollUntilRef.current = Date.now() + 900;
     setActiveSection(sectionId);
+
+    if (sectionId === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const measureEl = el.closest('[data-reveal-root]') || el;
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 120;
+      const targetTop =
+        measureEl.getBoundingClientRect().top + window.scrollY - headerHeight - 8;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth',
+      });
     }
   };
 
@@ -97,7 +148,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F5] text-[#231A11] flex flex-col relative selection:bg-[#FCD8A5] selection:text-[#864F00]">
+    <div className="min-h-screen bg-[#11100E] text-[#F7F1E5] flex flex-col relative selection:bg-[#D4AF37]/30 selection:text-[#F7DF94]">
       {/* Navigation Header with active tab tracking and cursor pointer */}
       <Navbar
         currentLang={currentLang}
@@ -106,62 +157,82 @@ export default function App() {
         onNavigate={scrollToSection}
       />
 
-      {/* Main Single Page Sections in Scroll */}
-      <main className="flex-1">
-        {/* Screen 1: Hero Section */}
-        <HeroSection
-          currentLang={currentLang}
-          onPlanBudgetClick={() => scrollToSection('quote-section')}
-        />
+      {/* Main Single Page Sections in requested order with bi-directional ScrollReveal */}
+      <main className="flex-1 overflow-x-clip">
+        {/* 1. Home / Hero Section */}
+        <ScrollReveal immediate>
+          <HeroSection
+            currentLang={currentLang}
+            onPlanBudgetClick={() => scrollToSection('quote-section')}
+          />
+        </ScrollReveal>
 
-        {/* Screen 3: Founder Story & Purity */}
-        <FounderStory currentLang={currentLang} />
+        {/* 2. Signature Specialities */}
+        <ScrollReveal>
+          <SignatureSpecialities
+            currentLang={currentLang}
+            selectedDishes={selectedDishes}
+            onToggleDish={handleToggleDish}
+            onInquireDish={handleInquireDish}
+          />
+        </ScrollReveal>
 
-        {/* Screen 4: Signature Specialities */}
-        <SignatureSpecialities
-          currentLang={currentLang}
-          selectedDishes={selectedDishes}
-          onToggleDish={handleToggleDish}
-          onInquireDish={handleInquireDish}
-        />
+        {/* 3. Worldwide Exports */}
+        <ScrollReveal>
+          <WorldwideExport currentLang={currentLang} />
+        </ScrollReveal>
 
-        {/* Screen 6: Worldwide Sweet & Pickle Export */}
-        <WorldwideExport currentLang={currentLang} />
+        {/* 4. Testimonials: Client Experiences & Honest Reviews */}
+        <ScrollReveal>
+          <Testimonials currentLang={currentLang} />
+        </ScrollReveal>
 
-        {/* Screen 5: All Occasions */}
-        <AllOccasions
-          currentLang={currentLang}
-          onSelectOccasion={handleSelectOccasion}
-        />
+        {/* 5. All Occasions */}
+        <ScrollReveal>
+          <AllOccasions
+            currentLang={currentLang}
+            onSelectOccasion={handleSelectOccasion}
+          />
+        </ScrollReveal>
 
-        {/* Screen 7: Dedicated Menu Advisory */}
-        <MenuAdvisory currentLang={currentLang} />
+        {/* Dedicated Menu Advisory leading into Get Quote */}
+        <ScrollReveal>
+          <MenuAdvisory currentLang={currentLang} />
+        </ScrollReveal>
 
-        {/* Verified Google Reviews Testimonials (High to Low with detailed explanations) */}
-        <Testimonials currentLang={currentLang} />
+        {/* 6. Get Quote: Tailored Quote Form */}
+        <ScrollReveal>
+          <QuoteForm
+            currentLang={currentLang}
+            selectedDishes={selectedDishes}
+            initialOccasion={selectedOccasion}
+            onSubmitSuccess={handleQuoteSubmitSuccess}
+          />
+        </ScrollReveal>
 
-        {/* Screen 8: Tailored Quote Form & Live Estimator */}
-        <QuoteForm
-          currentLang={currentLang}
-          selectedDishes={selectedDishes}
-          initialOccasion={selectedOccasion}
-          onSubmitSuccess={handleQuoteSubmitSuccess}
-        />
+        {/* 7. Founder Story (shifted after Get Quote) */}
+        <ScrollReveal>
+          <FounderStory currentLang={currentLang} />
+        </ScrollReveal>
 
-        {/* Screen 9: Reserve Auspicious Dates Early Banner */}
-        <ReserveDatesBanner />
+        {/* Reserve Auspicious Dates Early Banner */}
+        <ScrollReveal>
+          <ReserveDatesBanner />
+        </ScrollReveal>
       </main>
 
-      {/* Screen 10: Rich 4-Column Footer */}
-      <Footer
-        currentLang={currentLang}
-        onNavigateDish={(dish) => {
-          if (!selectedDishes.includes(dish)) {
-            setSelectedDishes(prev => [...prev, dish]);
-          }
-        }}
-        onNavigateSection={scrollToSection}
-      />
+      {/* Rich 4-Column Footer */}
+      <ScrollReveal>
+        <Footer
+          currentLang={currentLang}
+          onNavigateDish={(dish) => {
+            if (!selectedDishes.includes(dish)) {
+              setSelectedDishes(prev => [...prev, dish]);
+            }
+          }}
+          onNavigateSection={scrollToSection}
+        />
+      </ScrollReveal>
 
       {/* Floating Action Buttons (Quote button always available everywhere) */}
       <FloatingActions onQuoteClick={() => scrollToSection('quote-section')} />

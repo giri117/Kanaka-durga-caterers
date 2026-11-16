@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Star, ShieldCheck, Globe, Menu, X, Calendar, Landmark, Mail } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { BrandLogo } from './BrandLogo';
 import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
 
@@ -29,41 +30,56 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isHomeActive = activeSection === 'hero';
   const isSpecialitiesActive = activeSection === 'specialities';
   const isExportActive = activeSection === 'worldwide-export';
+  const isTestimonialsActive = activeSection === 'testimonials';
   const isOccasionsActive = activeSection === 'occasions';
   const isFounderActive = activeSection === 'founder-story';
 
+  const getNavLinkClass = (isActive: boolean) =>
+    `text-[12px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 ${
+      isActive
+        ? 'font-bold text-[#F7DF94] underline decoration-[#D4AF37]'
+        : 'font-medium text-[#D4C8B6] hover:text-[#F7DF94] hover:underline hover:decoration-[#D4AF37]/75'
+    }`;
+
+  const getMobileNavLinkClass = (isActive: boolean) =>
+    `block w-full text-left py-2.5 border-b border-[#2B2419] transition-colors cursor-pointer underline-offset-4 decoration-2 ${
+      isActive
+        ? 'text-[#F7DF94] font-bold underline decoration-[#D4AF37]'
+        : 'font-semibold text-[#D4C8B6] hover:text-[#F7DF94] hover:underline hover:decoration-[#D4AF37]/75'
+    }`;
+
   return (
-    <header className="w-full bg-[#FFF8F5] sticky top-0 z-50 border-b border-[#E9D7C9]/80 shadow-2xs">
+    <header className="w-full bg-[#141210]/95 backdrop-blur-md sticky top-0 z-50 border-b border-[#D4AF37]/25 shadow-md">
       {/* Top Announcement Bar */}
-      <div className="bg-[#FAF6EE] text-[#534436] text-[11px] sm:text-xs py-1.5 px-3 sm:px-6 border-b border-[#E9D7C9]/60">
+      <div className="bg-[#0B0A09] text-[#D4C8B6] text-[11px] sm:text-xs py-1.5 px-3 sm:px-6 border-b border-[#2B2419]">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-1 gap-x-4">
           {/* Left item - with mouseover title and no hidden text */}
           <div
-            className="flex items-center gap-1.5 text-[#534436] font-medium"
+            className="flex items-center gap-1.5 text-[#D4C8B6] font-medium"
             title={t.announcement.est}
           >
-            <Landmark className="w-3.5 h-3.5 text-[#864F00] flex-shrink-0" />
+            <Landmark className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0" />
             <span title={t.announcement.est}>{t.announcement.est}</span>
           </div>
 
           {/* Center items */}
-          <div className="hidden lg:flex items-center gap-3.5 text-[#534436] font-medium">
+          <div className="hidden lg:flex items-center gap-3.5 text-[#D4C8B6] font-medium">
             <span className="flex items-center gap-1" title={t.announcement.worldwide}>
-              <Globe className="w-3.5 h-3.5 text-[#864F00]" />
+              <Globe className="w-3.5 h-3.5 text-[#D4AF37]" />
               {t.announcement.worldwide}
             </span>
-            <span className="text-[#D9C3B0]">•</span>
+            <span className="text-[#4A3E2C]">•</span>
             <span className="flex items-center gap-1" title={t.announcement.fssai}>
-              <ShieldCheck className="w-3.5 h-3.5 text-[#306948]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#4ADE80]" />
               {t.announcement.fssai}
             </span>
-            <span className="text-[#D9C3B0]">•</span>
+            <span className="text-[#4A3E2C]">•</span>
             <a
               href={`mailto:${CONTACTS.targetEmail}`}
-              className="flex items-center gap-1 text-[#534436] hover:text-[#864F00] transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-[#D4C8B6] hover:text-[#E5C158] transition-colors cursor-pointer"
               title={`Official catering email: ${CONTACTS.targetEmail}`}
             >
-              <Mail className="w-3.5 h-3.5 text-[#864F00]" />
+              <Mail className="w-3.5 h-3.5 text-[#D4AF37]" />
               <span>kanakadurgacaterings@gmail.com</span>
             </a>
           </div>
@@ -72,57 +88,57 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-3 text-[11px] sm:text-xs font-semibold">
             <a
               href={CONTACTS.primaryTelLink}
-              className="text-[#231A11] hover:text-[#864F00] transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-[#F7F1E5] hover:text-[#E5C158] transition-colors flex items-center gap-1 cursor-pointer"
               title="Call primary hotline"
             >
-              <Phone className="w-3 h-3 text-[#864F00]" />
-              <span className="hidden md:inline font-normal text-[#867463]">Hotline:</span>
+              <Phone className="w-3 h-3 text-[#D4AF37]" />
+              <span className="hidden md:inline font-normal text-[#A89984]">Hotline:</span>
               <span>7416122442</span>
             </a>
 
-            <span className="text-[#D9C3B0]">|</span>
+            <span className="text-[#4A3E2C]">|</span>
 
             <a
               href={CONTACTS.dispatchTelLink}
-              className="text-[#534436] hover:text-[#864F00] transition-colors hidden sm:inline cursor-pointer"
+              className="text-[#D4C8B6] hover:text-[#E5C158] transition-colors hidden sm:inline cursor-pointer"
               title="Call alternative dispatch number"
             >
-              <span className="font-normal text-[#867463]">Alt:</span> 8686865943
+              <span className="font-normal text-[#A89984]">Alt:</span> 8686865943
             </a>
 
-            <span className="text-[#D9C3B0] hidden sm:inline">|</span>
+            <span className="text-[#4A3E2C] hidden sm:inline">|</span>
 
             {/* Official WhatsApp Top link with cursor-pointer */}
             <a
               href={CONTACTS.whatsappPrimary()}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#1E5838] hover:text-[#25D366] transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="text-[#6EE7B7] hover:text-[#34D399] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>WhatsApp 7416122442</span>
+              <span>WhatsApp 8686865943</span>
             </a>
 
-            <span className="text-[#D9C3B0]">|</span>
+            <span className="text-[#4A3E2C]">|</span>
 
             <a
               href={CONTACTS.googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#864F00] hover:underline flex items-center gap-1 font-bold cursor-pointer"
+              className="text-[#E5C158] hover:underline flex items-center gap-1 font-bold cursor-pointer"
             >
-              <Star className="w-3 h-3 fill-current text-amber-500" />
+              <Star className="w-3 h-3 fill-current text-[#E5C158]" />
               <span>4.9★ Google Reviews</span>
             </a>
 
             {/* Language Switcher with cursor-pointer */}
-            <div className="ml-1 pl-2 border-l border-[#D9C3B0] flex items-center gap-1">
+            <div className="ml-1 pl-2 border-l border-[#382F21] flex items-center gap-1">
               <button
                 onClick={() => onLanguageChange('en')}
                 className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-bold transition-all cursor-pointer ${
                   currentLang === 'en'
-                    ? 'bg-[#864F00] text-white'
-                    : 'text-[#867463] hover:text-[#231A11]'
+                    ? 'bg-[#D4AF37] text-[#141210]'
+                    : 'text-[#A89984] hover:text-[#F7F1E5]'
                 }`}
               >
                 EN
@@ -131,8 +147,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onLanguageChange('te')}
                 className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                   currentLang === 'te'
-                    ? 'bg-[#864F00] text-white'
-                    : 'text-[#867463] hover:text-[#231A11]'
+                    ? 'bg-[#D4AF37] text-[#141210]'
+                    : 'text-[#A89984] hover:text-[#F7F1E5]'
                 }`}
               >
                 తెలుగు
@@ -141,8 +157,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onLanguageChange('hi')}
                 className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all cursor-pointer ${
                   currentLang === 'hi'
-                    ? 'bg-[#864F00] text-white'
-                    : 'text-[#867463] hover:text-[#231A11]'
+                    ? 'bg-[#D4AF37] text-[#141210]'
+                    : 'text-[#A89984] hover:text-[#F7F1E5]'
                 }`}
               >
                 हिंदी
@@ -153,118 +169,109 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Main Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-        {/* Brand Logo & Founder Credential with KDC Badge */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        {/* Brand Logo & Founder Credential with Official KDC Emblem */}
         <button
           onClick={() => handleNavClick('hero')}
-          className="flex items-center gap-3 text-left group focus:outline-none cursor-pointer"
+          className="flex items-center gap-3 text-left group focus:outline-none cursor-pointer shrink-0"
         >
-          <div className="w-11 h-11 rounded-lg bg-[#864F00] text-white flex items-center justify-center font-serif text-sm sm:text-base font-bold tracking-wider shadow-xs group-hover:bg-[#683C00] transition-colors flex-shrink-0 cursor-pointer">
-            KDC
-          </div>
+          <BrandLogo size="md" className="group-hover:border-[#E5C158] transition-colors" />
           <div>
-            <span className="font-headline-sm text-headline-sm text-primary tracking-tight leading-none">
+            <span className="font-headline-sm text-headline-sm text-[#E5C158] tracking-tight leading-none block whitespace-nowrap">
               Kanaka Durga Caterers
             </span>
-            <p className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#864F00] mt-0.5">
+            <p className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#C9BEB0] mt-1 whitespace-nowrap">
               FOUNDER: PARVATEESAM VISWANADHUNI
             </p>
           </div>
         </button>
 
-        {/* Desktop Nav Items with active tab styling and cursor-pointer */}
-        <nav className="hidden lg:flex items-center gap-6">
-          <button
-            onClick={() => handleNavClick('hero')}
-            className={`text-[13.5px] transition-colors relative py-1 cursor-pointer ${
-              isHomeActive
-                ? 'font-bold text-[#864F00]'
-                : 'font-medium text-[#534436] hover:text-[#864F00]'
-            }`}
-          >
-            {t.nav.home}
-            {isHomeActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#864F00] rounded-full" />
-            )}
-          </button>
+        {/* Desktop Nav Items + WhatsApp followed by Get Quote button */}
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-4" aria-label="Main navigation">
+          <ul className="flex items-center gap-3 xl:gap-4 list-none m-0 p-0">
+            {/* 1. Home */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('hero')}
+                className={getNavLinkClass(isHomeActive)}
+              >
+                {t.nav.home}
+              </button>
+            </li>
 
-          <button
-            onClick={() => handleNavClick('specialities')}
-            className={`text-[13.5px] transition-colors relative py-1 cursor-pointer ${
-              isSpecialitiesActive
-                ? 'font-bold text-[#864F00]'
-                : 'font-medium text-[#534436] hover:text-[#864F00]'
-            }`}
-          >
-            {t.nav.signatureSpecialities}
-            {isSpecialitiesActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#864F00] rounded-full" />
-            )}
-          </button>
+            {/* 2. Signature Specialities */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('specialities')}
+                className={getNavLinkClass(isSpecialitiesActive)}
+              >
+                {t.nav.signatureSpecialities}
+              </button>
+            </li>
 
-          <button
-            onClick={() => handleNavClick('worldwide-export')}
-            className={`text-[13.5px] transition-colors relative py-1 cursor-pointer ${
-              isExportActive
-                ? 'font-bold text-[#864F00]'
-                : 'font-medium text-[#534436] hover:text-[#864F00]'
-            }`}
-          >
-            {t.nav.worldwideExport}
-            {isExportActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#864F00] rounded-full" />
-            )}
-          </button>
+            {/* 3. Worldwide Exports */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('worldwide-export')}
+                className={getNavLinkClass(isExportActive)}
+              >
+                {t.nav.worldwideExport}
+              </button>
+            </li>
 
-          <button
-            onClick={() => handleNavClick('occasions')}
-            className={`text-[13.5px] transition-colors relative py-1 cursor-pointer ${
-              isOccasionsActive
-                ? 'font-bold text-[#864F00]'
-                : 'font-medium text-[#534436] hover:text-[#864F00]'
-            }`}
-          >
-            {t.nav.allOccasions}
-            {isOccasionsActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#864F00] rounded-full" />
-            )}
-          </button>
+            {/* 4. Testimonials */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('testimonials')}
+                className={getNavLinkClass(isTestimonialsActive)}
+              >
+                {t.nav.testimonials}
+              </button>
+            </li>
 
-          <button
-            onClick={() => handleNavClick('founder-story')}
-            className={`text-[13.5px] transition-colors relative py-1 cursor-pointer ${
-              isFounderActive
-                ? 'font-bold text-[#864F00]'
-                : 'font-medium text-[#534436] hover:text-[#864F00]'
-            }`}
-          >
-            {t.nav.founderStory}
-            {isFounderActive && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#864F00] rounded-full" />
-            )}
-          </button>
+            {/* 5. All Occasions */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('occasions')}
+                className={getNavLinkClass(isOccasionsActive)}
+              >
+                {t.nav.allOccasions}
+              </button>
+            </li>
 
-          {/* Official WhatsApp Pill Button */}
+            {/* 6. Founder Story */}
+            <li className="shrink-0">
+              <button
+                onClick={() => handleNavClick('founder-story')}
+                className={getNavLinkClass(isFounderActive)}
+              >
+                {t.nav.founderStory}
+              </button>
+            </li>
+          </ul>
+
+          {/* Official WhatsApp Button */}
           <a
             href={CONTACTS.whatsappPrimary()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#EAF3ED] text-[#1E5838] border border-[#B1EEC3] hover:bg-[#306948] hover:text-white transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#162C21] text-[#6EE7B7] border border-[#2E7D52]/60 hover:bg-[#1E5838] hover:text-white transition-all shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+            title="Chat with us on WhatsApp"
           >
             <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-            <span>{t.nav.whatsApp}</span>
+            <span className="hidden xl:inline">{t.nav.whatsApp}</span>
           </a>
 
-          {/* Get Quote Button - active state updated on click & scroll */}
+          {/* Get Quote Button placed AFTER WhatsApp button */}
           <button
             onClick={() => handleNavClick('quote-section')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm ${
+            className={`inline-flex items-center gap-1.5 px-3 xl:px-4 py-1.5 rounded-lg text-[11.5px] xl:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0 ${
               isQuoteActive
-                ? 'bg-[#683C00] text-white ring-2 ring-[#C97A08] shadow-md scale-[1.02]'
-                : 'bg-[#864F00] hover:bg-[#683C00] text-white hover:shadow-md'
+                ? 'bg-[#E5C158] text-[#141210] ring-2 ring-[#F7DF94] underline decoration-[#141210] underline-offset-4 shadow-md scale-[1.02]'
+                : 'bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:underline hover:decoration-[#141210] hover:underline-offset-4 text-[#141210]'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5" />
+            <Calendar className="w-3.5 h-3.5 text-[#141210]" />
             <span>{t.nav.getQuote}</span>
           </button>
         </nav>
@@ -273,10 +280,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2 lg:hidden">
           <button
             onClick={() => handleNavClick('quote-section')}
-            className={`px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-xs cursor-pointer transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-[#141210] text-xs font-bold shadow-xs cursor-pointer transition-all whitespace-nowrap ${
               isQuoteActive
-                ? 'bg-[#683C00] ring-2 ring-[#C97A08]'
-                : 'bg-[#864F00]'
+                ? 'bg-[#E5C158] ring-2 ring-[#F7DF94] underline decoration-[#141210] underline-offset-4'
+                : 'bg-[#D4AF37]'
             }`}
           >
             {t.nav.getQuote}
@@ -284,79 +291,91 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-[#231A11] hover:bg-[#F2DFD1] transition-colors cursor-pointer"
+            className="p-2 rounded-lg text-[#F7F1E5] hover:bg-[#24211D] transition-colors cursor-pointer"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6 text-[#231A11]" />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6 text-[#E5C158]" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FFF8F5] border-t border-[#E9D7C9] px-4 py-4 space-y-3 shadow-xl">
-          <button
-            onClick={() => handleNavClick('hero')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isHomeActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.home}
-          </button>
-          <button
-            onClick={() => handleNavClick('specialities')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isSpecialitiesActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.signatureSpecialities}
-          </button>
-          <button
-            onClick={() => handleNavClick('worldwide-export')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isExportActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.worldwideExport}
-          </button>
-          <button
-            onClick={() => handleNavClick('occasions')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isOccasionsActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.allOccasions}
-          </button>
-          <button
-            onClick={() => handleNavClick('founder-story')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isFounderActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.founderStory}
-          </button>
-          <button
-            onClick={() => handleNavClick('quote-section')}
-            className={`block w-full text-left py-2 font-semibold border-b border-[#F2DFD1] cursor-pointer ${
-              isQuoteActive ? 'text-[#864F00] font-bold' : 'text-[#534436]'
-            }`}
-          >
-            {t.nav.getQuote}
-          </button>
+        <div className="lg:hidden bg-[#181613] border-t border-[#332B1E] px-4 py-4 space-y-3 shadow-2xl">
+          <ul className="list-none m-0 p-0 space-y-1">
+            <li>
+              <button
+                onClick={() => handleNavClick('hero')}
+                className={getMobileNavLinkClass(isHomeActive)}
+              >
+                {t.nav.home}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('specialities')}
+                className={getMobileNavLinkClass(isSpecialitiesActive)}
+              >
+                {t.nav.signatureSpecialities}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('worldwide-export')}
+                className={getMobileNavLinkClass(isExportActive)}
+              >
+                {t.nav.worldwideExport}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('testimonials')}
+                className={getMobileNavLinkClass(isTestimonialsActive)}
+              >
+                {t.nav.testimonials}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('occasions')}
+                className={getMobileNavLinkClass(isOccasionsActive)}
+              >
+                {t.nav.allOccasions}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('founder-story')}
+                className={getMobileNavLinkClass(isFounderActive)}
+              >
+                {t.nav.founderStory}
+              </button>
+            </li>
+          </ul>
 
           <div className="pt-2 flex flex-col gap-2">
             <a
               href={CONTACTS.whatsappPrimary()}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#306948] text-white font-semibold text-sm cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#256D47] hover:bg-[#1E5838] text-white font-semibold text-sm cursor-pointer transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white" />
-              WhatsApp: 7416122442
+              WhatsApp: 8686865943
             </a>
+            {/* Get Quote button placed AFTER WhatsApp */}
+            <button
+              onClick={() => handleNavClick('quote-section')}
+              className={`flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] font-bold text-sm cursor-pointer transition-colors ${
+                isQuoteActive ? 'ring-2 ring-[#F7DF94] underline decoration-[#141210] underline-offset-4' : ''
+              }`}
+            >
+              <Calendar className="w-4 h-4" />
+              <span>{t.nav.getQuote}</span>
+            </button>
             <a
               href={CONTACTS.primaryTelLink}
-              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#864F00] text-white font-semibold text-sm cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#1C1915] text-[#E5C158] border border-[#D4AF37]/40 hover:bg-[#24211D] font-bold text-sm cursor-pointer transition-colors"
             >
               <Phone className="w-4 h-4" />
               Call: 7416122442
@@ -365,9 +384,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               href={CONTACTS.googleReviewsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-2 rounded-lg bg-[#F8E5D6] text-[#864F00] font-semibold text-xs border border-[#D9C3B0] cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2 rounded-lg bg-[#24211D] text-[#E5C158] font-semibold text-xs border border-[#D4AF37]/30 cursor-pointer"
             >
-              <Star className="w-4 h-4 fill-current text-amber-500" />
+              <Star className="w-4 h-4 fill-current text-[#E5C158]" />
               View 4.9★ Google Reviews
             </a>
           </div>

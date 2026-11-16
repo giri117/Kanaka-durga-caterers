@@ -1,8 +1,9 @@
 import React from 'react';
-import { Award, Star, ShieldCheck, Phone, MapPin, Mail } from 'lucide-react';
+import { Star, ShieldCheck, Phone, MapPin, Mail } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
+import { BrandLogo } from './BrandLogo';
 import { CONTACTS } from '../data/constants';
-import { Language, translations } from '../data/translations';
+import { Language } from '../data/translations';
 
 interface FooterProps {
   currentLang: Language;
@@ -10,9 +11,7 @@ interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onNavigateSection }) => {
-  const t = translations[currentLang];
-
+export const Footer: React.FC<FooterProps> = ({ onNavigateDish, onNavigateSection }) => {
   const signatureDishesList = [
     'Panasakaya Palav (Jackfruit)',
     'Avakaya & Usirikaya Palav',
@@ -25,27 +24,25 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
   ];
 
   return (
-    <footer className="bg-[#FAF6EE] text-[#534436] pt-14 pb-8 border-t border-[#E9D7C9]">
+    <footer className="bg-[#0B0A09] text-[#D4C8B6] pt-14 pb-8 border-t border-[#D4AF37]/25">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#E9D7C9]">
-          {/* Column 1: Founder & Brand History with KDC Badge */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#2B2419]">
+          {/* Column 1: Founder & Brand History with Official KDC Logo */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#864F00] text-white flex items-center justify-center font-serif text-xs font-bold tracking-wider shadow-xs">
-                KDC
-              </div>
-              <h3 className="font-serif text-lg font-bold text-[#231A11]">
+            <div className="flex items-center gap-3">
+              <BrandLogo size="sm" />
+              <h3 className="font-serif text-lg font-bold text-[#E5C158]">
                 Kanaka Durga Caterers
               </h3>
             </div>
 
-            <p className="text-xs text-[#534436] leading-relaxed">
-              Founded on <strong>January 1, 2000 in Guntur</strong> by <strong>Mr. Parvateesam Viswanadhuni</strong>. Serving 1000's of satisfied families across India over 26+ glorious years with authentic heritage recipes, self-ground masalas, sun-dried pounded Guntur chillies, and 100% pure ghee.
+            <p className="text-xs text-[#D4C8B6] leading-relaxed">
+              Founded on <strong className="text-[#F7F1E5]">January 1, 2000 in Guntur</strong> by <strong className="text-[#F7F1E5]">Mr. Parvateesam Viswanadhuni</strong>. Serving 1000's of satisfied families across India over 26+ glorious years with authentic heritage recipes, self-ground masalas, sun-dried pounded Guntur chillies, and 100% pure ghee.
             </p>
 
             <div className="space-y-1.5 pt-1 text-xs">
-              <div className="flex items-center gap-1.5 text-[#864F00] font-medium">
-                <Star className="w-3.5 h-3.5 fill-current text-amber-500" />
+              <div className="flex items-center gap-1.5 text-[#E5C158] font-medium">
+                <Star className="w-3.5 h-3.5 fill-current text-[#E5C158]" />
                 <span>Felicitated by People of Paamuru</span>
               </div>
 
@@ -53,13 +50,13 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
                 href={CONTACTS.googleReviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-[#864F00] hover:underline font-medium"
+                className="flex items-center gap-1.5 text-[#E5C158] hover:underline font-medium"
               >
-                <Star className="w-3.5 h-3.5 fill-current text-amber-500" />
+                <Star className="w-3.5 h-3.5 fill-current text-[#E5C158]" />
                 <span>Rated 4.9/5.0 on Google Reviews (Click to view)</span>
               </a>
 
-              <div className="flex items-center gap-1.5 text-[#306948]">
+              <div className="flex items-center gap-1.5 text-[#6EE7B7]">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>FSSAI Licensed Kitchen & Food Safety Standards Compliant</span>
               </div>
@@ -68,10 +65,10 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
 
           {/* Column 2: Our Signature Dishes */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#231A11]">
+            <h4 className="font-serif text-sm font-bold text-[#F7F1E5]">
               Our Signature Dishes
             </h4>
-            <ul className="space-y-1.5 text-xs text-[#534436]">
+            <ul className="space-y-1.5 text-xs text-[#D4C8B6]">
               {signatureDishesList.map((dish, i) => (
                 <li key={i}>
                   <button
@@ -79,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
                       onNavigateSection('specialities');
                       onNavigateDish(dish.split(' (')[0]);
                     }}
-                    className="hover:text-[#864F00] transition-colors text-left"
+                    className="hover:text-[#E5C158] transition-colors text-left cursor-pointer"
                   >
                     {dish}
                   </button>
@@ -90,12 +87,12 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
 
           {/* Column 3: Worldwide Parcel & Occasions */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#231A11]">
+            <h4 className="font-serif text-sm font-bold text-[#F7F1E5]">
               Worldwide Parcel & Occasions
             </h4>
-            <div className="space-y-2 text-xs text-[#534436]">
+            <div className="space-y-2 text-xs text-[#D4C8B6]">
               <div>
-                <strong className="text-[#231A11] block">Global Pickle & Sweet Export</strong>
+                <strong className="text-[#E5C158] block">Global Pickle & Sweet Export</strong>
               </div>
 
               <ul className="space-y-1 text-xs">
@@ -110,55 +107,55 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
 
           {/* Column 4: Direct Booking Hotline */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#231A11]">
+            <h4 className="font-serif text-sm font-bold text-[#F7F1E5]">
               Direct Booking Hotline
             </h4>
 
-            <div className="space-y-2 text-xs text-[#534436]">
+            <div className="space-y-2 text-xs text-[#D4C8B6]">
               <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#864F00]" />
-                <a href={CONTACTS.primaryTelLink} className="hover:text-[#864F00]">
-                  Primary: <strong>7416122442</strong>
+                <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <a href={CONTACTS.primaryTelLink} className="hover:text-[#E5C158]">
+                  Primary: <strong className="text-[#F7F1E5]">7416122442</strong>
                 </a>
               </div>
 
               <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#864F00]" />
-                <a href={CONTACTS.dispatchTelLink} className="hover:text-[#864F00]">
-                  Alternative: <strong>8686865943</strong>
+                <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <a href={CONTACTS.dispatchTelLink} className="hover:text-[#E5C158]">
+                  Alternative: <strong className="text-[#F7F1E5]">8686865943</strong>
                 </a>
               </div>
 
               {/* Official WhatsApp icon */}
               <div className="flex items-center gap-1.5">
                 <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-                <a href={CONTACTS.whatsappPrimary()} target="_blank" rel="noopener noreferrer" className="hover:text-[#1E5838] cursor-pointer">
-                  WhatsApp: <strong>7416122442</strong>
+                <a href={CONTACTS.whatsappPrimary()} target="_blank" rel="noopener noreferrer" className="hover:text-[#6EE7B7] cursor-pointer">
+                  WhatsApp: <strong className="text-[#F7F1E5]">8686865943</strong>
                 </a>
               </div>
 
               {/* Contact Email Address */}
               <div className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#864F00]" />
-                <a href={`mailto:${CONTACTS.targetEmail}`} className="hover:text-[#864F00] cursor-pointer break-all">
-                  Email: <strong>{CONTACTS.targetEmail}</strong>
+                <Mail className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <a href={`mailto:${CONTACTS.targetEmail}`} className="hover:text-[#E5C158] cursor-pointer break-all">
+                  Email: <strong className="text-[#F7F1E5]">{CONTACTS.targetEmail}</strong>
                 </a>
               </div>
 
-              <div className="flex items-start gap-1.5 text-[11px] pt-1 text-[#867463]">
-                <MapPin className="w-3.5 h-3.5 text-[#864F00] flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-1.5 text-[11px] pt-1 text-[#A89984]">
+                <MapPin className="w-3.5 h-3.5 text-[#D4AF37] flex-shrink-0 mt-0.5" />
                 <span>Guntur (Headquarters), Andhra Pradesh. Pan-India mobile catering service.</span>
               </div>
 
-              {/* View Google Reviews Button matching screenshot */}
+              {/* View Google Reviews Button */}
               <div className="pt-2">
                 <a
                   href={CONTACTS.googleReviewsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#864F00] hover:bg-[#683C00] text-white font-bold text-xs shadow-xs transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 text-[#141210] font-bold text-xs shadow-xs transition-all"
                 >
-                  <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
+                  <Star className="w-3.5 h-3.5 fill-current text-[#141210]" />
                   <span>★ View Our Google Reviews</span>
                 </a>
               </div>
@@ -167,19 +164,19 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onNavigateDish, onN
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-[#867463]">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-[#A89984]">
           <p>© 2000 - 2026 Kanaka Durga Caterers (Guntur). All rights reserved. Founder: Mr. Parvateesam Viswanadhuni.</p>
           <div className="flex items-center gap-3">
-            <a href={CONTACTS.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#864F00]">
+            <a href={CONTACTS.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#E5C158]">
               Google 4.9★ Rating
             </a>
             <span>•</span>
-            <a href={CONTACTS.primaryTelLink} className="hover:text-[#864F00]">
+            <a href={CONTACTS.primaryTelLink} className="hover:text-[#E5C158]">
               Hotline 7416122442
             </a>
             <span className="flex items-center gap-1">
               <WhatsAppIcon className="w-3 h-3 text-[#25D366]" />
-              <a href={CONTACTS.whatsappPrimary()} target="_blank" rel="noopener noreferrer" className="hover:text-[#864F00]">
+              <a href={CONTACTS.whatsappPrimary()} target="_blank" rel="noopener noreferrer" className="hover:text-[#6EE7B7]">
                 WhatsApp Desk
               </a>
             </span>

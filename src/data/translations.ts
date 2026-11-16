@@ -13,6 +13,7 @@ export interface Translations {
     home: string;
     signatureSpecialities: string;
     worldwideExport: string;
+    testimonials: string;
     allOccasions: string;
     founderStory: string;
     whatsApp: string;
@@ -122,7 +123,8 @@ export const translations: Record<Language, Translations> = {
     nav: {
       home: "Home",
       signatureSpecialities: "Signature Specialities",
-      worldwideExport: "Worldwide Export",
+      worldwideExport: "Worldwide Exports",
+      testimonials: "Testimonials",
       allOccasions: "All Occasions",
       founderStory: "Founder Story",
       whatsApp: "WhatsApp",
@@ -133,7 +135,7 @@ export const translations: Record<Language, Translations> = {
       title: "Grand Celebrations, Authentic Heritage, Honest Pricing.",
       desc: "Founded in Guntur by master craftsman Mr. Parvateesam Viswanadhuni. Renowned for our signature Panasakaya Palav, Avakaya Palav, Colostrum Junnu, Kaju Bobbattu, self-ground home masalas, sun-dried pounded chillies, and 100% authenticated pure ghee catering anywhere across India.",
       planBudget: "Plan Event Budget",
-      whatsappDirect: "WhatsApp 7416122442",
+      whatsappDirect: "WhatsApp 8686865943",
       reviewsLink: "4.9 / 5.0 Google Reviews",
       statYears: "26+ Yrs",
       statYearsSub: "EST. JAN 1, 2000",
@@ -207,7 +209,7 @@ export const translations: Record<Language, Translations> = {
       title: "Get a Tailored Quote for Your Special Event",
       sub: "Tell us about your celebration. Mr. Parvateesam Viswanadhuni and team will curate the perfect menu and provide an honest, budget-friendly estimate.",
       submitBtn: "Submit Quote Request & Schedule Call",
-      whatsappSendBtn: "Send Details via WhatsApp (7416122442)",
+      whatsappSendBtn: "Send Details via WhatsApp (8686865943)",
     },
     footer: {
       aboutTitle: "Kanaka Durga Caterers",
@@ -231,6 +233,7 @@ export const translations: Record<Language, Translations> = {
       home: "హోమ్",
       signatureSpecialities: "సిగ్నేచర్ స్పెషాలిటీస్",
       worldwideExport: "వరల్డ్ వైడ్ ఎగుమతి",
+      testimonials: "టెస్టిమోనియల్స్",
       allOccasions: "అన్ని శుభకార్యాలు",
       founderStory: "వ్యవస్థాపకుని ప్రస్థానం",
       whatsApp: "వాట్సాప్",
@@ -241,7 +244,7 @@ export const translations: Record<Language, Translations> = {
       title: "ఘనమైన వేడుకలు, సంప్రదాయ వంటకాలు, న్యాయమైన ధరలు.",
       desc: "గుంటూరులో పాక కళా ప్రవీణులు శ్రీ పర్వతీశం విశ్వనాధుని గారిచే ప్రారంభం. పనసకాయ పలావ్, ఆవకాయ పలావ్, ఒరిజినల్ జున్ను, కాజు బొబ్బట్లు, స్వయంగా దంచిన గుంటూరు మసాలాలు మరియు 100% స్వచ్ఛమైన నెయ్యితో దేశవ్యాప్తంగా అద్భుత క్యాటరింగ్ సేవలు.",
       planBudget: "ఈవెంట్ బడ్జెట్ ప్లాన్ చేయండి",
-      whatsappDirect: "వాట్సాప్ 7416122442",
+      whatsappDirect: "వాట్సాప్ 8686865943",
       reviewsLink: "4.9 / 5.0 గూగుల్ రివ్యూస్",
       statYears: "26+ ఏళ్లు",
       statYearsSub: "స్థాపన: జనవరి 1, 2000",
@@ -315,7 +318,7 @@ export const translations: Record<Language, Translations> = {
       title: "మీ శుభకార్యానికి ప్రత్యేక కొటేషన్ పొందండి",
       sub: "మీ వేడుక వివరాలను నమోదు చేయండి. శ్రీ పర్వతీశం విశ్వనాధుని గారి బృందం సరైన బడ్జెట్ అంచనాను మీకు అందిస్తుంది.",
       submitBtn: "కొటేషన్ అభ్యర్థించండి & కాల్ షెడ్యూల్ చేయండి",
-      whatsappSendBtn: "వాట్సాప్ ద్వారా వివరాలు పంపండి (7416122442)",
+      whatsappSendBtn: "వాట్సాప్ ద్వారా వివరాలు పంపండి (8686865943)",
     },
     footer: {
       aboutTitle: "కనక దుర్గ క్యాటరర్స్",
@@ -339,6 +342,7 @@ export const translations: Record<Language, Translations> = {
       home: "होम",
       signatureSpecialities: "सिग्नेचर विशेषताएं",
       worldwideExport: "वर्ल्डवाइड एक्सपोर्ट",
+      testimonials: "समीक्षाएं",
       allOccasions: "सभी शुभ अवसर",
       founderStory: "संस्थापक की कहानी",
       whatsApp: "व्हाट्सएप",
@@ -349,7 +353,7 @@ export const translations: Record<Language, Translations> = {
       title: "भव्य उत्सव, प्रामाणिक परंपरा, ईमानदार मूल्य।",
       desc: "गुंटूर में मास्टर शेफ श्री पार्वतीसम विश्वनाधुनी द्वारा स्थापित। पनसकाया पुलाव, अवकाया पुलाव, कोलोस्ट्रम जुन्नू, काजू बोब्बत्तू, हाथ से पिसे मसाले और 100% शुद्ध घी के साथ पूरे भारत में उत्तम कैटरिंग।",
       planBudget: "इवेंट बजट प्लान करें",
-      whatsappDirect: "व्हाट्सएप 7416122442",
+      whatsappDirect: "व्हाट्सएप 8686865943",
       reviewsLink: "4.9 / 5.0 गूगल समीक्षाएं",
       statYears: "26+ वर्ष",
       statYearsSub: "स्थापना 1 जन 2000",
@@ -423,7 +427,7 @@ export const translations: Record<Language, Translations> = {
       title: "अपने विशेष कार्यक्रम के लिए व्यक्तिगत कोटेशन प्राप्त करें",
       sub: "अपने कार्यक्रम का विवरण दें। श्री पार्वतीसम विश्वनाधुनी जी की टीम तुरंत आपके लिए सही मेन्यू और बजट तैयार करेगी।",
       submitBtn: "कोटेशन का अनुरोध करें और कॉल तय करें",
-      whatsappSendBtn: "व्हाट्सएप द्वारा विवरण भेजें (7416122442)",
+      whatsappSendBtn: "व्हाट्सएप द्वारा विवरण भेजें (8686865943)",
     },
     footer: {
       aboutTitle: "कनक दुर्गा कैटरर्स",

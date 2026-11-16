@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -31,9 +32,43 @@ interface BotProtectionPayload {
   captchaExpected?: number;
 }
 
+interface PlacesTextSearchPlace {
+  id?: string;
+  displayName?: { text?: string; languageCode?: string };
+  formattedAddress?: string;
+  nationalPhoneNumber?: string;
+  internationalPhoneNumber?: string;
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+  googleMapsLinks?: {
+    placeUri?: string;
+    reviewsUri?: string;
+    writeAReviewUri?: string;
+  };
+  reviews?: Array<{
+    name?: string;
+    relativePublishTimeDescription?: string;
+    rating?: number;
+    text?: { text?: string; languageCode?: string };
+    originalText?: { text?: string; languageCode?: string };
+    authorAttribution?: {
+      displayName?: string;
+      uri?: string;
+      photoUri?: string;
+    };
+    publishTime?: string;
+    flagContentUri?: string;
+    googleMapsUri?: string;
+  }>;
+}
+
 const savedQuotes: Array<QuotePayload & { id: string; createdAt: string }> = [];
 const TARGET_EMAIL = 'kanakadurgacaterings@gmail.com';
 const ipRequestTimestamps = new Map<string, number>();
+
+// Short in-memory cache (5 min) for Google Places reviews to avoid redundant API calls
+let reviewsCache: { data: unknown; expiresAt: number } | null = null;
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
@@ -43,6 +78,240 @@ app.get('/api/health', (_req: Request, res: Response) => {
     quotesCount: savedQuotes.length,
     botShield: 'active',
   });
+});
+
+async function searchPlacesNew(textQuery: string, apiKey: string, referer?: string) {
+  const fieldMask = [
+    'places.id',
+    'places.displayName',
+    'places.formattedAddress',
+    'places.nationalPhoneNumber',
+    'places.internationalPhoneNumber',
+    'places.rating',
+    'places.userRatingCount',
+    'places.googleMapsUri',
+    'places.googleMapsLinks',
+    'places.reviews',
+  ].join(',');
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Goog-Api-Key': apiKey,
+    'X-Goog-FieldMask': fieldMask,
+    'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+  };
+  if (referer) {
+    headers['Referer'] = referer;
+  }
+
+  const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      textQuery,
+      regionCode: 'IN',
+      pageSize: 5,
+    }),
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  return { status: response.status, ok: response.ok, payload };
+}
+
+async function fetchPlaceDetails(placeId: string, apiKey: string, referer?: string, includeLang = false) {
+  const fieldMask = [
+    'id',
+    'displayName',
+    'formattedAddress',
+    'nationalPhoneNumber',
+    'internationalPhoneNumber',
+    'rating',
+    'userRatingCount',
+    'googleMapsUri',
+    'googleMapsLinks',
+    'reviews',
+    'reviewSummary',
+  ].join(',');
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Goog-Api-Key': apiKey,
+    'X-Goog-FieldMask': fieldMask,
+    'X-Goog-Maps-Solution-ID': 'gmp_mcp_codeassist_v1_aistudio',
+  };
+  if (referer) {
+    headers['Referer'] = referer;
+  }
+
+  const qs = includeLang ? '?languageCode=en' : '';
+  const response = await fetch(
+    `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}${qs}`,
+    {
+      method: 'GET',
+      headers,
+    }
+  );
+
+  const payload = await response.json().catch(() => ({}));
+  return { status: response.status, ok: response.ok, payload };
+}
+
+function normalizeDigits(phone?: string): string {
+  return (phone || '').replace(/\D/g, '');
+}
+
+app.get('/api/google-reviews', async (req: Request, res: Response) => {
+  const apiKey =
+    process.env.GOOGLE_MAPS_API_KEY ||
+    process.env.VITE_GOOGLE_MAPS_API_KEY ||
+    process.env.MAPS_API_KEY;
+
+  if (!apiKey) {
+    return res.status(503).json({
+      success: false,
+      error: 'Google Maps Platform API key is not configured on the server.',
+    });
+  }
+
+  if (reviewsCache && Date.now() < reviewsCache.expiresAt) {
+    return res.json(reviewsCache.data);
+  }
+
+  const referer =
+    (req.headers.referer as string) ||
+    (req.headers.origin as string) ||
+    process.env.APP_URL ||
+    undefined;
+
+  try {
+    // 1. Search by exact business name & city
+    const primarySearch = await searchPlacesNew('Kanaka Durga Caterers Guntur', apiKey, referer);
+
+    if (
+      primarySearch.status === 429 ||
+      primarySearch.payload?.error?.status === 'RESOURCE_EXHAUSTED'
+    ) {
+      return res.status(429).json({
+        success: false,
+        quotaExceeded: true,
+        error: primarySearch.payload?.error?.message || 'Google Maps Platform quota exceeded.',
+      });
+    }
+
+    if (!primarySearch.ok) {
+      return res.status(primarySearch.status).json({
+        success: false,
+        error: primarySearch.payload?.error?.message || 'Failed to retrieve Google Reviews.',
+      });
+    }
+
+    let candidates: PlacesTextSearchPlace[] = primarySearch.payload?.places || [];
+
+    // Match the exact business phone numbers if present in candidates
+    const matchesPhone = (p: PlacesTextSearchPlace) => {
+      const nat = normalizeDigits(p.nationalPhoneNumber);
+      const intl = normalizeDigits(p.internationalPhoneNumber);
+      return (
+        nat.includes('7416122442') ||
+        intl.includes('7416122442') ||
+        nat.includes('8686865943') ||
+        intl.includes('8686865943')
+      );
+    };
+
+    let matchedPlace = candidates.find(matchesPhone);
+
+    // 2. If not matched by phone yet, also search directly by phone number
+    if (!matchedPlace) {
+      const phoneSearch = await searchPlacesNew('Kanaka Durga Caterers 7416122442 Guntur', apiKey, referer);
+      if (phoneSearch.ok && Array.isArray(phoneSearch.payload?.places)) {
+        const phoneCandidates: PlacesTextSearchPlace[] = phoneSearch.payload.places;
+        matchedPlace =
+          phoneCandidates.find(matchesPhone) ||
+          phoneCandidates.find(p => (p.reviews?.length || 0) > 0) ||
+          phoneCandidates[0];
+      }
+    }
+
+    // Fallback to best candidate from primary search (prioritize exact name + has reviews)
+    if (!matchedPlace && candidates.length > 0) {
+      matchedPlace =
+        candidates.find(
+          p =>
+            p.displayName?.text?.toLowerCase().includes('kanaka durga') &&
+            (p.reviews?.length || 0) > 0
+        ) ||
+        candidates.find(p => (p.reviews?.length || 0) > 0) ||
+        candidates[0];
+    }
+
+    if (!matchedPlace) {
+      return res.status(404).json({
+        success: false,
+        error: 'Google Business listing not found for Kanaka Durga Caterers Guntur.',
+      });
+    }
+
+    // 3. If Text Search did not include reviews (or to ensure complete Place Details), query Place Details (New)
+    if ((!matchedPlace.reviews || matchedPlace.reviews.length === 0) && matchedPlace.id) {
+      const detailsRes = await fetchPlaceDetails(matchedPlace.id, apiKey, referer);
+      if (
+        detailsRes.status === 429 ||
+        detailsRes.payload?.error?.status === 'RESOURCE_EXHAUSTED'
+      ) {
+        return res.status(429).json({
+          success: false,
+          quotaExceeded: true,
+          error: detailsRes.payload?.error?.message || 'Google Maps Platform quota exceeded.',
+        });
+      }
+      if (detailsRes.ok && detailsRes.payload?.id) {
+        matchedPlace = detailsRes.payload as PlacesTextSearchPlace;
+      }
+    }
+
+    const rawReviews = Array.isArray(matchedPlace.reviews) ? matchedPlace.reviews : [];
+
+    // Sort strictly from highest rating to lowest rating (newest first on ties)
+    const sortedReviews = [...rawReviews].sort((a, b) => {
+      const ratingDiff = (b.rating ?? 0) - (a.rating ?? 0);
+      if (ratingDiff !== 0) return ratingDiff;
+      const timeA = a.publishTime ? new Date(a.publishTime).getTime() : 0;
+      const timeB = b.publishTime ? new Date(b.publishTime).getTime() : 0;
+      return timeB - timeA;
+    });
+
+    const result = {
+      success: true,
+      place: {
+        id: matchedPlace.id || '',
+        name: matchedPlace.displayName?.text || 'Kanaka Durga Caterers',
+        formattedAddress: matchedPlace.formattedAddress || 'Guntur, Andhra Pradesh',
+        rating: matchedPlace.rating ?? null,
+        userRatingCount: matchedPlace.userRatingCount ?? 0,
+        googleMapsUri: matchedPlace.googleMapsUri || null,
+        reviewsUri: matchedPlace.googleMapsLinks?.reviewsUri || matchedPlace.googleMapsUri || null,
+        writeAReviewUri: matchedPlace.googleMapsLinks?.writeAReviewUri || null,
+      },
+      reviews: sortedReviews,
+    };
+
+    // Only cache when we successfully received reviews (or avoid sticky empty cache on transient failures)
+    if (sortedReviews.length > 0) {
+      reviewsCache = {
+        data: result,
+        expiresAt: Date.now() + 5 * 60 * 1000,
+      };
+    }
+
+    return res.json(result);
+  } catch (err) {
+    console.error('[Google Reviews Proxy Error]:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Unable to connect to Google Places service.',
+    });
+  }
 });
 
 app.post('/api/quote', (req: Request, res: Response) => {

@@ -7,10 +7,13 @@ export const CONTACTS = {
   dispatchPhoneFormatted: "+91 86868 65943",
   dispatchTelLink: "tel:8686865943",
   
+  whatsappPhone: "8686865943",
+  whatsappPhoneFormatted: "+91 86868 65943",
+
   targetEmail: "kanakadurgacaterings@gmail.com",
   
   whatsappPrimary: (message: string = "Hello Kanaka Durga Caterers, I would like to inquire about catering services for our upcoming event.") => 
-    `https://wa.me/917416122442?text=${encodeURIComponent(message)}`,
+    `https://wa.me/918686865943?text=${encodeURIComponent(message)}`,
     
   whatsappDispatch: (message: string = "Hello, I want to inquire about Worldwide Sweets & Pickles Export parcel rates and delivery.") => 
     `https://wa.me/918686865943?text=${encodeURIComponent(message)}`,
