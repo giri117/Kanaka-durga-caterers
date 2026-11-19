@@ -217,7 +217,7 @@ export default function App() {
 
         {/* Reserve Auspicious Dates Early Banner */}
         <ScrollReveal>
-          <ReserveDatesBanner />
+          <ReserveDatesBanner currentLang={currentLang} />
         </ScrollReveal>
       </main>
 
@@ -235,10 +235,11 @@ export default function App() {
       </ScrollReveal>
 
       {/* Floating Action Buttons (Quote button always available everywhere) */}
-      <FloatingActions onQuoteClick={() => scrollToSection('quote-section')} />
+      <FloatingActions currentLang={currentLang} onQuoteClick={() => scrollToSection('quote-section')} />
 
       {/* Success Confirmation Modal */}
       <QuoteSuccessModal
+        currentLang={currentLang}
         isOpen={!!submittedQuote}
         onClose={() => setSubmittedQuote(null)}
         data={submittedQuote?.data || null}

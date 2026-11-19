@@ -58,6 +58,49 @@ p, span, button, input, select, textarea, label, a, .font-sans {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled),
+  input[type="date"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Override browser UA shadow-DOM cursor on native date input & calendar icon */
+input[type="date"]:not(:disabled),
+input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit-fields-wrapper,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit-month-field,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit-day-field,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit-year-field,
+input[type="date"]:not(:disabled)::-webkit-datetime-edit-text {
+  cursor: pointer;
+}
+
+input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator {
+  opacity: 0.85;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+input[type="date"]:not(:disabled)::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
 /* Custom subtle Obsidian & Gold scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -84,13 +127,155 @@ p, span, button, input, select, textarea, label, a, .font-sans {
   }
 }
 
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(-1%, -1%, 0);
+  }
+}
+
+@keyframes orbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-18px, 14px, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes planeGlide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(3px, -3px, 0) rotate(3deg);
+  }
+}
+
+@keyframes haloBreath {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(229, 193, 88, 0.38);
+  }
+}
+
+@keyframes carouselProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
 .animate-live-quote {
   animation: gentleFloat 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.animate-hero-fade-1 {
+  animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+.animate-hero-fade-2 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+.animate-hero-fade-3 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+.animate-hero-fade-4 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+.animate-hero-fade-5 {
+  animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+}
+.animate-hero-card {
+  animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-orb-drift {
+  animation: orbDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-plane-glide {
+  animation: planeGlide 3.2s ease-in-out infinite;
+}
+
+.animate-halo-breath {
+  animation: haloBreath 3.5s ease-in-out infinite;
+}
+
+.btn-gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.38),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: goldShimmerSweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.animate-carousel-progress {
+  transform-origin: left center;
+  animation: carouselProgress 5.5s linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-live-quote {
-    animation: none;
+  .animate-live-quote,
+  .animate-hero-fade-1,
+  .animate-hero-fade-2,
+  .animate-hero-fade-3,
+  .animate-hero-fade-4,
+  .animate-hero-fade-5,
+  .animate-hero-card,
+  .animate-ken-burns,
+  .animate-orb-drift,
+  .animate-plane-glide,
+  .animate-halo-breath,
+  .btn-gold-shimmer::after,
+  .animate-carousel-progress {
+    animation: none !important;
   }
 }
 

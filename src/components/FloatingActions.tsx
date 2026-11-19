@@ -2,12 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, Phone, ArrowUp } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CONTACTS } from '../data/constants';
+import { Language, translations } from '../data/translations';
 
 interface FloatingActionsProps {
+  currentLang: Language;
   onQuoteClick: () => void;
 }
 
-export const FloatingActions: React.FC<FloatingActionsProps> = ({ onQuoteClick }) => {
+export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, onQuoteClick }) => {
+  const t = translations[currentLang].floating;
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ onQuoteClick }
         title="Chat on WhatsApp"
       >
         <WhatsAppIcon className="w-4 h-4 text-white" />
-        <span className="hidden sm:inline">WhatsApp</span>
+        <span className="hidden sm:inline">{t.whatsapp}</span>
       </a>
 
       {/* Live Persistent Get Event Quote Button (placed after WhatsApp) */}
@@ -69,7 +72,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ onQuoteClick }
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#141210]" />
         </span>
         <Calendar className="w-4 h-4 text-[#141210] group-hover:rotate-12 transition-transform" />
-        <span className="font-serif">Get Event Quote</span>
+        <span className="font-serif">{t.quoteBtn}</span>
       </button>
     </div>
   );

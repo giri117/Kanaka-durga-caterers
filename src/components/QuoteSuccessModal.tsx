@@ -3,8 +3,10 @@ import { CheckCircle2, Phone, X, ShieldCheck } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CONTACTS } from '../data/constants';
 import { QuoteFormData } from './QuoteForm';
+import { Language, translations } from '../data/translations';
 
 interface QuoteSuccessModalProps {
+  currentLang: Language;
   isOpen: boolean;
   onClose: () => void;
   data: QuoteFormData | null;
@@ -12,12 +14,24 @@ interface QuoteSuccessModalProps {
 }
 
 export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
+  currentLang,
   isOpen,
   onClose,
   data,
   quoteId,
 }) => {
   if (!isOpen || !data) return null;
+
+  const m = translations[currentLang].modal;
+  const q = translations[currentLang].quote;
+  const localizedOccasion =
+    q.occasionsOptions.find((opt) => opt.value === data.occasion)?.label || data.occasion;
+  const localizedStyle =
+    data.cateringStyle === 'Pure Vegetarian'
+      ? q.styleVeg
+      : data.cateringStyle === 'Non-Veg'
+      ? q.styleNonVeg
+      : q.styleMixed;
 
   const handleWhatsAppSend = () => {
     const msg =
@@ -58,15 +72,15 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
           </div>
 
           <span className="text-[11px] font-bold text-[#E5C158] uppercase tracking-widest block">
-            శ్రీరస్తు • శుభమస్తు • AUSPICIOUS CELEBRATIONS
+            {m.kicker}
           </span>
 
           <h3 className="font-serif text-2xl font-bold text-[#F7F1E5]">
-            Quote Request Scheduled!
+            {m.title}
           </h3>
 
           <p className="text-xs text-[#D4C8B6]">
-            Reference Code: <strong className="font-mono text-[#E5C158]">{quoteId}</strong>
+            {m.refCode} <strong className="font-mono text-[#E5C158]">{quoteId}</strong>
           </p>
         </div>
 
@@ -74,31 +88,32 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
         <div className="mt-5 p-3.5 rounded-xl bg-[#141210] border border-[#332B1E] text-xs text-[#D4C8B6] space-y-1.5">
           <div className="flex items-center gap-1.5 font-bold text-[#6EE7B7]">
             <ShieldCheck className="w-4 h-4" />
-            <span>Transmitted to Founder's Desk</span>
+            <span>{m.transmittedTitle}</span>
           </div>
           <p className="text-[11px] leading-relaxed">
-            Your event inquiry has been registered and queued for notification to{' '}
-            <strong className="text-[#E5C158]">{CONTACTS.targetEmail}</strong>. Mr. Parvateesam Viswanadhuni and team will review your menu requirements.
+            {m.transmittedBeforeEmail}{' '}
+            <strong className="text-[#E5C158]">{CONTACTS.targetEmail}</strong>
+            {m.transmittedAfterEmail}
           </p>
         </div>
 
         {/* Submitted Data Summary */}
         <div className="mt-4 p-4 rounded-xl bg-[#141210] border border-[#332B1E] text-xs space-y-2">
           <div className="flex justify-between border-b border-[#2E271C] pb-1.5">
-            <span className="text-[#A89984]">Client:</span>
+            <span className="text-[#A89984]">{m.clientLabel}</span>
             <span className="font-semibold text-[#F7F1E5]">{data.fullName} (+91 {data.mobileNumber})</span>
           </div>
           <div className="flex justify-between border-b border-[#2E271C] pb-1.5">
-            <span className="text-[#A89984]">Occasion & Date:</span>
-            <span className="font-semibold text-[#F7F1E5]">{data.occasion} • {data.eventDate}</span>
+            <span className="text-[#A89984]">{m.occasionDateLabel}</span>
+            <span className="font-semibold text-[#F7F1E5]">{localizedOccasion} • {data.eventDate}</span>
           </div>
           <div className="flex justify-between border-b border-[#2E271C] pb-1.5">
-            <span className="text-[#A89984]">Guests & Style:</span>
-            <span className="font-semibold text-[#F7F1E5]">{data.guestCount} Guests • {data.cateringStyle}</span>
+            <span className="text-[#A89984]">{m.guestsStyleLabel}</span>
+            <span className="font-semibold text-[#F7F1E5]">{data.guestCount} {m.guestsWord} • {localizedStyle}</span>
           </div>
           {data.location && (
             <div className="flex justify-between">
-              <span className="text-[#A89984]">Venue / City:</span>
+              <span className="text-[#A89984]">{m.venueLabel}</span>
               <span className="font-semibold text-[#F7F1E5] truncate max-w-[200px]">{data.location}</span>
             </div>
           )}
@@ -112,7 +127,7 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#256D47] hover:bg-[#1E5838] text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer"
           >
             <WhatsAppIcon className="w-4 h-4 text-white" />
-            <span>Send Details via WhatsApp to Mr. Parvateesam</span>
+            <span>{m.whatsappBtn}</span>
           </button>
 
           {/* Button 2: Call Founder Directly */}
@@ -121,14 +136,14 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 text-[#141210] font-bold text-xs sm:text-sm shadow-md transition-all active:scale-[0.98]"
           >
             <Phone className="w-4 h-4 text-[#141210]" />
-            <span>Call Founder Directly: 7416122442</span>
+            <span>{m.callBtn}</span>
           </a>
 
           <button
             onClick={onClose}
             className="w-full py-2.5 rounded-xl text-xs font-semibold text-[#A89984] hover:text-[#F7F1E5] transition-colors cursor-pointer"
           >
-            Done / Close Window
+            {m.doneBtn}
           </button>
         </div>
       </div>

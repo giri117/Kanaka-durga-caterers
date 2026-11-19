@@ -3,6 +3,7 @@ import { Phone } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
+import { StaggerCard } from './ScrollReveal';
 
 interface MenuAdvisoryProps {
   currentLang: Language;
@@ -12,7 +13,7 @@ export const MenuAdvisory: React.FC<MenuAdvisoryProps> = ({ currentLang }) => {
   const t = translations[currentLang];
 
   return (
-    <section id="menu-help" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-24">
+    <section id="menu-help" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-36">
       <div className="bg-[#181613] rounded-3xl border border-[#332B1E] p-6 sm:p-10 lg:p-12 shadow-lg">
         {/* Top Header & Quote Row */}
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-8 pb-8 border-b border-[#2E271C]">
@@ -22,9 +23,9 @@ export const MenuAdvisory: React.FC<MenuAdvisoryProps> = ({ currentLang }) => {
             </span>
 
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-[38px] font-bold text-[#F7F1E5] leading-tight">
-              Confused in Curating Your Menu?{' '}
+              {t.menuHelp.titleMain}{' '}
               <em className="font-serif italic font-normal text-[#E5C158]">
-                Don't Worry, We Are Here to Help You Out.
+                {t.menuHelp.titleAccent}
               </em>
             </h2>
 
@@ -49,7 +50,7 @@ export const MenuAdvisory: React.FC<MenuAdvisoryProps> = ({ currentLang }) => {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#256D47] hover:bg-[#1E5838] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#256D47] hover:bg-[#1E5838] hover:-translate-y-0.5 text-white font-bold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98] cursor-pointer"
             >
               <WhatsAppIcon className="w-4 h-4 text-white" />
               <span>{t.menuHelp.whatsappBtn}</span>
@@ -69,36 +70,43 @@ export const MenuAdvisory: React.FC<MenuAdvisoryProps> = ({ currentLang }) => {
         {/* 3 Cards Row */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8">
           {/* Card 1 */}
-          <div className="bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs">
-            <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
-              {t.menuHelp.card1Title}
-            </h3>
-            <p className="text-xs text-[#D4C8B6] leading-relaxed">
-              {t.menuHelp.card1Desc}
-            </p>
-          </div>
+          <StaggerCard index={0} className="h-full">
+            <div className="h-full bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs hover:border-[#D4AF37]/60 hover:-translate-y-1 transition-all duration-300">
+              <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
+                {t.menuHelp.card1Title}
+              </h3>
+              <p className="text-xs text-[#D4C8B6] leading-relaxed">
+                {t.menuHelp.card1Desc}
+              </p>
+            </div>
+          </StaggerCard>
 
           {/* Card 2 */}
-          <div className="bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs">
-            <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
-              {t.menuHelp.card2Title}
-            </h3>
-            <p className="text-xs text-[#D4C8B6] leading-relaxed">
-              {t.menuHelp.card2Desc}
-            </p>
-          </div>
+          <StaggerCard index={1} className="h-full">
+            <div className="h-full bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs hover:border-[#D4AF37]/60 hover:-translate-y-1 transition-all duration-300">
+              <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
+                {t.menuHelp.card2Title}
+              </h3>
+              <p className="text-xs text-[#D4C8B6] leading-relaxed">
+                {t.menuHelp.card2Desc}
+              </p>
+            </div>
+          </StaggerCard>
 
           {/* Card 3 */}
-          <div className="bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs">
-            <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
-              {t.menuHelp.card3Title}
-            </h3>
-            <p className="text-xs text-[#D4C8B6] leading-relaxed">
-              {t.menuHelp.card3Desc}
-            </p>
-          </div>
+          <StaggerCard index={2} className="h-full">
+            <div className="h-full bg-[#1C1915] rounded-xl border border-[#332B1E] p-5 shadow-xs hover:border-[#D4AF37]/60 hover:-translate-y-1 transition-all duration-300">
+              <h3 className="font-serif font-bold text-base text-[#F7F1E5] mb-2">
+                {t.menuHelp.card3Title}
+              </h3>
+              <p className="text-xs text-[#D4C8B6] leading-relaxed">
+                {t.menuHelp.card3Desc}
+              </p>
+            </div>
+          </StaggerCard>
         </div>
       </div>
     </section>
   );
 };
+

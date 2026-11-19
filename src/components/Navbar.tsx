@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Phone, Star, ShieldCheck, Globe, Menu, X, Calendar, Landmark, Mail } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { BrandLogo } from './BrandLogo';
@@ -19,7 +19,27 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const t = translations[currentLang];
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, []);
 
   const handleNavClick = (sectionId: string) => {
     onNavigate(sectionId);
@@ -92,7 +112,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Call primary hotline"
             >
               <Phone className="w-3 h-3 text-[#D4AF37]" />
-              <span className="hidden md:inline font-normal text-[#A89984]">Hotline:</span>
+              <span className="hidden md:inline font-normal text-[#A89984]">{t.announcement.hotlineLabel}</span>
               <span>7416122442</span>
             </a>
 
@@ -103,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="text-[#D4C8B6] hover:text-[#E5C158] transition-colors hidden sm:inline cursor-pointer"
               title="Call alternative dispatch number"
             >
-              <span className="font-normal text-[#A89984]">Alt:</span> 8686865943
+              <span className="font-normal text-[#A89984]">{t.announcement.altLabel}</span> 8686865943
             </a>
 
             <span className="text-[#4A3E2C] hidden sm:inline">|</span>
@@ -116,20 +136,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="text-[#6EE7B7] hover:text-[#34D399] transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>WhatsApp 8686865943</span>
+              <span>{t.nav.whatsApp} 8686865943</span>
             </a>
 
             <span className="text-[#4A3E2C]">|</span>
 
-            <a
-              href={CONTACTS.googleReviewsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => handleNavClick('testimonials')}
               className="text-[#E5C158] hover:underline flex items-center gap-1 font-bold cursor-pointer"
             >
               <Star className="w-3 h-3 fill-current text-[#E5C158]" />
-              <span>4.9★ Google Reviews</span>
-            </a>
+              <span>{t.announcement.reviews}</span>
+            </button>
 
             {/* Language Switcher with cursor-pointer */}
             <div className="ml-1 pl-2 border-l border-[#382F21] flex items-center gap-1">
@@ -175,13 +194,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('hero')}
           className="flex items-center gap-3 text-left group focus:outline-none cursor-pointer shrink-0"
         >
-          <BrandLogo size="md" className="group-hover:border-[#E5C158] transition-colors" />
+          <BrandLogo size="md" className="group-hover:border-[#E5C158] group-hover:scale-105 transition-all duration-300 animate-halo-breath" />
           <div>
             <span className="font-headline-sm text-headline-sm text-[#E5C158] tracking-tight leading-none block whitespace-nowrap">
-              Kanaka Durga Caterers
+              {t.brand.name}
             </span>
             <p className="text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#C9BEB0] mt-1 whitespace-nowrap">
-              FOUNDER: PARVATEESAM VISWANADHUNI
+              {t.brand.founderLine}
             </p>
           </div>
         </button>
@@ -361,7 +380,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#256D47] hover:bg-[#1E5838] text-white font-semibold text-sm cursor-pointer transition-colors"
             >
               <WhatsAppIcon className="w-4 h-4 text-white" />
-              WhatsApp: 8686865943
+              {t.nav.whatsApp}: 8686865943
             </a>
             {/* Get Quote button placed AFTER WhatsApp */}
             <button
@@ -378,20 +397,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#1C1915] text-[#E5C158] border border-[#D4AF37]/40 hover:bg-[#24211D] font-bold text-sm cursor-pointer transition-colors"
             >
               <Phone className="w-4 h-4" />
-              Call: 7416122442
+              {t.nav.callLabel} 7416122442
             </a>
-            <a
-              href={CONTACTS.googleReviewsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => handleNavClick('testimonials')}
               className="flex items-center justify-center gap-2 py-2 rounded-lg bg-[#24211D] text-[#E5C158] font-semibold text-xs border border-[#D4AF37]/30 cursor-pointer"
             >
               <Star className="w-4 h-4 fill-current text-[#E5C158]" />
-              View 4.9★ Google Reviews
-            </a>
+              {t.nav.viewReviewsMobile}
+            </button>
           </div>
         </div>
       )}
+      {/* Live Scroll Progress Gold Hairline */}
+      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#2B2419]/60 pointer-events-none" aria-hidden="true">
+        <div
+          className="h-full bg-gradient-to-r from-[#C89B3C] via-[#F7DF94] to-[#D4AF37] transition-transform duration-75 ease-out origin-left"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
     </header>
   );
 };

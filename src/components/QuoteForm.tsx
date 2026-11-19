@@ -13,6 +13,8 @@ import {
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
+import { getLocalizedDishName } from '../data/specialities';
+import { CustomDatePicker } from './CustomDatePicker';
 
 export interface QuoteFormData {
   fullName: string;
@@ -290,7 +292,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   };
 
   return (
-    <section id="quote-section" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-24">
+    <section id="quote-section" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-36">
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-[#241E14] via-[#1C1915] to-[#241E14] text-[#F7F1E5] rounded-2xl p-6 sm:p-8 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-[#D4AF37]/45 shadow-lg">
         <div>
@@ -309,7 +311,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
           <Phone className="w-4 h-4 text-[#D4AF37]" />
           <div className="text-right">
             <span className="block text-[9.5px] text-[#A89984] uppercase font-bold tracking-wider">
-              DIRECT HELPLINE
+              {t.quote.directHelpline}
             </span>
             <a
               href={CONTACTS.primaryTelLink}
@@ -345,7 +347,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <div className="flex items-center gap-2 pb-2 border-b border-[#2E271C]">
                 <User className="w-4 h-4 text-[#D4AF37]" />
                 <h3 className="font-serif text-base font-bold text-[#F7F1E5]">
-                  1. Contact Details
+                  {t.quote.sec1Title}
                 </h3>
               </div>
 
@@ -353,14 +355,14 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 {/* Full Name */}
                 <div>
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Full Name <span className="text-red-400">*</span>
+                    {t.quote.fullNameLabel} <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.fullName}
                     onChange={e => setFormData({ ...formData, fullName: e.target.value })}
-                    placeholder="Enter your full name"
+                    placeholder={t.quote.fullNamePh}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#7D705E] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
                   />
                 </div>
@@ -368,7 +370,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 {/* Mobile Number */}
                 <div>
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Mobile Number <span className="text-red-400">*</span>
+                    {t.quote.mobileLabel} <span className="text-red-400">*</span>
                   </label>
                   <div className="flex">
                     <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-[#3B3224] bg-[#24201A] text-xs font-bold text-[#E5C158]">
@@ -385,7 +387,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                           mobileNumber: e.target.value.replace(/\D/g, ''),
                         })
                       }
-                      placeholder="10-digit number"
+                      placeholder={t.quote.mobilePh}
                       className="w-full px-3.5 py-2.5 rounded-r-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#7D705E] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] tabular-nums"
                     />
                   </div>
@@ -394,13 +396,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 {/* Email Address */}
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Email Address <span className="text-[#A89984] font-normal">(Optional)</span>
+                    {t.quote.emailLabel} <span className="text-[#A89984] font-normal">{t.quote.emailOptional}</span>
                   </label>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={e => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="e.g. name@example.com"
+                    placeholder={t.quote.emailPh}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#7D705E] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
                   />
                 </div>
@@ -412,7 +414,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <div className="flex items-center gap-2 pb-2 border-b border-[#2E271C]">
                 <Calendar className="w-4 h-4 text-[#D4AF37]" />
                 <h3 className="font-serif text-base font-bold text-[#F7F1E5]">
-                  2. Event Details
+                  {t.quote.sec2Title}
                 </h3>
               </div>
 
@@ -420,52 +422,48 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 {/* Event Occasion */}
                 <div>
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Event Occasion <span className="text-red-400">*</span>
+                    {t.quote.occasionLabel} <span className="text-red-400">*</span>
                   </label>
                   <select
                     value={formData.occasion}
                     onChange={e => setFormData({ ...formData, occasion: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
                   >
-                    <option value="Marriages & Reception Banquets">Marriages & Reception Banquets</option>
-                    <option value="Gruhapravesam & Housewarming">Gruhapravesam & Housewarming</option>
-                    <option value="Sreemantham & Cradle Ceremony">Sreemantham & Cradle Ceremony</option>
-                    <option value="Upanayanam & Dhoti / Half-Saree">Upanayanam & Dhoti / Half-Saree</option>
-                    <option value="Birthday & Engagement">Birthday & Engagement</option>
-                    <option value="Annadanam & Sacred Mahotsavam">Annadanam & Sacred Mahotsavam</option>
-                    <option value="Corporate & Political Conclave">Corporate & Political Conclave</option>
-                    <option value="Other">Other</option>
+                    {t.quote.occasionsOptions.map(opt => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
                   </select>
                 </div>
 
                 {/* Date of Event - Enforce future dates only */}
                 <div>
-                  <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Date of Event <span className="text-red-400">*</span>
+                  <label htmlFor="quote-event-date" className="block text-xs font-bold text-[#F7F1E5] mb-1">
+                    {t.quote.eventDateLabel} <span className="text-red-400">*</span>
                   </label>
-                  <input
-                    type="date"
+                  <CustomDatePicker
+                    id="quote-event-date"
                     required
+                    align="right"
                     min={todayString}
                     value={formData.eventDate}
-                    onChange={e => setFormData({ ...formData, eventDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
+                    currentLang={currentLang}
+                    onChange={val => setFormData({ ...formData, eventDate: val })}
                   />
                   <span className="text-[10px] text-[#A89984] mt-0.5 block">
-                    Please select an upcoming event date.
+                    {t.quote.eventDateHint}
                   </span>
                 </div>
 
                 {/* Catering Menu Style */}
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-2">
-                    Catering Menu Style
+                    {t.quote.menuStyleLabel}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
-                      { id: 'Pure Vegetarian', label: 'Pure Vegetarian' },
-                      { id: 'Non-Veg', label: 'Non-Veg' },
-                      { id: 'Veg and Non Veg Mixed', label: 'Veg and Non Veg Mixed' },
+                      { id: 'Pure Vegetarian', label: t.quote.styleVeg },
+                      { id: 'Non-Veg', label: t.quote.styleNonVeg },
+                      { id: 'Veg and Non Veg Mixed', label: t.quote.styleMixed },
                     ].map(style => (
                       <label
                         key={style.id}
@@ -498,9 +496,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-[#F7F1E5]">
-                      Expected Guests Count <span className="text-red-400">*</span>
+                      {t.quote.guestCountLabel} <span className="text-red-400">*</span>
                     </label>
-                    <span className="text-[11px] text-[#A89984]">Tap quick size or type</span>
+                    <span className="text-[11px] text-[#A89984]">{t.quote.guestCountHint}</span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -539,7 +537,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-[#F7F1E5]">
-                      Event Location / Venue Address
+                      {t.quote.locationLabel}
                     </label>
                     <button
                       type="button"
@@ -548,18 +546,18 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6EE7B7] hover:text-[#34D399] cursor-pointer"
                     >
                       <Compass className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin' : ''}`} />
-                      <span>{gpsLoading ? 'Locating...' : 'Use Current Location / GPS'}</span>
+                      <span>{gpsLoading ? t.quote.gpsLoading : t.quote.gpsBtn}</span>
                     </button>
                   </div>
                   <input
                     type="text"
                     value={formData.location}
                     onChange={e => setFormData({ ...formData, location: e.target.value })}
-                    placeholder="Type city, town, kalyanamandapam, or venue..."
+                    placeholder={t.quote.locationPh}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#7D705E] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
                   />
                   <span className="text-[10.5px] text-[#A89984] mt-1 block">
-                    One-tap GPS or type your town/venue address (Guntur, Vijayawada, Hyderabad, or Pan-India).
+                    {t.quote.locationHint}
                   </span>
                 </div>
               </div>
@@ -570,58 +568,59 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <div className="flex items-center gap-2 pb-2 border-b border-[#2E271C]">
                 <Clock className="w-4 h-4 text-[#D4AF37]" />
                 <h3 className="font-serif text-base font-bold text-[#F7F1E5]">
-                  3. When should our team call you to discuss your menu?
+                  {t.quote.sec3Title}
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Callback Date */}
                 <div>
-                  <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Preferred Callback Date
+                  <label htmlFor="quote-callback-date" className="block text-xs font-bold text-[#F7F1E5] mb-1">
+                    {t.quote.callbackDateLabel}
                   </label>
-                  <input
-                    type="date"
+                  <CustomDatePicker
+                    id="quote-callback-date"
                     min={todayString}
                     value={formData.callbackDate}
-                    onChange={e => setFormData({ ...formData, callbackDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
+                    currentLang={currentLang}
+                    onChange={val => setFormData({ ...formData, callbackDate: val })}
                   />
                 </div>
 
                 {/* Call Time Slot */}
                 <div>
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Preferred Call Time Slot
+                    {t.quote.callbackTimeLabel}
                   </label>
                   <select
                     value={formData.callbackTime}
                     onChange={e => setFormData({ ...formData, callbackTime: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] cursor-pointer"
                   >
-                    <option value="Immediate / Any Time">Immediate / Any Time</option>
-                    <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
-                    <option value="Afternoon (12:00 PM - 4:00 PM)">Afternoon (12:00 PM - 4:00 PM)</option>
-                    <option value="Evening (4:00 PM - 8:30 PM)">Evening (4:00 PM - 8:30 PM)</option>
+                    {t.quote.timeSlots.map(slot => (
+                      <option key={slot.value} value={slot.value}>{slot.label}</option>
+                    ))}
                   </select>
                 </div>
 
                 {/* Special Notes / Menu Preferences */}
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-[#F7F1E5] mb-1">
-                    Special Notes / Menu Preferences <span className="text-[#A89984] font-normal">(Optional)</span>
+                    {t.quote.notesLabel} <span className="text-[#A89984] font-normal">{t.quote.emailOptional}</span>
                   </label>
                   <textarea
                     rows={3}
                     value={formData.specialNotes}
                     onChange={e => setFormData({ ...formData, specialNotes: e.target.value })}
-                    placeholder="Any specific dishes like Panasakaya Palav, Kaju Bobbattu, Avakaya Palav, or dietary requests?"
+                    placeholder={t.quote.notesPh}
                     className="w-full px-3.5 py-2.5 rounded-lg border border-[#3B3224] bg-[#141210] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#7D705E] focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37] resize-none"
                   />
                   {selectedDishes.length > 0 && (
                     <div className="mt-2 p-2.5 rounded-lg bg-[#141210] border border-[#D4AF37]/30 text-xs">
-                      <span className="font-bold text-[#E5C158]">Included from Specialities: </span>
-                      <span className="text-[#F7F1E5]">{selectedDishes.join(', ')}</span>
+                      <span className="font-bold text-[#E5C158]">{t.quote.includedFromSpec} </span>
+                      <span className="text-[#F7F1E5]">
+                        {selectedDishes.map(d => getLocalizedDishName(d, currentLang)).join(', ')}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -647,17 +646,15 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 text-[#141210] font-bold text-xs sm:text-sm tracking-wide shadow-sm cursor-pointer"
-                title="Submit Quote Request & Schedule Call with Mr. Parvateesam"
+                className="btn-gold-shimmer w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:-translate-y-0.5 text-[#141210] font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all active:scale-[0.98] cursor-pointer"
               >
-                <span>{isSubmitting ? 'Submitting Quote...' : t.quote.submitBtn}</span>
+                <span>{isSubmitting ? t.quote.submittingBtn : t.quote.submitBtn}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleSendWhatsAppDirect}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#162C21] text-[#6EE7B7] border border-[#2E7D52]/60 font-bold text-xs cursor-pointer"
-                title="Send event details directly to Mr. Parvateesam on WhatsApp"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
                 <span>{t.quote.whatsappSendBtn}</span>
@@ -672,10 +669,10 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
             <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
             <div>
               <h4 className="font-serif font-bold text-base text-[#F7F1E5]">
-                What Happens Next?
+                {t.quote.whatsNextTitle}
               </h4>
               <span className="text-[9.5px] text-[#6EE7B7] font-bold uppercase tracking-wider block">
-                INSTANT RESPONSE GUARANTEE
+                {t.quote.instantGuarantee}
               </span>
             </div>
           </div>
@@ -685,9 +682,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <CheckCircle2 className="w-4 h-4 text-[#6EE7B7] flex-shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[#F7F1E5] block font-semibold">
-                  Direct Founder Consultation:
+                  {t.quote.next1Title}
                 </strong>
-                <span>Mr. Parvateesam Viswanadhuni personally reviews your requirements.</span>
+                <span>{t.quote.next1Desc}</span>
               </div>
             </li>
 
@@ -695,9 +692,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <CheckCircle2 className="w-4 h-4 text-[#6EE7B7] flex-shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[#F7F1E5] block font-semibold">
-                  Transparent Itemized Pricing:
+                  {t.quote.next2Title}
                 </strong>
-                <span>Detailed per-plate breakdown with zero hidden hotel commissions.</span>
+                <span>{t.quote.next2Desc}</span>
               </div>
             </li>
 
@@ -705,9 +702,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               <CheckCircle2 className="w-4 h-4 text-[#6EE7B7] flex-shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[#F7F1E5] block font-semibold">
-                  100% Pure Ghee & Spices:
+                  {t.quote.next3Title}
                 </strong>
-                <span>Ground masalas and certified pure churned ghee cooked live for every feast.</span>
+                <span>{t.quote.next3Desc}</span>
               </div>
             </li>
           </ul>
@@ -718,28 +715,26 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
               type="button"
               onClick={e => handleSubmit(e as any)}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 text-[#141210] font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all cursor-pointer"
-              title="Submit Quote Request & Schedule Call with Mr. Parvateesam"
+              className="btn-gold-shimmer w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:-translate-y-0.5 text-[#141210] font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all active:scale-[0.98] cursor-pointer group"
             >
-              <span>{isSubmitting ? 'Submitting...' : 'Submit Quote Request & Schedule Call'}</span>
-              <span>→</span>
+              <span>{isSubmitting ? t.quote.submittingShort : t.quote.submitBtn}</span>
+              <span className="inline-block group-hover:translate-x-1 transition-transform">→</span>
             </button>
 
             <button
               type="button"
               onClick={handleSendWhatsAppDirect}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141210] text-[#D4C8B6] border border-[#332B1E] hover:border-[#2E7D52] hover:text-[#6EE7B7] font-medium text-xs transition-colors cursor-pointer"
-              title="Send event details directly to Mr. Parvateesam on WhatsApp"
             >
               <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-              <span>Send Details via WhatsApp (8686865943)</span>
+              <span>{t.quote.whatsappSendBtn}</span>
             </button>
           </div>
 
           {/* Lock Privacy note */}
           <div className="pt-2 border-t border-[#2E271C] flex items-center justify-center gap-1.5 text-[10px] text-[#A89984]">
             <Lock className="w-3 h-3 text-[#D4AF37]" />
-            <span>FSSAI Licensed & Certified Kitchen. No spam, only respectful culinary guidance.</span>
+            <span>{t.quote.privacyNote}</span>
           </div>
         </div>
       </div>
