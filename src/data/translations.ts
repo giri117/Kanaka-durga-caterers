@@ -16,6 +16,7 @@ export interface Translations {
   nav: {
     home: string;
     signatureSpecialities: string;
+    menuList: string;
     worldwideExport: string;
     testimonials: string;
     allOccasions: string;
@@ -53,6 +54,8 @@ export interface Translations {
     feat2Sub: string;
     feat3Title: string;
     feat3Sub: string;
+    pauseVideo: string;
+    playVideo: string;
   };
   specialities: {
     badge: string;
@@ -75,6 +78,44 @@ export interface Translations {
     cat1Title: string;
     cat2Title: string;
     cat3Title: string;
+  };
+  menuList: {
+    badge: string;
+    title: string;
+    sub: string;
+    searchPh: string;
+    allDiet: string;
+    vegOnly: string;
+    nonVegOnly: string;
+    allCategories: string;
+    expandAll: string;
+    collapseAll: string;
+    subListLabel: string;
+    selectBtn: string;
+    addedBtn: string;
+    groupsWord: string;
+    dishesWord: string;
+    selectedWord: string;
+    noResults: string;
+    clearFilters: string;
+    selectGroupBtn: string;
+    allAddedBtn: string;
+    customizePrefix: string;
+    addonsAvailableHint: string;
+    addSambarBtn: string;
+    sambarAddedBtn: string;
+    allCategoriesShort: string;
+    pairSambarPrompt: string;
+    previewDishAria: string;
+    previewingAddonPrefix: string;
+    addonsPreviewTitle: string;
+    sectionMenuTitle: string;
+    closeModalLabel: string;
+    hoverMobileHint: string;
+    tempAll: string;
+    tempHot: string;
+    tempCold: string;
+    beveragesTempAria: string;
   };
   export: {
     badge: string;
@@ -271,6 +312,7 @@ export const translations: Record<Language, Translations> = {
     nav: {
       home: "Home",
       signatureSpecialities: "Signature Specialities",
+      menuList: "Menu",
       worldwideExport: "Worldwide Exports",
       testimonials: "Testimonials",
       allOccasions: "All Occasions",
@@ -308,6 +350,8 @@ export const translations: Record<Language, Translations> = {
       feat2Sub: "Hot Bobbattu & Junnu",
       feat3Title: "FSSAI Certified",
       feat3Sub: "Hygiene Inspected",
+      pauseVideo: "Pause Feast Video",
+      playVideo: "Play Feast Video",
     },
     specialities: {
       badge: "LEGENDARY HERITAGE OFFERINGS",
@@ -330,6 +374,44 @@ export const translations: Record<Language, Translations> = {
       cat1Title: "Specialty Palavs & Dum Biryanis",
       cat2Title: "Signature Sweets & Desserts",
       cat3Title: "Pelli Bhojanam & Stone-Ground Podulu",
+    },
+    menuList: {
+      badge: "AUTHENTIC TELUGU CATERING MENU • 16 CATEGORIES",
+      title: "Authentic Catering Menu & Sub-Lists",
+      sub: "Explore traditional dishes with high-resolution photos, interactive dosa & upma customizations, hot & cold beverages, chutneys with Sambar add-on, breads, pickles, and curd.",
+      searchPh: "Search dishes, Telugu names, or sub-items (e.g. Minapa Dosa, Pesarattu, Irani Chai, Butter Naan)...",
+      allDiet: "All Dishes",
+      vegOnly: "Pure Veg",
+      nonVegOnly: "Non-Veg",
+      allCategories: "All 16 Categories",
+      expandAll: "Expand All",
+      collapseAll: "Collapse All",
+      subListLabel: "Dish Sub-List & Photos",
+      selectBtn: "Select",
+      addedBtn: "Added",
+      groupsWord: "sections",
+      dishesWord: "dishes",
+      selectedWord: "selected for quote",
+      noResults: "No menu dishes match your current search or dietary filter.",
+      clearFilters: "Reset Filters",
+      selectGroupBtn: "Select Section",
+      allAddedBtn: "Section Added",
+      customizePrefix: "Select options for",
+      addonsAvailableHint: "Select to choose add-ons",
+      addSambarBtn: "+ Add Hot Sambar",
+      sambarAddedBtn: "✓ Sambar Added",
+      allCategoriesShort: "All Categories",
+      pairSambarPrompt: "Pair Chutneys with Hot Tiffin Sambar",
+      previewDishAria: "Inspect dish image & menu",
+      previewingAddonPrefix: "With add-on:",
+      addonsPreviewTitle: "Customize Options (Live Preview)",
+      sectionMenuTitle: "Section Menu",
+      closeModalLabel: "Close preview",
+      hoverMobileHint: "Hover card to highlight · Click photo to enlarge",
+      tempAll: "All Beverages",
+      tempHot: "Hot",
+      tempCold: "Cold",
+      beveragesTempAria: "Beverage temperature filter",
     },
     export: {
       badge: "GLOBAL TELUGU TASTE PARCEL",
@@ -526,8 +608,8 @@ export const translations: Record<Language, Translations> = {
       whatsapp: "WhatsApp",
       quoteBtn: "Get Event Quote",
     },
-    modal: {
-      kicker: "శ్రీరస్తు • శుభమస్తు • AUSPICIOUS CELEBRATIONS",
+  modal: {
+    kicker: "AUSPICIOUS CELEBRATIONS • EST. 2000",
       title: "Quote Request Scheduled!",
       refCode: "Reference Code:",
       transmittedTitle: "Transmitted to Founder's Desk",
@@ -559,6 +641,7 @@ export const translations: Record<Language, Translations> = {
     nav: {
       home: "హోమ్",
       signatureSpecialities: "ప్రత్యేక వంటకాలు",
+      menuList: "మెనూ",
       worldwideExport: "విదేశీ ఎగుమతులు",
       testimonials: "అభిప్రాయాలు",
       allOccasions: "శుభకార్యాలు",
@@ -596,6 +679,8 @@ export const translations: Record<Language, Translations> = {
       feat2Sub: "వేడి బొబ్బట్లు & జున్ను",
       feat3Title: "FSSAI ధృవీకరణ",
       feat3Sub: "పరిశుభ్రతా ప్రమాణాలు",
+      pauseVideo: "వీడియో ఆపండి",
+      playVideo: "వీడియో ప్లే చేయండి",
     },
     specialities: {
       badge: "కనక దుర్గ సంప్రదాయ ప్రత్యేకతలు",
@@ -618,6 +703,44 @@ export const translations: Record<Language, Translations> = {
       cat1Title: "ప్రత్యేక పలావ్‌లు & దమ్ బిర్యానీలు",
       cat2Title: "సంప్రదాయ స్వీట్లు & జున్ను",
       cat3Title: "పెళ్లి భోజనం & రోటి పచ్చళ్ళు",
+    },
+    menuList: {
+      badge: "శ్రీరస్తు • శుభమస్తు • 16 విభాగాల సంపూర్ణ తెలుగు విందు మెనూ",
+      title: "మా పూర్తి తెలుగు విందు మెనూ & వంటకాల సబ్-లిస్ట్",
+      sub: "హాట్ & కోల్డ్ పానీయాలు, ఇడ్లీలు, దోసలు, పెసరట్టు, రోటీలు & నాన్, పచ్చళ్ళు & పొడులు, పెరుగు రకాలు మరియు స్వీట్లను ఫోటోలతో చూడండి.",
+      searchPh: "వంటకాలు లేదా విభాగాలు వెతకండి (ఉదా. మినప దోస, ఇరానీ ఛాయ్, బటర్ నాన్, ఆవకాయ)...",
+      allDiet: "అన్నీ",
+      vegOnly: "శాకాహారం",
+      nonVegOnly: "మాంసాహారం",
+      allCategories: "అన్ని 16 విభాగాలు",
+      expandAll: "అన్నీ తెరవండి",
+      collapseAll: "అన్నీ మూయండి",
+      subListLabel: "వంటకాల సబ్-లిస్ట్ & ఫోటోలు",
+      selectBtn: "ఎంచుకోండి",
+      addedBtn: "చేర్చబడింది",
+      groupsWord: "విభాగాలు",
+      dishesWord: "వంటకాలు",
+      selectedWord: "కొటేషన్‌కు ఎంచుకున్నవి",
+      noResults: "మీ శోధనకు సరిపోయే వంటకాలు కనుగొనబడలేదు.",
+      clearFilters: "ఫిల్టర్లను రీసెట్ చేయండి",
+      selectGroupBtn: "విభాగం ఎంచుకోండి",
+      allAddedBtn: "చేర్చబడింది",
+      customizePrefix: "ఇష్టమైనవి ఎంచుకోండి:",
+      addonsAvailableHint: "యాడ్-ఆన్లు ఎంచుకోండి",
+      addSambarBtn: "+ వేడి సాంబార్ జతచేయండి",
+      sambarAddedBtn: "✓ సాంబార్ చేర్చబడింది",
+      allCategoriesShort: "అన్ని విభాగాలు",
+      pairSambarPrompt: "చట్నీలతో పాటు వేడి టిఫిన్ సాంబార్ జతచేయండి",
+      previewDishAria: "వంటకం ఫోటో & మెనూ చూడండి",
+      previewingAddonPrefix: "జతచేసినది:",
+      addonsPreviewTitle: "యాడ్-ఆన్లు ఎంచుకోండి (లైవ్ ఫోటో)",
+      sectionMenuTitle: "ఈ విభాగం మెనూ",
+      closeModalLabel: "మూసివేయండి",
+      hoverMobileHint: "కార్డ్ హైలైట్ కోసం హోవర్ చేయండి · పెద్ద ఫోటోకు క్లిక్ చేయండి",
+      tempAll: "అన్నీ",
+      tempHot: "వేడి పానీయాలు",
+      tempCold: "చల్లని పానీయాలు",
+      beveragesTempAria: "పానీయాల ఉష్ణోగ్రత ఫిల్టర్",
     },
     export: {
       badge: "ప్రపంచవ్యాప్తంగా తెలుగు రుచుల పార్సిల్",
@@ -847,6 +970,7 @@ export const translations: Record<Language, Translations> = {
     nav: {
       home: "होम",
       signatureSpecialities: "प्रमुख व्यंजन",
+      menuList: "मेन्यू",
       worldwideExport: "विश्वव्यापी निर्यात",
       testimonials: "ग्राहक समीक्षाएं",
       allOccasions: "सभी शुभ अवसर",
@@ -884,6 +1008,8 @@ export const translations: Record<Language, Translations> = {
       feat2Sub: "गर्म बोब्बत्तू व जुन्नू",
       feat3Title: "FSSAI प्रमाणित",
       feat3Sub: "स्वच्छता जाँच युक्त",
+      pauseVideo: "वीडियो रोकें",
+      playVideo: "वीडियो चलाएं",
     },
     specialities: {
       badge: "प्रसिद्ध विरासती व्यंजन",
@@ -906,6 +1032,44 @@ export const translations: Record<Language, Translations> = {
       cat1Title: "विशेष पुलाव और दम बिरयानी",
       cat2Title: "पारंपरिक मिठाइयां और जुन्नू",
       cat3Title: "विवाह भोजन और सिलबट्टे की चटनी",
+    },
+    menuList: {
+      badge: "प्रामाणिक तेलुगु कैटरिंग मेन्यू • 16 श्रेणियां",
+      title: "संपूर्ण कैटरिंग मेन्यू और सब-लिस्ट",
+      sub: "गर्म व ठंडे पेय, इडली, दोसा, रोटियां व नान, वेज व नॉन-वेज अचार व पोड़ी, दही और मिठाइयों तक हर व्यंजन फोटो व विकल्पों के साथ देखें।",
+      searchPh: "व्यंजन या उप-आइटम खोजें (जैसे मिनपा दोसा, ईरानी चाय, बटर नान, आवकाया)...",
+      allDiet: "सभी व्यंजन",
+      vegOnly: "शुद्ध शाकाहारी",
+      nonVegOnly: "मांसाहारी",
+      allCategories: "सभी 16 श्रेणियां",
+      expandAll: "सभी खोलें",
+      collapseAll: "सभी बंद करें",
+      subListLabel: "व्यंजन सब-लिस्ट व फोटो",
+      selectBtn: "चुनें",
+      addedBtn: "जोड़ा गया",
+      groupsWord: "समूह",
+      dishesWord: "व्यंजन",
+      selectedWord: "कोटेशन हेतु चयनित",
+      noResults: "आपकी खोज या फ़िल्टर से कोई व्यंजन मेल नहीं खाता।",
+      clearFilters: "फ़िल्टर रीसेट करें",
+      selectGroupBtn: "पूरा समूह चुनें",
+      allAddedBtn: "समूह जोड़ा गया",
+      customizePrefix: "पसंद के विकल्प चुनें:",
+      addonsAvailableHint: "अतिरिक्त विकल्प उपलब्ध",
+      addSambarBtn: "+ गर्म सांभर जोड़ें",
+      sambarAddedBtn: "✓ सांभर जोड़ा गया",
+      allCategoriesShort: "सभी श्रेणियां",
+      pairSambarPrompt: "चटनी के साथ गर्म टिफिन सांभर जोड़ें",
+      previewDishAria: "व्यंजन फोटो व मेन्यू देखें",
+      previewingAddonPrefix: "साथ में:",
+      addonsPreviewTitle: "विकल्प चुनें (लाइव प्रीव्यू)",
+      sectionMenuTitle: "इस खंड का मेन्यू",
+      closeModalLabel: "प्रीव्यू बंद करें",
+      hoverMobileHint: "हाइलाइट के लिए कार्ड पर होवर करें · बड़ी फोटो के लिए क्लिक करें",
+      tempAll: "सभी",
+      tempHot: "गर्म (Hot)",
+      tempCold: "ठंडा (Cold)",
+      beveragesTempAria: "पेय तापमान फ़िल्टर",
     },
     export: {
       badge: "विश्वव्यापी तेलुगु स्वाद पार्सल",
@@ -1103,7 +1267,7 @@ export const translations: Record<Language, Translations> = {
       quoteBtn: "इवेंट कोटेशन पाएं",
     },
     modal: {
-      kicker: "శ్రీరస్తు • శుభమస్తు • पावन शुभ अवसर",
+      kicker: "पावन शुभ अवसर • स्थापना 2000",
       title: "कोटेशन अनुरोध निर्धारित हो गया!",
       refCode: "संदर्भ कोड:",
       transmittedTitle: "संस्थापक डेस्क को प्रेषित",

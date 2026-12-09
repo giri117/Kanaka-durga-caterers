@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { FounderStory } from './components/FounderStory';
 import { SignatureSpecialities } from './components/SignatureSpecialities';
+import { FullMenuList } from './components/FullMenuList';
 import { AllOccasions } from './components/AllOccasions';
 import { WorldwideExport } from './components/WorldwideExport';
 import { MenuAdvisory } from './components/MenuAdvisory';
@@ -73,6 +74,7 @@ export default function App() {
         { id: 'occasions', navId: 'occasions' },
         { id: 'testimonials', navId: 'testimonials' },
         { id: 'worldwide-export', navId: 'worldwide-export' },
+        { id: 'menu-list', navId: 'menu-list' },
         { id: 'specialities', navId: 'specialities' },
         { id: 'hero', navId: 'hero' },
       ];
@@ -176,6 +178,13 @@ export default function App() {
             onInquireDish={handleInquireDish}
           />
         </ScrollReveal>
+
+        {/* Full 13-Category Catering Menu List */}
+        <FullMenuList
+          currentLang={currentLang}
+          selectedDishes={selectedDishes}
+          onToggleDish={handleToggleDish}
+        />
 
         {/* 3. Worldwide Exports */}
         <ScrollReveal>

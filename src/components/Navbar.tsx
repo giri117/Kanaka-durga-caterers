@@ -50,13 +50,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isQuoteActive = activeSection === 'quote-section';
   const isHomeActive = activeSection === 'hero';
   const isSpecialitiesActive = activeSection === 'specialities';
+  const isMenuListActive = activeSection === 'menu-list';
   const isExportActive = activeSection === 'worldwide-export';
   const isTestimonialsActive = activeSection === 'testimonials';
   const isOccasionsActive = activeSection === 'occasions';
   const isFounderActive = activeSection === 'founder-story';
 
   const getNavLinkClass = (isActive: boolean) =>
-    `text-[12px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 outline-none focus:outline-none focus-visible:outline-none ${
+    `text-[11.5px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 outline-none focus:outline-none focus-visible:outline-none ${
       isActive
         ? 'font-bold text-[#F7DF94] underline decoration-[#D4AF37]'
         : 'font-medium text-[#D4C8B6] hover:text-[#F7DF94] hover:underline hover:decoration-[#D4AF37]/75'
@@ -207,8 +208,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Desktop Nav Items + WhatsApp followed by Get Quote button */}
-        <nav className="hidden lg:flex items-center gap-3 xl:gap-4" aria-label="Main navigation">
-          <ul className="flex items-center gap-3 xl:gap-4 list-none m-0 p-0">
+        <nav className="hidden lg:flex items-center gap-2.5 xl:gap-3.5" aria-label="Main navigation">
+          <ul className="flex items-center gap-2.5 xl:gap-3.5 list-none m-0 p-0">
             {/* 1. Home */}
             <li className="shrink-0">
               <button
@@ -226,6 +227,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={getNavLinkClass(isSpecialitiesActive)}
               >
                 {t.nav.signatureSpecialities}
+              </button>
+            </li>
+
+            {/* 3. Full Menu */}
+            <li className="shrink-0">
+              <button
+                onClick={e => handleNavClick('menu-list', e)}
+                className={getNavLinkClass(isMenuListActive)}
+              >
+                {t.nav.menuList}
               </button>
             </li>
 
@@ -340,6 +351,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className={getMobileNavLinkClass(isSpecialitiesActive)}
               >
                 {t.nav.signatureSpecialities}
+              </button>
+            </li>
+            <li>
+              <button
+                onClick={() => handleNavClick('menu-list')}
+                className={getMobileNavLinkClass(isMenuListActive)}
+              >
+                {t.nav.menuList}
               </button>
             </li>
             <li>

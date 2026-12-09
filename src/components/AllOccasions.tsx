@@ -47,11 +47,6 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
                   <h3 className="font-serif text-lg font-bold text-[#F7F1E5] group-hover:text-[#E5C158] transition-colors">
                     {occ.title}
                   </h3>
-                  {occ.teluguTitle && currentLang !== 'te' && (
-                    <p className="text-[11px] text-[#A89984] mt-0.5">
-                      {occ.teluguTitle}
-                    </p>
-                  )}
 
                   <p className="mt-3 text-xs text-[#D4C8B6] leading-relaxed">
                     {occ.desc}

@@ -35,6 +35,7 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
   const t = translations[currentLang];
 
   const [activeCategory, setActiveCategory] = useState<'all' | string>('all');
+  const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'nonveg'>('all');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [cardsPerView, setCardsPerView] = useState<number>(3);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -54,9 +55,14 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
   }, [currentLang]);
 
   const filteredDishes = useMemo(() => {
-    if (activeCategory === 'all') return allDishes;
-    return allDishes.filter(item => item.categoryId === activeCategory);
-  }, [activeCategory, allDishes]);
+    return allDishes.filter(item => {
+      const catMatch = activeCategory === 'all' || item.categoryId === activeCategory;
+      if (!catMatch) return false;
+      if (dietFilter === 'veg') return item.isVeg;
+      if (dietFilter === 'nonveg') return !item.isVeg;
+      return true;
+    });
+  }, [activeCategory, dietFilter, allDishes]);
 
   useEffect(() => {
     const updateCardsPerView = () => {
@@ -78,7 +84,7 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
 
   useEffect(() => {
     setCurrentIndex(0);
-  }, [activeCategory, filteredDishes.length, cardsPerView]);
+  }, [activeCategory, dietFilter, filteredDishes.length, cardsPerView]);
 
   useEffect(() => {
     if (isPaused || maxIndex === 0) return;
@@ -163,6 +169,52 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          {/* Pure Veg / Non-Veg Filter */}
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-[#11100E] border border-[#2B2419] mr-1">
+            <button
+              type="button"
+              onClick={() => {
+                setDietFilter('all');
+                setActiveCategory('all');
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer outline-none ${
+                dietFilter === 'all'
+                  ? 'bg-[#D4AF37] text-[#141210]'
+                  : 'text-[#D4C8B6] hover:text-[#F7DF94]'
+              }`}
+            >
+              {t.menuList.allDiet}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDietFilter('veg');
+                setActiveCategory('all');
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer outline-none ${
+                dietFilter === 'veg'
+                  ? 'bg-[#256D47] text-white'
+                  : 'text-[#D4C8B6] hover:text-[#6EE7B7]'
+              }`}
+            >
+              {t.specialities.pureVeg}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDietFilter('nonveg');
+                setActiveCategory('all');
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer outline-none ${
+                dietFilter === 'nonveg'
+                  ? 'bg-[#A14B1A] text-white'
+                  : 'text-[#D4C8B6] hover:text-[#E5C158]'
+              }`}
+            >
+              {t.specialities.nonVeg}
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setActiveCategory('all')}
@@ -172,30 +224,41 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
                 : 'bg-[#141210] text-[#D4C8B6] border border-[#332B1E] hover:border-[#D4AF37]/50'
             }`}
           >
-            {t.specialities.allTab} ({allDishes.length})
+            {t.specialities.allTab} ({allDishes.filter(d => dietFilter === 'all' ? true : dietFilter === 'veg' ? d.isVeg : !d.isVeg).length})
           </button>
 
-          {signatureSpecialities.map(cat => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                activeCategory === cat.id
-                  ? 'bg-[#D4AF37] text-[#141210] shadow-xs'
-                  : 'bg-[#141210] text-[#D4C8B6] border border-[#332B1E] hover:border-[#D4AF37]/50'
-              }`}
-            >
-              <span>
-                {cat.id === 'palavs-biryani'
-                  ? t.specialities.palavsTab
-                  : cat.id === 'sweets-desserts'
-                  ? t.specialities.sweetsTab
-                  : t.specialities.bhojanamTab}
-              </span>
-              <span className="opacity-75">({cat.items.length})</span>
-            </button>
-          ))}
+          {signatureSpecialities
+            .filter(cat =>
+              cat.items.some(i =>
+                dietFilter === 'all' ? true : dietFilter === 'veg' ? i.isVeg : !i.isVeg
+              )
+            )
+            .map(cat => {
+              const countInCat = cat.items.filter(i =>
+                dietFilter === 'all' ? true : dietFilter === 'veg' ? i.isVeg : !i.isVeg
+              ).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    activeCategory === cat.id
+                      ? 'bg-[#D4AF37] text-[#141210] shadow-xs'
+                      : 'bg-[#141210] text-[#D4C8B6] border border-[#332B1E] hover:border-[#D4AF37]/50'
+                  }`}
+                >
+                  <span>
+                    {cat.id === 'palavs-biryani'
+                      ? t.specialities.palavsTab
+                      : cat.id === 'sweets-desserts'
+                      ? t.specialities.sweetsTab
+                      : t.specialities.bhojanamTab}
+                  </span>
+                  <span className="opacity-75">({countInCat})</span>
+                </button>
+              );
+            })}
         </div>
       </div>
 
@@ -312,7 +375,7 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
                       </div>
 
                       {/* Title & Signature Badge */}
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <div className="flex items-start justify-between gap-2 mb-2.5">
                         <h3 className="font-serif text-lg font-bold text-[#F7F1E5] leading-snug">
                           {item.name}
                         </h3>
@@ -320,12 +383,6 @@ export const SignatureSpecialities: React.FC<SignatureSpecialitiesProps> = ({
                           {item.badge}
                         </span>
                       </div>
-
-                      {item.teluguName && currentLang !== 'te' && (
-                        <p className="text-[11px] text-[#A89984] font-medium mb-2.5">
-                          {item.teluguName}
-                        </p>
-                      )}
 
                       {/* Description */}
                       <p className="text-xs text-[#D4C8B6] leading-relaxed">

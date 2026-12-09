@@ -200,6 +200,7 @@ export const occasionsList = [
 ];
 
 import type { Language } from './translations';
+import { getLocalizedMenuItemName } from './menuCatalog';
 
 interface DishI18n {
   name: string;
@@ -493,5 +494,5 @@ export function getLocalizedDishName(canonicalName: string, lang: Language): str
       return dishI18n[lang][found.id]?.name || canonicalName;
     }
   }
-  return canonicalName;
+  return getLocalizedMenuItemName(canonicalName, lang) || canonicalName;
 }
