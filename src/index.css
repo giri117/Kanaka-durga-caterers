@@ -77,6 +77,15 @@ p, span, button, input, select, textarea, label, a, .font-sans {
   input:disabled {
     cursor: not-allowed;
   }
+
+  button:focus,
+  button:focus-visible,
+  a:focus,
+  a:focus-visible,
+  [role="button"]:focus,
+  [role="button"]:focus-visible {
+    outline: none;
+  }
 }
 
 /* Override browser UA shadow-DOM cursor on native date input & calendar icon */

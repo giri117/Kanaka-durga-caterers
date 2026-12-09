@@ -41,7 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, []);
 
-  const handleNavClick = (sectionId: string) => {
+  const handleNavClick = (sectionId: string, e?: React.MouseEvent<HTMLElement>) => {
+    e?.currentTarget.blur();
     onNavigate(sectionId);
     setMobileMenuOpen(false);
   };
@@ -55,14 +56,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isFounderActive = activeSection === 'founder-story';
 
   const getNavLinkClass = (isActive: boolean) =>
-    `text-[12px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 ${
+    `text-[12px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 outline-none focus:outline-none focus-visible:outline-none ${
       isActive
         ? 'font-bold text-[#F7DF94] underline decoration-[#D4AF37]'
         : 'font-medium text-[#D4C8B6] hover:text-[#F7DF94] hover:underline hover:decoration-[#D4AF37]/75'
     }`;
 
   const getMobileNavLinkClass = (isActive: boolean) =>
-    `block w-full text-left py-2.5 border-b border-[#2B2419] transition-colors cursor-pointer underline-offset-4 decoration-2 ${
+    `block w-full text-left py-2.5 border-b border-[#2B2419] transition-colors cursor-pointer underline-offset-4 decoration-2 outline-none focus:outline-none focus-visible:outline-none ${
       isActive
         ? 'text-[#F7DF94] font-bold underline decoration-[#D4AF37]'
         : 'font-semibold text-[#D4C8B6] hover:text-[#F7DF94] hover:underline hover:decoration-[#D4AF37]/75'
@@ -191,8 +192,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         {/* Brand Logo & Founder Credential with Official KDC Emblem */}
         <button
-          onClick={() => handleNavClick('hero')}
-          className="flex items-center gap-3 text-left group focus:outline-none cursor-pointer shrink-0"
+          onClick={e => handleNavClick('hero', e)}
+          className="flex items-center gap-3 text-left group outline-none focus:outline-none focus-visible:outline-none cursor-pointer shrink-0"
         >
           <BrandLogo size="md" className="group-hover:border-[#E5C158] group-hover:scale-105 transition-all duration-300 animate-halo-breath" />
           <div>
@@ -211,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 1. Home */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('hero')}
+                onClick={e => handleNavClick('hero', e)}
                 className={getNavLinkClass(isHomeActive)}
               >
                 {t.nav.home}
@@ -221,7 +222,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 2. Signature Specialities */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('specialities')}
+                onClick={e => handleNavClick('specialities', e)}
                 className={getNavLinkClass(isSpecialitiesActive)}
               >
                 {t.nav.signatureSpecialities}
@@ -231,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 3. Worldwide Exports */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('worldwide-export')}
+                onClick={e => handleNavClick('worldwide-export', e)}
                 className={getNavLinkClass(isExportActive)}
               >
                 {t.nav.worldwideExport}
@@ -241,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 4. Testimonials */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('testimonials')}
+                onClick={e => handleNavClick('testimonials', e)}
                 className={getNavLinkClass(isTestimonialsActive)}
               >
                 {t.nav.testimonials}
@@ -251,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 5. All Occasions */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('occasions')}
+                onClick={e => handleNavClick('occasions', e)}
                 className={getNavLinkClass(isOccasionsActive)}
               >
                 {t.nav.allOccasions}
@@ -261,7 +262,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 6. Founder Story */}
             <li className="shrink-0">
               <button
-                onClick={() => handleNavClick('founder-story')}
+                onClick={e => handleNavClick('founder-story', e)}
                 className={getNavLinkClass(isFounderActive)}
               >
                 {t.nav.founderStory}
@@ -274,7 +275,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             href={CONTACTS.whatsappPrimary()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#162C21] text-[#6EE7B7] border border-[#2E7D52]/60 hover:bg-[#1E5838] hover:text-white transition-all shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#162C21] text-[#6EE7B7] border border-[#2E7D52]/60 hover:bg-[#1E5838] hover:text-white transition-all shadow-xs whitespace-nowrap shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
             title="Chat with us on WhatsApp"
           >
             <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
@@ -283,8 +284,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Get Quote Button placed AFTER WhatsApp button */}
           <button
-            onClick={() => handleNavClick('quote-section')}
-            className={`inline-flex items-center gap-1.5 px-3 xl:px-4 py-1.5 rounded-lg text-[11.5px] xl:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0 ${
+            onClick={e => handleNavClick('quote-section', e)}
+            className={`inline-flex items-center gap-1.5 px-3 xl:px-4 py-1.5 rounded-lg text-[11.5px] xl:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0 outline-none focus:outline-none focus-visible:outline-none ${
               isQuoteActive
                 ? 'bg-[#E5C158] text-[#141210] ring-2 ring-[#F7DF94] underline decoration-[#141210] underline-offset-4 shadow-md scale-[1.02]'
                 : 'bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:underline hover:decoration-[#141210] hover:underline-offset-4 text-[#141210]'
@@ -298,8 +299,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Actions */}
         <div className="flex items-center gap-2 lg:hidden">
           <button
-            onClick={() => handleNavClick('quote-section')}
-            className={`px-3 py-1.5 rounded-lg text-[#141210] text-xs font-bold shadow-xs cursor-pointer transition-all whitespace-nowrap ${
+            onClick={e => handleNavClick('quote-section', e)}
+            className={`px-3 py-1.5 rounded-lg text-[#141210] text-xs font-bold shadow-xs cursor-pointer transition-all whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none ${
               isQuoteActive
                 ? 'bg-[#E5C158] ring-2 ring-[#F7DF94] underline decoration-[#141210] underline-offset-4'
                 : 'bg-[#D4AF37]'
@@ -309,8 +310,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-[#F7F1E5] hover:bg-[#24211D] transition-colors cursor-pointer"
+            onClick={e => {
+              e.currentTarget.blur();
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}
+            className="p-2 rounded-lg text-[#F7F1E5] hover:bg-[#24211D] transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6 text-[#E5C158]" />}
