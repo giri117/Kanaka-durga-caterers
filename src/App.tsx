@@ -25,6 +25,7 @@ import { CONTACTS } from './data/constants';
 export default function App() {
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const [activeMenuCategoryId, setActiveMenuCategoryId] = useState<string>('beverages');
   const [selectedDishes, setSelectedDishes] = useState<string[]>([]);
   const [selectedOccasion, setSelectedOccasion] = useState<string>('Marriages & Reception Banquets');
 
@@ -102,7 +103,7 @@ export default function App() {
   }, []);
 
   const scrollToSection = (sectionId: string) => {
-    manualScrollUntilRef.current = Date.now() + 900;
+    manualScrollUntilRef.current = Date.now() + 1400;
     setActiveSection(sectionId);
 
     if (sectionId === 'hero') {
@@ -179,11 +180,14 @@ export default function App() {
           />
         </ScrollReveal>
 
-        {/* Full 13-Category Catering Menu List */}
+        {/* Full Catering Menu List */}
         <FullMenuList
           currentLang={currentLang}
           selectedDishes={selectedDishes}
           onToggleDish={handleToggleDish}
+          activeCategoryId={activeMenuCategoryId}
+          onSelectCategoryId={setActiveMenuCategoryId}
+          onExitMenu={() => scrollToSection('worldwide-export')}
         />
 
         {/* 3. Worldwide Exports */}

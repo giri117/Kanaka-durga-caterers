@@ -29,9 +29,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md
       className={`${sizeClasses} rounded-xl overflow-hidden bg-[#161513] border border-[#D4AF37]/60 shadow-[0_0_15px_rgba(212,175,55,0.18)] flex items-center justify-center flex-shrink-0 ${className}`}
     >
       <img
-        src="/assets/aistudio/finalFrontSideLogo_162c5e55.png"
+        src="/assets/aistudio/finalFrontSideLogo.webp"
         alt="Kanaka Durga Caterers Official Gold Emblem Logo"
         referrerPolicy="no-referrer"
+        loading="eager"
+        decoding="async"
         onError={() => setImgError(true)}
         className="w-full h-full object-cover scale-105"
       />

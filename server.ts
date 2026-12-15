@@ -162,12 +162,25 @@ app.post('/api/quote', (req: Request, res: Response) => {
 
 // Serve frontend in production or through Vite in development
 async function startServer() {
+  const staticAssetOptions = {
+    maxAge: '7d',
+    etag: true,
+    lastModified: true,
+    setHeaders: (res: Response, filePath: string) => {
+      if (/\.(webp|jpg|jpeg|png|svg|woff2)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
+      }
+    },
+  };
+
   if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.resolve(__dirname, 'dist')));
+    app.use('/assets', express.static(path.resolve(__dirname, 'dist', 'assets'), staticAssetOptions));
+    app.use(express.static(path.resolve(__dirname, 'dist'), { maxAge: '1h' }));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
   } else {
+    app.use('/assets', express.static(path.resolve(__dirname, 'public', 'assets'), staticAssetOptions));
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },

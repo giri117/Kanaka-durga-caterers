@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   ChefHat,
   Check,
   Cookie,
@@ -37,6 +38,9 @@ interface FullMenuListProps {
   currentLang: Language;
   selectedDishes: string[];
   onToggleDish: (dishName: string) => void;
+  activeCategoryId: string;
+  onSelectCategoryId: (categoryId: string) => void;
+  onExitMenu: () => void;
 }
 
 const CATEGORY_ICONS: Record<MenuCategory['iconKey'], React.ComponentType<{ className?: string }>> = {
@@ -77,11 +81,12 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
   currentLang,
   selectedDishes,
   onToggleDish,
+  activeCategoryId,
+  onSelectCategoryId,
+  onExitMenu,
 }) => {
   const t = translations[currentLang];
 
-  // Default to Breakfast (or first available category) so right panel always displays rich cards immediately
-  const [activeCategoryId, setActiveCategoryId] = useState<string>('breakfast');
   const [dietFilter, setDietFilter] = useState<DietFilter>('all');
   const [bevTempFilter, setBevTempFilter] = useState<BevTempFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -94,6 +99,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
   const modalPanelRef = useRef<HTMLDivElement | null>(null);
   const rightContentRef = useRef<HTMLDivElement | null>(null);
+  const sidebarNavRef = useRef<HTMLElement | null>(null);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
 
 
 
@@ -129,65 +136,151 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
   const selectedSet = useMemo(() => new Set(selectedDishes), [selectedDishes]);
 
-  // Helper: resolve which image + active add-on preview should represent a dish card or modal
+  // Helper: resolve which image + active add-ons should represent a dish card or modal (supports multi-addon combinations)
   const resolveSubPreview = useCallback(
     (
       sub: MenuSubItem,
       canonicalSubName: string,
       preferredHoveredAddonId?: string | null
-    ): { imageUrl: string; previewedAddon: MenuAddon | null } => {
-      if (sub.addons && sub.addons.length > 0) {
-        // 1. Live hover over a topping chip has highest priority
-        if (preferredHoveredAddonId) {
-          const hoveredAddon = sub.addons.find(a => a.id === preferredHoveredAddonId);
-          if (hoveredAddon) {
-            return {
-              imageUrl:
-                sub.previewByAddon?.[hoveredAddon.id] ||
-                hoveredAddon.image ||
-                sub.image,
-              previewedAddon: hoveredAddon,
-            };
+    ): { imageUrl: string; previewedAddons: MenuAddon[] } => {
+      const addons = sub.addons;
+      if (!addons || addons.length === 0) {
+        return { imageUrl: sub.image, previewedAddons: [] };
+      }
+
+      const selectedAddons = addons.filter(a =>
+        selectedSet.has(`${canonicalSubName} — ${a.name}`)
+      );
+
+      let activeAddons: MenuAddon[] = [...selectedAddons];
+
+      if (preferredHoveredAddonId) {
+        const hoveredAddon = addons.find(a => a.id === preferredHoveredAddonId);
+        if (hoveredAddon) {
+          if (hoveredAddon.exclusiveGroup) {
+            activeAddons = activeAddons.filter(
+              a =>
+                a.id === hoveredAddon.id ||
+                a.exclusiveGroup !== hoveredAddon.exclusiveGroup
+            );
+          }
+          if (!activeAddons.some(a => a.id === hoveredAddon.id)) {
+            activeAddons.push(hoveredAddon);
+          }
+        }
+      }
+
+      if (activeAddons.length === 0) {
+        return { imageUrl: sub.image, previewedAddons: [] };
+      }
+
+      const resolveSingleAddonImage = (addon: MenuAddon): string => {
+        if (
+          sub.previewByAddon &&
+          Object.prototype.hasOwnProperty.call(sub.previewByAddon, addon.id)
+        ) {
+          return sub.previewByAddon[addon.id];
+        }
+        return addon.image || sub.image;
+      };
+
+      if (activeAddons.length === 1) {
+        return {
+          imageUrl: resolveSingleAddonImage(activeAddons[0]),
+          previewedAddons: activeAddons,
+        };
+      }
+
+      const sortedIds = activeAddons.map(a => a.id).sort();
+      const exactKey = sortedIds.join('+');
+
+      if (sub.previewByCombo && sub.previewByCombo[exactKey]) {
+        return {
+          imageUrl: sub.previewByCombo[exactKey],
+          previewedAddons: activeAddons,
+        };
+      }
+
+      const lastAddonId = lastAddonBySub[sub.id];
+
+      if (sub.previewByCombo) {
+        const idSet = new Set(sortedIds);
+        let bestComboKey: string | null = null;
+        let bestScore = -1;
+
+        for (const comboKey of Object.keys(sub.previewByCombo)) {
+          const parts = comboKey.split('+');
+          if (parts.every(part => idSet.has(part))) {
+            let score = parts.length * 10;
+            if (preferredHoveredAddonId && parts.includes(preferredHoveredAddonId)) {
+              score += 3;
+            }
+            if (lastAddonId && parts.includes(lastAddonId)) {
+              score += 1;
+            }
+            if (score > bestScore) {
+              bestScore = score;
+              bestComboKey = comboKey;
+            }
           }
         }
 
-        // 2. Most recently clicked/selected topping for this dish (if still selected)
-        const lastAddonId = lastAddonBySub[sub.id];
-        if (lastAddonId) {
-          const lastAddon = sub.addons.find(
-            a =>
-              a.id === lastAddonId &&
-              selectedSet.has(`${canonicalSubName} — ${a.name}`)
-          );
-          if (lastAddon) {
-            return {
-              imageUrl:
-                sub.previewByAddon?.[lastAddon.id] ||
-                lastAddon.image ||
-                sub.image,
-              previewedAddon: lastAddon,
-            };
-          }
-        }
-
-        // 3. Fallback to any selected topping on this dish
-        const selectedAddon = sub.addons.find(a =>
-          selectedSet.has(`${canonicalSubName} — ${a.name}`)
-        );
-        if (selectedAddon) {
+        if (bestComboKey) {
           return {
-            imageUrl:
-              sub.previewByAddon?.[selectedAddon.id] ||
-              selectedAddon.image ||
-              sub.image,
-            previewedAddon: selectedAddon,
+            imageUrl: sub.previewByCombo[bestComboKey],
+            previewedAddons: activeAddons,
           };
         }
       }
 
-      return { imageUrl: sub.image, previewedAddon: null };
+      const priorityAddon =
+        (preferredHoveredAddonId &&
+          activeAddons.find(a => a.id === preferredHoveredAddonId)) ||
+        (lastAddonId && activeAddons.find(a => a.id === lastAddonId)) ||
+        activeAddons[0];
+
+      return {
+        imageUrl: resolveSingleAddonImage(priorityAddon),
+        previewedAddons: activeAddons,
+      };
     },
     [selectedSet, lastAddonBySub]
+  );
+
+  // Thumbnail for an add-on chip, accounting for other already-selected add-ons on the dish
+  const getAddonChipThumb = useCallback(
+    (sub: MenuSubItem, canonicalSubName: string, addon: MenuAddon): string => {
+      const otherSelected = (sub.addons || []).filter(
+        a =>
+          a.id !== addon.id &&
+          (!addon.exclusiveGroup || a.exclusiveGroup !== addon.exclusiveGroup) &&
+          selectedSet.has(`${canonicalSubName} — ${a.name}`)
+      );
+
+      if (otherSelected.length > 0 && sub.previewByCombo) {
+        const comboKey = [...otherSelected.map(a => a.id), addon.id].sort().join('+');
+        if (sub.previewByCombo[comboKey]) {
+          return sub.previewByCombo[comboKey];
+        }
+        if (otherSelected.length > 1) {
+          for (const sibling of otherSelected) {
+            const pairKey = [sibling.id, addon.id].sort().join('+');
+            if (sub.previewByCombo[pairKey]) {
+              return sub.previewByCombo[pairKey];
+            }
+          }
+        }
+      }
+
+      if (
+        sub.previewByAddon &&
+        Object.prototype.hasOwnProperty.call(sub.previewByAddon, addon.id)
+      ) {
+        return sub.previewByAddon[addon.id];
+      }
+      return addon.image;
+    },
+    [selectedSet]
   );
 
   // First pass: filter strictly by dietFilter ('veg' removes all non-veg; 'nonveg' removes all veg)
@@ -318,6 +411,22 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
     };
   }, [activeCategory, bevTempFilter]);
 
+  // Next category for bottom scroll-advance and quick navigation
+  const activeCategoryIndex = useMemo(() => {
+    if (!activeCategory) return -1;
+    return searchMatchedCategories.findIndex(c => c.id === activeCategory.id);
+  }, [activeCategory, searchMatchedCategories]);
+
+  const nextCategory = useMemo(() => {
+    if (
+      activeCategoryIndex < 0 ||
+      activeCategoryIndex >= searchMatchedCategories.length - 1
+    ) {
+      return null;
+    }
+    return searchMatchedCategories[activeCategoryIndex + 1];
+  }, [activeCategoryIndex, searchMatchedCategories]);
+
   const totalMatchingDishes = useMemo(
     () =>
       searchMatchedCategories.reduce(
@@ -369,12 +478,94 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
     []
   );
 
+  // Keep the active category visible inside the scrollable left sidebar without moving the main page
+  useEffect(() => {
+    const navEl = sidebarNavRef.current;
+    if (!navEl || !activeCategory) return;
+    const activeBtn = navEl.querySelector<HTMLElement>(
+      `[data-cat-id="${activeCategory.id}"]`
+    );
+    if (!activeBtn) return;
+
+    const btnTop = activeBtn.offsetTop;
+    const btnBottom = btnTop + activeBtn.offsetHeight;
+    const viewTop = navEl.scrollTop;
+    const viewBottom = viewTop + navEl.clientHeight;
+
+    if (btnTop < viewTop + 8) {
+      navEl.scrollTo({ top: Math.max(0, btnTop - 8), behavior: 'smooth' });
+    } else if (btnBottom > viewBottom - 8) {
+      navEl.scrollTo({
+        top: Math.max(0, btnBottom - navEl.clientHeight + 8),
+        behavior: 'smooth',
+      });
+    }
+  }, [activeCategory]);
+
+  // Preload add-on and combo preview images in idle time for instant card swaps
+  useEffect(() => {
+    if (typeof window === 'undefined' || !displayedActiveCategory) return;
+
+    const urlsToPreload: string[] = [];
+    for (const grp of displayedActiveCategory.items) {
+      for (const sub of grp.subItems) {
+        if (sub.previewByAddon) {
+          for (const url of Object.values(sub.previewByAddon)) {
+            if (url && !preloadedUrlsRef.current.has(url)) {
+              urlsToPreload.push(url);
+            }
+          }
+        }
+        if (sub.previewByCombo) {
+          for (const url of Object.values(sub.previewByCombo)) {
+            if (url && !preloadedUrlsRef.current.has(url)) {
+              urlsToPreload.push(url);
+            }
+          }
+        }
+      }
+    }
+
+    if (urlsToPreload.length === 0) return;
+
+    let cancelled = false;
+    const runPreload = () => {
+      if (cancelled) return;
+      for (const url of urlsToPreload) {
+        if (preloadedUrlsRef.current.has(url)) continue;
+        preloadedUrlsRef.current.add(url);
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      }
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (w.requestIdleCallback) {
+      const idleId = w.requestIdleCallback(runPreload, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timerId = window.setTimeout(runPreload, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [displayedActiveCategory]);
+
   const handleDietChange = (nextDiet: DietFilter) => {
     setDietFilter(nextDiet);
   };
 
   const handleSelectSidebarCategory = (categoryId: string) => {
-    setActiveCategoryId(categoryId);
+    onSelectCategoryId(categoryId);
     // Scroll the right panel to the top so the first category & first item of the selected list appear cleanly
     if (typeof window !== 'undefined') {
       window.requestAnimationFrame(() => {
@@ -389,6 +580,10 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
         }
       });
     }
+  };
+
+  const handleExitMenu = () => {
+    onExitMenu();
   };
 
   const handleToggleSubDish = (
@@ -412,7 +607,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
     }
   };
 
-  // Enforce mutually exclusive add-ons (e.g. Ghee vs Butter vs Cheese; Upma vs Jeedi Pappu Upma; White Ravva vs Godhuma Ravva)
+  // Enforce mutually exclusive add-ons (e.g. Ghee vs Cheese; Upma vs Jeedi Pappu Upma; White Ravva vs Godhuma Ravva)
   const handleToggleAddonWithExclusion = (
     sub: MenuSubItem,
     canonicalSubName: string,
@@ -469,7 +664,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
     setSearchQuery('');
     setDietFilter('all');
     setBevTempFilter('all');
-    setActiveCategoryId('breakfast');
+    onSelectCategoryId('beverages');
   };
 
   const isSearchOrFilterActive =
@@ -662,7 +857,10 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
               </span>
             </div>
 
-            <nav className="p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
+            <nav
+              ref={sidebarNavRef}
+              className="p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 max-h-[260px] sm:max-h-[300px] lg:max-h-[calc(100vh-14.5rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-[#11100E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D4AF37]/55 hover:[&::-webkit-scrollbar-thumb]:bg-[#E5C158]"
+            >
               {searchMatchedCategories.map(cat => {
                 const IconComp = CATEGORY_ICONS[cat.iconKey];
                 const isActive = cat.id === activeCategory.id;
@@ -685,6 +883,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                   <div key={cat.id} className="col-span-1">
                     <button
                       type="button"
+                      data-cat-id={cat.id}
                       onClick={() => handleSelectSidebarCategory(cat.id)}
                       aria-current={isActive ? 'page' : undefined}
                       className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer outline-none ${
@@ -729,6 +928,18 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                 );
               })}
             </nav>
+
+            {/* Quick Exit Menu Button in Sticky Sidebar Footer */}
+            <div className="p-2.5 bg-[#141210] border-t border-[#2B2419]">
+              <button
+                type="button"
+                onClick={handleExitMenu}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#241F17] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#D4AF37]/40 text-xs font-bold transition-colors cursor-pointer outline-none"
+              >
+                <span className="truncate">{t.menuList.exitMenuBtn}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </div>
           </aside>
 
           {/* RIGHT COLUMN: Selected Menu's Items Rendered in Distinct Enlarge-on-Hover Cards */}
@@ -857,7 +1068,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                             alt={group.name}
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
-                            loading="lazy"
+                            loading="eager"
+                            decoding="async"
                           />
                         ) : null}
                       </div>
@@ -911,11 +1123,12 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                     <div className="mb-4 p-3 rounded-xl bg-[#141210] border border-[#D4AF37]/30 flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <img
-                          src="/assets/menu/sambar_bowl.jpg"
+                          src="/assets/menu/sambar_bowl.webp"
                           alt={t.menuList.pairSambarPrompt}
                           referrerPolicy="no-referrer"
                           className="w-12 h-9 rounded-md object-cover border border-[#332B1E] shrink-0"
-                          loading="lazy"
+                          loading="eager"
+                          decoding="async"
                         />
                         <span className="text-xs sm:text-sm font-semibold text-[#F7F1E5]">
                           {t.menuList.pairSambarPrompt}
@@ -939,7 +1152,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
                   {/* Distinct Cards Grid: Image + Bottom (Name + Add '+' Button) + Smooth 5-10px Hover Enlargement */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                    {group.subItems.map(sub => {
+                    {group.subItems.map((sub, subIdx) => {
                       const canonicalSubName =
                         canonicalLookups.subNameMap.get(sub.id) || sub.name;
                       const isSelected = selectedSet.has(canonicalSubName);
@@ -950,11 +1163,14 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                         a => `${canonicalSubName} — ${a.name}`
                       );
 
-                      const { imageUrl, previewedAddon } = resolveSubPreview(
+                      const { imageUrl, previewedAddons } = resolveSubPreview(
                         sub,
                         canonicalSubName,
                         hoveredAddonBySub[sub.id]
                       );
+                      const previewedAddonText = previewedAddons
+                        .map(a => getLocalizedAddonLabel(a, currentLang))
+                        .join(' + ');
 
                       return (
                         <div
@@ -993,17 +1209,16 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                               <img
                                 src={imageUrl}
                                 alt={
-                                  previewedAddon
-                                    ? `${sub.name} (${getLocalizedAddonLabel(
-                                        previewedAddon,
-                                        currentLang
-                                      )})`
+                                  previewedAddonText
+                                    ? `${sub.name} (${previewedAddonText})`
                                     : sub.name
                                 }
                                 referrerPolicy="no-referrer"
                                 draggable={false}
                                 className="w-full h-full object-cover pointer-events-none"
-                                loading="lazy"
+                                loading="eager"
+                                decoding="async"
+                                fetchPriority={subIdx < 6 ? 'high' : 'auto'}
                               />
                             ) : (
                               <div
@@ -1046,13 +1261,32 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                               <ZoomIn className="w-3.5 h-3.5" />
                             </span>
 
-                            {/* Active Topping Label Strip */}
-                            {previewedAddon && (
-                              <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/90 via-black/75 to-transparent text-[11px] font-semibold text-[#F7DF94] pointer-events-none truncate">
-                                {t.menuList.previewingAddonPrefix}{' '}
-                                {getLocalizedAddonLabel(
-                                  previewedAddon,
-                                  currentLang
+                            {/* Active Topping(s) Label Strip & Visual Swatches */}
+                            {previewedAddons.length > 0 && (
+                              <div className="absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/90 via-black/75 to-transparent flex items-center justify-between gap-2 text-[11px] font-semibold text-[#F7DF94] pointer-events-none">
+                                <span className="truncate">
+                                  {t.menuList.previewingAddonPrefix}{' '}
+                                  {previewedAddonText}
+                                </span>
+                                {previewedAddons.length > 1 && (
+                                  <span
+                                    className="flex items-center gap-1 shrink-0"
+                                    aria-hidden="true"
+                                  >
+                                    {previewedAddons.map(a => {
+                                      const swatch =
+                                        sub.previewByAddon?.[a.id] || a.image;
+                                      return swatch ? (
+                                        <img
+                                          key={a.id}
+                                          src={swatch}
+                                          alt=""
+                                          referrerPolicy="no-referrer"
+                                          className="w-5 h-4 rounded-[3px] object-cover border border-[#D4AF37]/70"
+                                        />
+                                      ) : null;
+                                    })}
+                                  </span>
                                 )}
                               </div>
                             )}
@@ -1116,9 +1350,11 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                                     const addonCanonicalKey = `${canonicalSubName} — ${addon.name}`;
                                     const isAddonSelected =
                                       selectedSet.has(addonCanonicalKey);
-                                    const addonThumb =
-                                      sub.previewByAddon?.[addon.id] ||
-                                      addon.image;
+                                    const addonThumb = getAddonChipThumb(
+                                      sub,
+                                      canonicalSubName,
+                                      addon
+                                    );
                                     const addonLabel = getLocalizedAddonLabel(
                                       addon,
                                       currentLang
@@ -1159,7 +1395,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                                             alt={addonLabel}
                                             referrerPolicy="no-referrer"
                                             className="w-5 h-4 rounded-[3px] object-cover shrink-0"
-                                            loading="lazy"
+                                            loading="eager"
+                                            decoding="async"
                                           />
                                         ) : null}
                                         <span>{addonLabel}</span>
@@ -1183,6 +1420,45 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
               );
               })
             )}
+
+            {/* Bottom Explicit Next-Category & Exit-Menu Bar */}
+            <div
+              className="bg-[#181613] rounded-2xl border border-[#D4AF37]/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+            >
+              {nextCategory ? (
+                <div className="flex flex-wrap items-center gap-3 min-w-0">
+                  <span className="text-xs sm:text-sm text-[#D4C8B6]">
+                    {t.menuList.autoAdvanceHint}{' '}
+                    <span className="font-semibold text-[#F7DF94]">
+                      {nextCategory.title}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSidebarCategory(nextCategory.id)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#241F17] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#D4AF37]/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap outline-none"
+                  >
+                    <span>
+                      {t.menuList.nextCategoryPrefix} {nextCategory.title}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                </div>
+              ) : (
+                <span className="text-xs sm:text-sm text-[#D4C8B6]">
+                  {displayedActiveCategory.title}
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={handleExitMenu}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none"
+              >
+                <span>{t.menuList.exitMenuBtn}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1234,15 +1510,16 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                     <img
                       src={modalPreview.imageUrl}
                       alt={
-                        modalPreview.previewedAddon
-                          ? `${activeModalData.sub.name} — ${getLocalizedAddonLabel(
-                              modalPreview.previewedAddon,
-                              currentLang
-                            )}`
+                        modalPreview.previewedAddons.length > 0
+                          ? `${activeModalData.sub.name} — ${modalPreview.previewedAddons
+                              .map(a => getLocalizedAddonLabel(a, currentLang))
+                              .join(' + ')}`
                           : activeModalData.sub.name
                       }
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
+                      loading="eager"
+                      decoding="async"
                     />
                   ) : (
                     <div className="w-full h-full bg-[#0E0D0B]" aria-hidden="true" />
@@ -1271,10 +1548,34 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                     </span>
                   </span>
 
-                  {modalPreview.previewedAddon && (
-                    <div className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 bg-gradient-to-t from-black/90 via-black/75 to-transparent text-xs sm:text-sm font-semibold text-[#F7DF94]">
-                      {t.menuList.previewingAddonPrefix}{' '}
-                      {getLocalizedAddonLabel(modalPreview.previewedAddon, currentLang)}
+                  {modalPreview.previewedAddons.length > 0 && (
+                    <div className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 bg-gradient-to-t from-black/90 via-black/75 to-transparent flex items-center justify-between gap-2.5 text-xs sm:text-sm font-semibold text-[#F7DF94]">
+                      <span className="truncate">
+                        {t.menuList.previewingAddonPrefix}{' '}
+                        {modalPreview.previewedAddons
+                          .map(a => getLocalizedAddonLabel(a, currentLang))
+                          .join(' + ')}
+                      </span>
+                      {modalPreview.previewedAddons.length > 1 && (
+                        <span
+                          className="flex items-center gap-1.5 shrink-0"
+                          aria-hidden="true"
+                        >
+                          {modalPreview.previewedAddons.map(a => {
+                            const swatch =
+                              activeModalData.sub.previewByAddon?.[a.id] || a.image;
+                            return swatch ? (
+                              <img
+                                key={a.id}
+                                src={swatch}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                                className="w-6 h-5 rounded object-cover border border-[#D4AF37]/70"
+                              />
+                            ) : null;
+                          })}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1329,9 +1630,11 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                       {activeModalData.sub.addons.map(addon => {
                         const addonKey = `${modalCanonicalName} — ${addon.name}`;
                         const isAddonSelected = selectedSet.has(addonKey);
-                        const addonThumb =
-                          activeModalData.sub.previewByAddon?.[addon.id] ||
-                          addon.image;
+                        const addonThumb = getAddonChipThumb(
+                          activeModalData.sub,
+                          modalCanonicalName,
+                          addon
+                        );
                         const addonLabel = getLocalizedAddonLabel(addon, currentLang);
 
                         return (

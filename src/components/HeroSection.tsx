@@ -194,40 +194,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBud
 
           {/* Right Column: Live Banana-Leaf Feast Video Strictly on Right Side Below Direct Desk */}
           {/* Note: No transform/animation class on this wrapper so lg:static allows absolute video child to anchor to #hero */}
-          <div className="lg:col-span-5 relative lg:static flex flex-col justify-between gap-4 min-h-[380px] sm:min-h-[430px] lg:min-h-full rounded-2xl lg:rounded-none overflow-hidden lg:overflow-visible border border-[#D4AF37]/35 lg:border-0 p-3.5 sm:p-4 lg:p-0">
-            {/* Right-Side-Only Background Video Layer (Occupies right side below Direct Desk up to right viewport edge) */}
-            <div className="absolute inset-0 lg:left-[53%] lg:right-0 lg:top-[100px] lg:bottom-[145px] z-0 pointer-events-none select-none overflow-hidden bg-[#11100E] flex items-center justify-center">
-              <div className="relative w-full h-full lg:h-auto lg:aspect-video overflow-hidden">
-                {!videoError ? (
-                  <video
-                    ref={videoRef}
-                    src="/assets/hero_feast_bg.mp4"
-                    poster={lavishGuestsTopImg}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    onError={() => setVideoError(true)}
-                    aria-hidden="true"
-                    className="w-full h-full object-cover object-center"
-                  />
-                ) : (
-                  <img
-                    src={lavishGuestsTopImg}
-                    alt="South Indian wedding banquet guests dining on lavish banana leaf feasts with copper water glasses on the left, sweets, curries, curd pot, killi, and nut-topped ice cream"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center animate-ken-burns"
-                  />
-                )}
-
-                {/* Soft Edge Feathering into #11100E Obsidian */}
-                <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#11100E]/90 via-[#11100E]/35 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#11100E]/95 via-[#11100E]/45 to-transparent" />
-                <div className="hidden lg:block absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#11100E] via-[#11100E]/50 to-transparent" />
-              </div>
-            </div>
-
+          <div className="lg:col-span-5 relative lg:static flex flex-col justify-between gap-3.5 lg:gap-4 lg:min-h-full">
             {/* Top Bar: Direct Desk & Video Play/Pause Control */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 animate-hero-card">
               <div className="flex-1 min-w-[230px] flex items-center justify-between bg-[#141210]/88 backdrop-blur-md px-3.5 py-2.5 rounded-xl text-[#F7F1E5] text-xs border border-[#D4AF37]/40 shadow-lg">
@@ -265,11 +232,44 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBud
               )}
             </div>
 
-            {/* Middle Open Spacer: Leaves Right-Side Feast Video Clearly Visible */}
-            <div className="flex-1 min-h-[200px] sm:min-h-[240px] lg:min-h-[340px]" aria-hidden="true" />
+            {/* Video Layer: Dedicated 16:9 frame above Royal Pelli Bhojanam on mobile/tablet; right-side backdrop on desktop */}
+            <div className="relative lg:absolute lg:left-[53%] lg:right-0 lg:top-[100px] lg:bottom-[145px] z-0 pointer-events-none select-none overflow-hidden bg-[#11100E] flex items-center justify-center rounded-2xl lg:rounded-none border border-[#D4AF37]/35 lg:border-0 shadow-xl lg:shadow-none">
+              <div className="relative w-full aspect-video overflow-hidden">
+                {!videoError ? (
+                  <video
+                    ref={videoRef}
+                    src="/assets/hero_feast_bg.mp4"
+                    poster={lavishGuestsTopImg}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    onError={() => setVideoError(true)}
+                    aria-hidden="true"
+                    className="w-full h-full object-cover object-center"
+                  />
+                ) : (
+                  <img
+                    src={lavishGuestsTopImg}
+                    alt="South Indian wedding banquet guests dining on lavish banana leaf feasts with copper water glasses on the left, sweets, curries, curd pot, killi, and nut-topped ice cream"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center animate-ken-burns"
+                  />
+                )}
 
-            {/* Bottom Compact Feast Caption & 3-Pillar Strip */}
-            <div className="relative z-10 rounded-2xl overflow-hidden border border-[#D4AF37]/45 bg-[#141210]/88 backdrop-blur-md shadow-2xl animate-hero-card">
+                {/* Soft Edge Feathering into #11100E Obsidian */}
+                <div className="hidden lg:block absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#11100E]/90 via-[#11100E]/35 to-transparent" />
+                <div className="hidden lg:block absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#11100E]/95 via-[#11100E]/45 to-transparent" />
+                <div className="hidden lg:block absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#11100E] via-[#11100E]/50 to-transparent" />
+              </div>
+            </div>
+
+            {/* Desktop Middle Open Spacer: Leaves Right-Side Feast Video Clearly Visible */}
+            <div className="hidden lg:block lg:flex-1 lg:min-h-[340px]" aria-hidden="true" />
+
+            {/* Royal Pelli Bhojanam Section (Placed below the video on mobile/tablet) */}
+            <div className="relative z-10 rounded-2xl overflow-hidden border border-[#D4AF37]/45 bg-[#141210]/92 lg:bg-[#141210]/88 backdrop-blur-md shadow-2xl animate-hero-card">
               <div className="px-4 py-3 border-b border-[#332B1E]/80">
                 <div className="inline-block px-2.5 py-0.5 rounded bg-[#D4AF37] text-[#141210] text-[10px] font-bold uppercase tracking-wider mb-1 shadow">
                   {t.hero.heroCardTitle}

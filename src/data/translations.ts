@@ -116,6 +116,9 @@ export interface Translations {
     tempHot: string;
     tempCold: string;
     beveragesTempAria: string;
+    exitMenuBtn: string;
+    nextCategoryPrefix: string;
+    autoAdvanceHint: string;
   };
   export: {
     badge: string;
@@ -403,7 +406,7 @@ export const translations: Record<Language, Translations> = {
       allCategoriesShort: "All Categories",
       pairSambarPrompt: "Pair Chutneys with Hot Tiffin Sambar",
       previewDishAria: "Inspect dish image & menu",
-      previewingAddonPrefix: "With add-on:",
+      previewingAddonPrefix: "With:",
       addonsPreviewTitle: "Customize Options (Live Preview)",
       sectionMenuTitle: "Section Menu",
       closeModalLabel: "Close preview",
@@ -412,6 +415,9 @@ export const translations: Record<Language, Translations> = {
       tempHot: "Hot",
       tempCold: "Cold",
       beveragesTempAria: "Beverage temperature filter",
+      exitMenuBtn: "Exit Menu -> Worldwide Exports",
+      nextCategoryPrefix: "Next Menu:",
+      autoAdvanceHint: "Click to open next menu:",
     },
     export: {
       badge: "GLOBAL TELUGU TASTE PARCEL",
@@ -732,7 +738,7 @@ export const translations: Record<Language, Translations> = {
       allCategoriesShort: "అన్ని విభాగాలు",
       pairSambarPrompt: "చట్నీలతో పాటు వేడి టిఫిన్ సాంబార్ జతచేయండి",
       previewDishAria: "వంటకం ఫోటో & మెనూ చూడండి",
-      previewingAddonPrefix: "జతచేసినది:",
+      previewingAddonPrefix: "జతచేసినవి:",
       addonsPreviewTitle: "యాడ్-ఆన్లు ఎంచుకోండి (లైవ్ ఫోటో)",
       sectionMenuTitle: "ఈ విభాగం మెనూ",
       closeModalLabel: "మూసివేయండి",
@@ -741,6 +747,9 @@ export const translations: Record<Language, Translations> = {
       tempHot: "వేడి పానీయాలు",
       tempCold: "చల్లని పానీయాలు",
       beveragesTempAria: "పానీయాల ఉష్ణోగ్రత ఫిల్టర్",
+      exitMenuBtn: "మెనూ నుండి బయటకు -> ప్రపంచ ఎగుమతులు",
+      nextCategoryPrefix: "తదుపరి మెనూ:",
+      autoAdvanceHint: "తర్వాతి విభాగానికి వెళ్లడానికి క్లిక్ చేయండి:",
     },
     export: {
       badge: "ప్రపంచవ్యాప్తంగా తెలుగు రుచుల పార్సిల్",
@@ -1070,6 +1079,9 @@ export const translations: Record<Language, Translations> = {
       tempHot: "गर्म (Hot)",
       tempCold: "ठंडा (Cold)",
       beveragesTempAria: "पेय तापमान फ़िल्टर",
+      exitMenuBtn: "मेन्यू से बाहर -> विश्वव्यापी निर्यात",
+      nextCategoryPrefix: "अगली श्रेणी:",
+      autoAdvanceHint: "अगले खंड को खोलने के लिए क्लिक करें:",
     },
     export: {
       badge: "विश्वव्यापी तेलुगु स्वाद पार्सल",
