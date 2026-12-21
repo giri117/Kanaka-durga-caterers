@@ -81,6 +81,18 @@ export const OurEthos: React.FC<OurEthosProps> = ({ currentLang }) => {
                 </p>
               </div>
             )}
+
+            {/* Kannada Script & Translation (appended only when Kannada is selected, preserving all 3 original lines above) */}
+            {currentLang === 'kn' && (
+              <div className="pt-3 mt-3 border-t border-[#D4AF37]/20 space-y-1.5" lang="kn">
+                <p className="font-shloka-kannada text-base sm:text-xl lg:text-[22px] text-[#D4AF37] leading-relaxed">
+                  ಬ್ರಹ್ಮಾರ್ಪಣಂ ಬ್ರಹ್ಮ ಹವಿರ್ಬ್ರಹ್ಮಾಗ್ನೌ ಬ್ರಹ್ಮಣಾ ಹುತಮ್ ॥
+                </p>
+                <p className="font-body text-xs sm:text-sm text-[#E5C158]/90 leading-relaxed max-w-2xl mx-auto">
+                  ಸಮರ್ಪಣೆಯೂ ಬ್ರಹ್ಮ, ಅರ್ಪಿಸುವ ಆಹಾರವೂ ಬ್ರಹ್ಮ, ಬ್ರಹ್ಮರೂಪದ ಅಗ್ನಿಯಲ್ಲಿ ಬ್ರಹ್ಮನಿಂದಲೇ ಸಮರ್ಪಿಸಲ್ಪಡುತ್ತದೆ.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Hairline Antique Gold Separator */}

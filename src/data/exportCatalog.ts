@@ -31,12 +31,12 @@ export const EXPORT_CATEGORIES: {
   id: ExportCategoryId;
   label: Record<Language, string>;
 }[] = [
-  { id: 'all', label: { en: 'All Export Items', te: 'అన్ని ఎగుమతి వస్తువులు', hi: 'सभी एक्सपोर्ट आइटम', ta: 'அனைத்து ஏற்றுமதி பொருட்களும்', ml: 'എല്ലാ എക്സ്പോർട്ട് ഇനങ്ങളും' } },
-  { id: 'spices-ghee', label: { en: 'Chilli Powder & Organic Ghee', te: 'కారం & ఆర్గానిక్ నెయ్యి', hi: 'मिर्च पाउडर व देसी घी', ta: 'மிளகாய்த்தூள் & ஆர்கானிக் நெய்', ml: 'മുളകുപൊടി & ഓർഗാനിക് നെയ്യ്' } },
-  { id: 'veg-pickles', label: { en: 'Veg Pickles', te: 'శాకాహార పచ్చళ్ళు', hi: 'वेज अचार', ta: 'சைவ ஊறுகாய்கள்', ml: 'വെജ് അച്ചാറുകൾ' } },
-  { id: 'nonveg-pickles', label: { en: 'Non-Veg Pickles', te: 'నాన్-వెజ్ పచ్చళ్ళు', hi: 'नॉन-वेज अचार', ta: 'அசைவ ஊறுகாய்கள்', ml: 'നോൺ-വെജ് അച്ചാറുകൾ' } },
-  { id: 'powders', label: { en: 'Powders (Podulu)', te: 'కారం పొడులు', hi: 'मसाला पाउडर (पोडु)', ta: 'பொடிகள் (பொடுலு)', ml: 'പൊടികൾ (പൊഡുലു)' } },
-  { id: 'sweets', label: { en: 'Heritage Sweets', te: 'సంప్రదాయ స్వీట్లు', hi: 'पारंपरिक मिठाइयाँ', ta: 'பாரம்பரிய இனிப்புகள்', ml: 'പരമ്പരാഗത മധുരപലഹാരങ്ങൾ' } },
+  { id: 'all', label: { en: 'All Export Items', te: 'అన్ని ఎగుమతి వస్తువులు', hi: 'सभी एक्सपोर्ट आइटम', ta: 'அனைத்து ஏற்றுமதி பொருட்களும்', ml: 'എല്ലാ എക്സ്പോർട്ട് ഇനങ്ങളും', kn: 'ಎಲ್ಲಾ ರಫ್ತು ವಸ್ತುಗಳು' } },
+  { id: 'spices-ghee', label: { en: 'Chilli Powder & Organic Ghee', te: 'కారం & ఆర్గానిక్ నెయ్యి', hi: 'मिर्च पाउडर व देसी घी', ta: 'மிளகாய்த்தூள் & ஆர்கானிக் நெய்', ml: 'മുളകുപൊടി & ഓർഗാനിക് നെയ്യ്', kn: 'ಮೆಣಸಿನ ಪುಡಿ & ಸಾವಯವ ತುಪ್ಪ' } },
+  { id: 'veg-pickles', label: { en: 'Veg Pickles', te: 'శాకాహార పచ్చళ్ళు', hi: 'वेज अचार', ta: 'சைவ ஊறுகாய்கள்', ml: 'വെജ് അച്ചാറുകൾ', kn: 'ಸಸ್ಯಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ' } },
+  { id: 'nonveg-pickles', label: { en: 'Non-Veg Pickles', te: 'నాన్-వెజ్ పచ్చళ్ళు', hi: 'नॉन-वेज अचार', ta: 'அசைவ ஊறுகாய்கள்', ml: 'നോൺ-വെജ് അച്ചാറുകൾ', kn: 'ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ' } },
+  { id: 'powders', label: { en: 'Powders (Podulu)', te: 'కారం పొడులు', hi: 'मसाला पाउडर (पोडु)', ta: 'பொடிகள் (பொடுலு)', ml: 'പൊടികൾ (പൊഡുലു)', kn: 'ಖಾರದ ಪುಡಿಗಳು (ಪೊಡುಲು)' } },
+  { id: 'sweets', label: { en: 'Heritage Sweets', te: 'సంప్రదాయ స్వీట్లు', hi: 'पारंपरिक मिठाइयाँ', ta: 'பாரம்பரிய இனிப்புகள்', ml: 'പരമ്പരാഗത മധുരപലഹാരങ്ങൾ', kn: 'ಸಾಂಪ್ರದಾಯಿಕ ಸಿಹಿತಿಂಡಿಗಳು' } },
 ];
 
 export const exportProductsCatalog: ExportProduct[] = [
@@ -49,6 +49,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'शुद्ध गुंटूर मिर्च पाउडर (बिना प्रिजर्वेटिव)',
       ta: 'தூய குண்டூர் மிளகாய்த்தூள் (பதப்படுத்தி இல்லாதது)',
       ml: 'ശുദ്ധമായ ഗുണ്ടൂർ മുളകുപൊടി (പ്രിസർവേറ്റീവുകളില്ലാത്തത്)',
+      kn: 'ಶುದ್ಧ ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ (ಸಂರಕ್ಷಕ ಮುಕ್ತ)',
     },
     description: {
       en: 'Single-origin sun-dried Guntur chillies destemmed and custom-milled fresh with zero preservatives, artificial dyes, or fillers.',
@@ -56,6 +57,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'बिना किसी प्रिजर्वेटिव, कृत्रिम रंग या मिलावट के धूप में सुखाई गुंटूर लाल मिर्च से ताज़ा पिसा शुद्ध पाउडर।',
       ta: 'செயற்கை நிறமிகள் அல்லது பதப்படுத்திகள் இன்றி வெயிலில் உலர்த்திய குண்டூர் மிளகாயிலிருந்து புதிதாக அரைத்த தூய மிளகாய்த்தூள்.',
       ml: 'കൃത്രിമ നിറങ്ങളോ പ്രിസർവേറ്റീവുകളോ ചേർക്കാതെ വെയിലിൽ ഉണക്കിയ ഗുണ്ടൂർ മുളകിൽ നിന്ന് പുതുതായി പൊടിച്ചെടുത്ത ശുദ്ധമായ മുളകുപൊടി.',
+      kn: 'ಯಾವುದೇ ಕೃತಕ ಬಣ್ಣ ಅಥವಾ ಸಂರಕ್ಷಕಗಳಿಲ್ಲದೆ ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿದ ಗುಂಟೂರು ಮೆಣಸಿನಿಂದ ತಾಜಾವಾಗಿ ಬೀಸಿದ ಶುದ್ಧ ಮೆಣಸಿನ ಪುಡಿ.',
     },
     highlights: {
       en: ['100% Preservative-Free', 'Zero Artificial Colour', 'Vacuum-Sealed'],
@@ -63,6 +65,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['100% प्रिजर्वेटिव मुक्त', 'कोई कृत्रिम रंग नहीं', 'वैक्यूम सील्ड'],
       ta: ['100% பதப்படுத்தி இல்லை', 'செயற்கை நிறமில்லை', 'வாக்கியூம் சீல்'],
       ml: ['100% പ്രിസർവേറ്റീവ് രഹിതം', 'കൃത്രിമ നിറങ്ങളില്ല', 'വാക്വം സീൽഡ്'],
+      kn: ['100% ಸಂರಕ್ಷಕ ಮುಕ್ತ', 'ಕೃತಕ ಬಣ್ಣವಿಲ್ಲ', 'ವ್ಯಾಕ್ಯೂಮ್ ಸೀಲ್ಡ್'],
     },
     packSizes: ['500g', '1kg', '2kg', '5kg'],
     image: chilliPowderImg,
@@ -73,6 +76,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: '12 महीने (सूखे स्थान पर)',
       ta: '12 மாதங்கள் (உலர்ந்த இடத்தில்)',
       ml: '12 മാസം (തണുത്തതും ഉണങ്ങിയതുമായ സ്ഥലത്ത്)',
+      kn: '12 ತಿಂಗಳು (ತಂಪಾದ ಮತ್ತು ಒಣ ಸ್ಥಳದಲ್ಲಿ)',
     },
   },
   {
@@ -84,6 +88,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'ऑर्गेनिक देसी गाय का घी (वनस्पति / डालडा मुक्त)',
       ta: 'ஆர்கானிக் தேசி பசு நெய் (வனஸ்பதி / டால்டா இல்லாதது)',
       ml: 'ഓർഗാനിക് നാടൻ പശു നെയ്യ് (വനസ്പതി / ഡാൽഡ രഹിതം)',
+      kn: 'ಸಾವಯವ ದೇಸಿ ಹಸುವಿನ ತುಪ್ಪ (ವನಸ್ಪತಿ / ಡಾಲ್ಡಾ ಮುಕ್ತ)',
     },
     description: {
       en: 'Aromatic granular bilona-churned cow ghee 100% free from Vanaspati, Dalda, palm oil, or preservatives.',
@@ -91,6 +96,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'वनस्पति, डालडा या पाम ऑयल से 100% मुक्त शुद्ध बिलोना दानेदार देसी गाय का घी।',
       ta: 'வனஸ்பதி, டால்டா அல்லது பாமாயில் இல்லாத 100% தூய பாரம்பரிய பசு நெய்.',
       ml: 'വനസ്പതി, ഡാൽഡ, പാമോയിൽ എന്നിവയിൽ നിന്ന് 100% മുക്തമായ ശുദ്ധമായ തനി നാടൻ പശു നെയ്യ്.',
+      kn: 'ವನಸ್ಪತಿ, ಡಾಲ್ಡಾ ಅಥವಾ ಪಾಮ್ ಎಣ್ಣೆ ಇಲ್ಲದ 100% ಶುದ್ಧ ಸಾಂಪ್ರದಾಯಿಕ ದೇಸಿ ಹಸುವಿನ ತುಪ್ಪ.',
     },
     highlights: {
       en: ['100% Vanaspati & Dalda-Free', 'Prepared Fresh Per Order', 'Leak-Proof Export Jar'],
@@ -98,6 +104,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['वनस्पति व डालडा मुक्त', 'प्री-ऑर्डर पर ताज़ा तैयार', 'लीक-प्रूफ जार'],
       ta: ['வனஸ்பதி & டால்டா இல்லை', 'ஆர்டருக்கு ஏற்ப தயாரிப்பு', 'கசிவற்ற ஜார்'],
       ml: ['വനസ്പതി & ഡാൽഡ രഹിതം', 'ഓർഡർ അനുസരിച്ച് തയ്യാറാക്കുന്നത്', 'ലീക്ക്-പ്രൂഫ് ജാർ'],
+      kn: ['ವನಸ್ಪತಿ ಮತ್ತು ಡಾಲ್ಡಾ ಮುಕ್ತ', 'ಮುಂಗಡ ಆರ್ಡರ್ ಮೇಲೆ ತಾಜಾ ತಯಾರಿ', 'ಲೀಕ್-ಪ್ರೂಫ್ ಜಾರ್'],
     },
     packSizes: ['500ml', '1L', '2L', '5L'],
     image: desiGheeImg,
@@ -109,6 +116,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'प्री-ऑर्डर आवश्यक — हम तैयार स्टॉक नहीं रखते; बुकिंग के बाद ही ताज़ा तैयार किया जाता है।',
       ta: 'முன்-ஆர்டர் அவசியம் — நாங்கள் தயார் நிலையில் கையிருப்பு வைப்பதில்லை; முன்பதிவுக்குப் பிறகே புதிதாகத் தயாரிக்கிறோம்.',
       ml: 'മുൻകൂർ ഓർഡർ ആവശ്യമാണ് — ഞങ്ങൾ തയ്യാറാക്കി വെച്ച സ്റ്റോക്ക് സൂക്ഷിക്കാറില്ല; ബുക്കിംഗിന് ശേഷം മാത്രമേ പുതുതായി ഉണ്ടാക്കുകയുള്ളൂ.',
+      kn: 'ಮುಂಗಡ ಆರ್ಡರ್ ಅಗತ್ಯವಿದೆ — ನಾವು ಸಿದ್ಧ ಸ್ಟಾಕ್ ಇಡುವುದಿಲ್ಲ; ಬುಕಿಂಗ್ ನಂತರವೇ ತಾಜಾವಾಗಿ ತಯಾರಿಸುತ್ತೇವೆ.',
     },
     shelfLife: {
       en: '9 Months (Airtight Sealed)',
@@ -116,6 +124,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: '9 महीने (एयर-टाइट जार)',
       ta: '9 மாதங்கள் (காற்று புகாத ஜார்)',
       ml: '9 മാസം (എയർ-ടൈറ്റ് ജാർ)',
+      kn: '9 ತಿಂಗಳು (ಏರ್-ಟೈಟ್ ಜಾರ್)',
     },
   },
   {
@@ -127,6 +136,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'गुंटूर आम आवकाया अचार',
       ta: 'குண்டூர் மாங்காய் ஆவக்காய் ஊறுகாய்',
       ml: 'ഗുണ്ടൂർ മാങ്ങാ ആവക്കായ അച്ചാർ',
+      kn: 'ಗುಂಟೂರು ಮಾವಿನಕಾಯಿ ಆವಕಾಯ ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Crisp raw Jalalu mango cubes cured with Guntur chilli powder, aromatic mustard flour, garlic, and cold-pressed sesame oil.',
@@ -134,6 +144,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'गुंटूर मिर्च, राई, लहसुन और शुद्ध तिल के तेल में बना प्रामाणिक आंध्र आम का अचार।',
       ta: 'குண்டூர் மிளகாய்த்தூள், கடுகுப்பொடி, பூண்டு மற்றும் சுத்தமான நல்லெண்ணெயில் தயாரிக்கப்பட்ட பாரம்பரிய மாங்காய் ஆவக்காய்.',
       ml: 'ഗുണ്ടൂർ മുളകുപൊടി, കടുക് പൊടി, വെളുത്തുള്ളി, ശുദ്ധമായ എള്ളെണ്ണ എന്നിവയിൽ തയ്യാറാക്കിയ പരമ്പരാഗത മാങ്ങാ ആവക്കായ.',
+      kn: 'ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ, ಸಾಸಿವೆ ಪುಡಿ, ಬೆಳ್ಳುಳ್ಳಿ ಮತ್ತು ಶುದ್ಧ ಎಳ್ಳೆಣ್ಣೆಯಿಂದ ತಯಾರಿಸಿದ ಸಾಂಪ್ರದಾಯಿಕ ಮಾವಿನ ಆವಕಾಯ.',
     },
     highlights: {
       en: ['Cold-Pressed Sesame Oil', 'Zero Vinegar / Preservatives', 'Double Oil-Lock Packing'],
@@ -141,11 +152,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['कच्ची घानी तिल का तेल', 'जीरो प्रिजर्वेटिव', 'डबल सील पैकिंग'],
       ta: ['செக்கு நல்லெண்ணெய்', 'பதப்படுத்திகள் இல்லை', 'இரட்டை சீல் பேக்கிங்'],
       ml: ['ചക്കിലാട്ടിയ എള്ളെണ്ണ', 'പ്രിസർവേറ്റീവുകളില്ല', 'ഡബിൾ സീൽ പാക്കിംഗ്'],
+      kn: ['ಗಾಣದ ಎಳ್ಳೆಣ್ಣೆ', 'ಸಂರಕ್ಷಕಗಳಿಲ್ಲ', 'ಡಬಲ್ ಸೀಲ್ ಪ್ಯಾಕಿಂಗ್'],
     },
     packSizes: ['250g', '500g', '1kg', '2kg'],
     image: '/assets/menu/wiki_avakaya.webp',
     isVeg: true,
-    shelfLife: { en: '12 Months', te: '12 నెలలు', hi: '12 महीने', ta: '12 மாதங்கள்', ml: '12 മാസം' },
+    shelfLife: { en: '12 Months', te: '12 నెలలు', hi: '12 महीने', ta: '12 மாதங்கள்', ml: '12 മാസം', kn: '12 ತಿಂಗಳು' },
   },
   {
     id: 'exp-gongura-pickle',
@@ -156,6 +168,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'आंध्र गोंगुरा (खट्टी भाजी) अचार',
       ta: 'ஆந்திர சிவப்பு கோங்குரா (புளிச்சகீரை) ஊறுகாய்',
       ml: 'ആന്ധ്ര ചുവന്ന ഗോംഗൂര (പുളിയില) അച്ചാർ',
+      kn: 'ಆಂಧ್ರ ಕೆಂಪು ಗೊಂಗೂರ (ಪುಂಡಿ ಪಲ್ಯ) ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Sun-wilted red gongura leaves slow-cooked with roasted whole spices, garlic pods, and cold-pressed gingelly oil.',
@@ -163,6 +176,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'धूप में सुखाई लाल गोंगुरा पत्तियों, लहसुन और तिल के तेल से बना पारंपरिक अचार।',
       ta: 'வெயிலில் வாட்டிய சிவப்பு புளிச்சகீரை, வறுத்த மசாலா மற்றும் பூண்டுடன் நல்லெண்ணெயில் செய்த ஊறுகாய்.',
       ml: 'വെയിലിൽ വാട്ടിയ ചുവന്ന ഗോംഗൂര ഇലകളും വറുത്ത മസാലകളും വെളുത്തുള്ളിയും എള്ളെണ്ണയിൽ പാകം ചെയ്ത അച്ചാർ.',
+      kn: 'ಬಿಸಿಲಿನಲ್ಲಿ ಬಾಡಿಸಿದ ಕೆಂಪು ಗೊಂಗೂರ ಎಲೆಗಳು, ಹುರಿದ ಮಸಾಲೆ ಮತ್ತು ಬೆಳ್ಳುಳ್ಳಿಯೊಂದಿಗೆ ಎಳ್ಳೆಣ್ಣೆಯಲ್ಲಿ ಮಾಡಿದ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['Fresh Hand-Picked Gongura', 'Garlic Tempered', 'Travel-Safe Jar'],
@@ -170,11 +184,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ताज़ी गोंगुरा पत्तियाँ', 'लहसुन तड़का', 'एयर-कार्गो सुरक्षित'],
       ta: ['புதிய கோங்குரா இலைகள்', 'பூண்டு தாளிப்பு', 'பயணத்திற்குப் பாதுகாப்பானது'],
       ml: ['ഫ്രഷ് ഗോംഗൂര ഇലകൾ', 'വെളുത്തുള്ളി താളിച്ചത്', 'യാത്രയ്ക്ക് സുരക്ഷിതമായ ജാർ'],
+      kn: ['ತಾಜಾ ಗೊಂಗೂರ ಎಲೆಗಳು', 'ಬೆಳ್ಳುಳ್ಳಿ ಒಗ್ಗರಣೆ', 'ಪ್ರಯಾಣಕ್ಕೆ ಸುರಕ್ಷಿತ ಜಾರ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/prem_gongura_pickle.webp',
     isVeg: true,
-    shelfLife: { en: '9 Months', te: '9 నెలలు', hi: '9 महीने', ta: '9 மாதங்கள்', ml: '9 മാസം' },
+    shelfLife: { en: '9 Months', te: '9 నెలలు', hi: '9 महीने', ta: '9 மாதங்கள்', ml: '9 മാസം', kn: '9 ತಿಂಗಳು' },
   },
   {
     id: 'exp-usirikaya-pickle',
@@ -185,6 +200,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'जंगली आंवला (उसिरिकाया) अचार',
       ta: 'காட்டு நெல்லிக்காய் (உசிரிக்காய்) ஊறுகாய்',
       ml: 'കാട്ടുനെല്ലിക്ക (ഉസിരിക്കായ) അച്ചാർ',
+      kn: 'ಕಾಡು ನೆಲ್ಲಿಕಾಯಿ (ಉಸಿರಿಕಾಯ) ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Whole wild gooseberries lightly steamed and marinated in spiced sesame oil, fenugreek, and Guntur chilli blend.',
@@ -192,6 +208,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'मेथी, गुंटूर मिर्च और तिल के तेल में तैयार पारंपरिक आंवला अचार।',
       ta: 'நல்லெண்ணெய், வெந்தயம் மற்றும் குண்டூர் மிளகாய்த்தூளில் ஊறவைத்த காட்டு நெல்லிக்காய் ஊறுகாய்.',
       ml: 'എള്ളെണ്ണയിലും ഉലുവയിലും ഗുണ്ടൂർ മുളകുപൊടിയിലും തയ്യാറാക്കിയ നാടൻ നെല്ലിക്ക അച്ചാർ.',
+      kn: 'ಎಳ್ಳೆಣ್ಣೆ, ಮೆಂತ್ಯ ಪುಡಿ ಮತ್ತು ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿಯಲ್ಲಿ ಊರಹಾಕಿದ ನಾಟಿ ನೆಲ್ಲಿಕಾಯಿ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['Wild Nattu Usirikaya', 'Rich Vitamin C', 'Sesame Oil Base'],
@@ -199,11 +216,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['देसी आंवला', 'तिल का तेल', 'जीरो प्रिजर्वेटिव'],
       ta: ['நாட்டு நெல்லிக்காய்', 'நல்லெண்ணெய் தயாரிப்பு', 'பதப்படுத்தி இல்லை'],
       ml: ['നാടൻ നെല്ലിക്ക', 'എള്ളെണ്ണയിൽ തയ്യാറാക്കിയത്', 'പ്രിസർവേറ്റീവുകളില്ല'],
+      kn: ['ನಾಟಿ ನೆಲ್ಲಿಕಾಯಿ', 'ಎಳ್ಳೆಣ್ಣೆಯಲ್ಲಿ ತಯಾರಿ', 'ಸಂರಕ್ಷಕ ಮುಕ್ತ'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/pp_usirikaya_pickle.webp',
     isVeg: true,
-    shelfLife: { en: '12 Months', te: '12 నెలలు', hi: '12 महीने', ta: '12 மாதங்கள்', ml: '12 മാസം' },
+    shelfLife: { en: '12 Months', te: '12 నెలలు', hi: '12 महीने', ta: '12 மாதங்கள்', ml: '12 മാസം', kn: '12 ತಿಂಗಳು' },
   },
   {
     id: 'exp-tomato-pickle',
@@ -214,6 +232,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'धूप में सुखाया टमाटर निलवा अचार',
       ta: 'வெயிலில் உலர்த்திய தக்காளி ஊறுகாய்',
       ml: 'വെയിലിൽ ഉണക്കിയ തക്കാളി അച്ചാർ',
+      kn: 'ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿದ ಟೊಮೆಟೊ ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Vine-ripened tomatoes sun-dehydrated and simmered with tamarind, roasted mustard, curry leaves, and garlic.',
@@ -221,6 +240,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'धूप में सुखाए टमाटर, इमली और लहसुन के तड़के के साथ बना टमाटर अचार।',
       ta: 'வெயிலில் உலர்த்திய நாட்டுத் தக்காளி, புளி மற்றும் பூண்டு தாளிப்புடன் சமைத்த ஊறுகாய்.',
       ml: 'വെയിലിൽ ഉണക്കിയ നാടൻ തക്കാളിയും പുളിയും വെളുത്തുള്ളിയും ചേർത്ത് വഴറ്റിയ തക്കാളി അച്ചാർ.',
+      kn: 'ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿದ ನಾಟಿ ಟೊಮೆಟೊ, ಹುಣಸೆಹಣ್ಣು ಮತ್ತು ಬೆಳ್ಳುಳ್ಳಿ ಒಗ್ಗರಣೆಯೊಂದಿಗೆ ಮಾಡಿದ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['Country Tomatoes', 'Slow-Simmered', 'Zero Artificial Preservers'],
@@ -228,11 +248,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['देसी टमाटर', 'धीमी आंच पर तैयार', 'घर जैसा स्वाद'],
       ta: ['நாட்டுத் தக்காளி', 'மெதுவாக வதக்கியது', 'வீட்டுச் சுவை'],
       ml: ['നാടൻ തക്കാളി', 'ചെറുതീയിൽ വരട്ടിയത്', 'വീട്ടിലെ രുചി'],
+      kn: ['ನಾಟಿ ಟೊಮೆಟೊ', 'ಸಣ್ಣ ಉರಿಯಲ್ಲಿ ಬೇಯಿಸಿದ್ದು', 'ಮನೆಯ ರುಚಿ'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/pp_tomato_pickle.webp',
     isVeg: true,
-    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം' },
+    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം', kn: '6 ತಿಂಗಳು' },
   },
   {
     id: 'exp-chicken-pickle',
@@ -243,6 +264,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'बोनलेस गुंटूर चिकन अचार',
       ta: 'போன்லெஸ் குண்டூர் சிக்கன் ஊறுகாய்',
       ml: 'ബോൺലെസ് ഗുണ്ടൂർ ചിക്കൻ അച്ചാർ',
+      kn: 'ಬೋನ್‌ಲೆಸ್ ಗುಂಟೂರು ಚಿಕನ್ ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Tender boneless chicken breast cubes crisp-fried and cured in home-ground garam masala, ginger-garlic, lemon, and pure sesame oil.',
@@ -250,6 +272,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'बोनलेस चिकन के टुकड़ों को घर के गरम मसाले, अदरक-लहसुन व तिल के तेल में तैयार चटपटा अचार।',
       ta: 'எலும்பில்லாத கோழித் துண்டுகளை வீட்டு கரம் மசாலா, இஞ்சி-பூண்டு மற்றும் நல்லெண்ணெயில் வறுத்துச் செய்த ஊறுகாய்.',
       ml: 'എല്ലില്ലാത്ത ചിക്കൻ കഷണങ്ങൾ വീട്ടിൽ പൊടിച്ച ഗരം മസാലയിലും ഇഞ്ചി-വെളുത്തുള്ളിയിലും എള്ളെണ്ണയിലും തയ്യാറാക്കിയ അച്ചാർ.',
+      kn: 'ಎಲುಬಿಲ್ಲದ ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಮನೆಯ ಗರಂ ಮಸಾಲೆ, ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ, ನಿಂಬೆರಸ ಮತ್ತು ಎಳ್ಳೆಣ್ಣೆಯಲ್ಲಿ ಹುರಿದು ಮಾಡಿದ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['100% Boneless Cuts', 'Freshly Prepared Per Batch', 'Airtight Export Lock'],
@@ -257,11 +280,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['100% बोनलेस पीस', 'ताज़ा बैच तैयारी', 'एयर-टाइट पैकिंग'],
       ta: ['100% எலும்பில்லாதது', 'புதிய தயாரிப்பு', 'காற்று புகாத பேக்கிங்'],
       ml: ['100% ബോൺലെസ് കഷണങ്ങൾ', 'പുതുതായി തയ്യാറാക്കിയത്', 'എയർ-ടൈറ്റ് പാക്കിംഗ്'],
+      kn: ['100% ಬೋನ್‌ಲೆಸ್ ತುಂಡುಗಳು', 'ತಾಜಾ ಬ್ಯಾಚ್ ತಯಾರಿ', 'ಏರ್-ಟೈಟ್ ಪ್ಯಾಕಿಂಗ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/prem_chicken_pickle.webp',
     isVeg: false,
-    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം' },
+    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം', kn: '3 ತಿಂಗಳು' },
   },
   {
     id: 'exp-mutton-pickle',
@@ -272,6 +296,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'स्पाइसी बोनलेस मटन अचार',
       ta: 'காரசாரமான போன்லெஸ் மட்டன் ஊறுகாய்',
       ml: 'സ്പൈസി ബോൺലെസ് മട്ടൺ അച്ചാർ',
+      kn: 'ಸ್ಪೈಸಿ ಬೋನ್‌ಲೆಸ್ ಮಟನ್ ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Succulent boneless goat cuts slow-roasted in traditional Guntur chilli paste, whole spices, and cold-pressed gingelly oil.',
@@ -279,6 +304,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'ताज़े बोनलेस मटन को गुंटूर मसालों और शुद्ध तेल में पकाकर बनाया गया स्वादिष्ट अचार।',
       ta: 'எலும்பில்லாத இளம் ஆட்டிறைச்சியை குண்டூர் மசாலா மற்றும் நல்லெண்ணெயில் வதக்கித் தயாரித்த ஊறுகாய்.',
       ml: 'എല്ലില്ലാത്ത മട്ടൺ കഷണങ്ങൾ ഗുണ്ടൂർ മുളക് പേസ്റ്റിലും മസാലകളിലും എള്ളെണ്ണയിലും വഴറ്റിയെടുത്ത അച്ചാർ.',
+      kn: 'ಮೃದುವಾದ ಬೋನ್‌ಲೆಸ್ ಮಟನ್ ತುಂಡುಗಳನ್ನು ಗುಂಟೂರು ಮಸಾಲೆ ಮತ್ತು ಎಳ್ಳೆಣ್ಣೆಯಲ್ಲಿ ಸಣ್ಣ ಉರಿಯಲ್ಲಿ ಹುರಿದು ಮಾಡಿದ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['Tender Boneless Goat', 'Rich Guntur Spice', 'Double-Sealed Container'],
@@ -286,11 +312,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['मुलायम बोनलेस मटन', 'गुंटूर मसाला', 'डबल-सील कंटेनर'],
       ta: ['இளம் போன்லெஸ் மட்டன்', 'குண்டூர் மசாலா சுவை', 'இரட்டை சீல் டப்பா'],
       ml: ['മൃദുവായ ബോൺലെസ് മട്ടൺ', 'ഗുണ്ടൂർ മസാല രുചി', 'ഡബിൾ-സീൽഡ് കണ്ടെയ്നർ'],
+      kn: ['ಮೃದು ಬೋನ್‌ಲೆಸ್ ಮಟನ್', 'ಗುಂಟೂರು ಮಸಾಲೆ ರುಚಿ', 'ಡಬಲ್-ಸೀಲ್ ಜಾರ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/prem_mutton_pickle.webp',
     isVeg: false,
-    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം' },
+    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം', kn: '3 ತಿಂಗಳು' },
   },
   {
     id: 'exp-prawns-pickle',
@@ -301,6 +328,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'कोस्टल प्रॉन्स (झींगा) अचार',
       ta: 'கடலோர இறால் (ரொய்யலா) ஊறுகாய்',
       ml: 'തീരദേശ ചെമ്മീൻ (റൊയ്യാല) അച്ചാർ',
+      kn: 'ಕರಾವಳಿ ಸೀಗಡಿ (ರೊಯ್ಯಲ) ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Freshly deveined coastal jumbo prawns simmered with roasted coriander, curry leaves, cloves, garlic, and sesame oil.',
@@ -308,6 +336,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'ताज़े साफ़ किए झींगे को धनिया, करी पत्ता और लहसुन मसालों में तैयार तटीय अचार।',
       ta: 'சுத்தம் செய்த புதிய கடல் இறால்களை மல்லி, கறிவேப்பிலை மற்றும் பூண்டு மசாலாவில் செய்த ஊறுகாய்.',
       ml: 'വൃത്തിയാക്കിയ ഫ്രഷ് കടൽ ചെമ്മീൻ മല്ലി, കറിവേപ്പില, വെളുത്തുള്ളി മസാലകളിൽ എള്ളെണ്ണയിൽ പാകം ചെയ്ത അച്ചാർ.',
+      kn: 'ಶುಚಿಗೊಳಿಸಿದ ತಾಜಾ ಕರಾವಳಿ ಸೀಗಡಿಯನ್ನು ಕೊತ್ತಂಬರಿ ಬೀಜ, ಕರಿಬೇವು ಮತ್ತು ಬೆಳ್ಳುಳ್ಳಿ ಮಸಾಲೆಯೊಂದಿಗೆ ಎಳ್ಳೆಣ್ಣೆಯಲ್ಲಿ ಮಾಡಿದ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['Deveined Coastal Prawns', 'Tangy Lemon Finish', 'Spill-Proof Export Seal'],
@@ -315,11 +344,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ताज़े कोस्टल प्रॉन्स', 'खट्टा-तीखा स्वाद', 'लीक-प्रूफ सील'],
       ta: ['புதிய கடல் இறால்கள்', 'எலுமிச்சை புளிப்பு', 'கசிவற்ற சீல்'],
       ml: ['ഫ്രഷ് കടൽ ചെമ്മീൻ', 'നാരങ്ങാനീര് ചേർത്തത്', 'ലീക്ക്-പ്രൂഫ് സീൽ'],
+      kn: ['ತಾಜಾ ಕರಾವಳಿ ಸೀಗಡಿ', 'ನಿಂಬೆಹುಳಿ ರುಚಿ', 'ಲೀಕ್-ಪ್ರೂಫ್ ಸೀಲ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/prem_prawns_pickle.webp',
     isVeg: false,
-    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം' },
+    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം', kn: '3 ತಿಂಗಳು' },
   },
   {
     id: 'exp-fish-pickle',
@@ -330,6 +360,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'कोरामीनू / बोनलेस फिश अचार',
       ta: 'கொரமீனு / போன்லெஸ் மீன் ஊறுகாய்',
       ml: 'കൊരമീനു / ബോൺലെസ് ഫിഷ് അച്ചാർ',
+      kn: 'ಕೊರಮೀನು / ಬೋನ್‌ಲೆಸ್ ಮೀನು ಉಪ್ಪಿನಕಾಯಿ',
     },
     description: {
       en: 'Crisp boneless freshwater murrel fillets marinated in turmeric, fenugreek, garlic, and Guntur red chillies.',
@@ -337,6 +368,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'हल्दी, मेथी, लहसुन और गुंटूर मिर्च में तैयार बोनलेस मछली का अचार।',
       ta: 'மஞ்சள், வெந்தயம், பூண்டு மற்றும் குண்டூர் மிளகாய்த்தூளில் பொரித்த முள்ளில்லாத விரால் மீன் ஊறுகாய்.',
       ml: 'മഞ്ഞൾ, ഉലുവ, വെളുത്തുള്ളി, ഗുണ്ടൂർ മുളകുപൊടി എന്നിവയിൽ വറുത്തെടുത്ത മുള്ളില്ലാത്ത വരാൽ മീൻ അച്ചാർ.',
+      kn: 'ಅರಿಶಿನ, ಮೆಂತ್ಯ, ಬೆಳ್ಳುಳ್ಳಿ ಮತ್ತು ಗುಂಟೂರು ಮೆಣಸಿನೊಂದಿಗೆ ಹುರಿದ ಮುಳ್ಳಿಲ್ಲದ ಮೀನಿನ ಉಪ್ಪಿನಕಾಯಿ.',
     },
     highlights: {
       en: ['100% Boneless Fillets', 'Crispy Roast Texture', 'Vacuum Travel Pack'],
@@ -344,11 +376,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['100% बोनलेस फिलेट्स', 'क्रिस्पी रोस्ट', 'वैक्यूम पैक'],
       ta: ['100% முள்ளில்லாதது', 'மொறுமொறு வறுவல்', 'வாக்கியூம் பேக்'],
       ml: ['100% മുള്ളില്ലാത്തത്', 'ക്രിസ്പി റോസ്റ്റ്', 'വാക്വം ട്രാവൽ പാക്ക്'],
+      kn: ['100% ಮುಳ್ಳಿಲ್ಲದ ತುಂಡುಗಳು', 'ಗರಿಗರಿ ರೋಸ್ಟ್', 'ವ್ಯಾಕ್ಯೂಮ್ ಪ್ಯಾಕ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/pp_fish_pickle.webp',
     isVeg: false,
-    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം' },
+    shelfLife: { en: '3 Months', te: '3 నెలలు', hi: '3 महीने', ta: '3 மாதங்கள்', ml: '3 മാസം', kn: '3 ತಿಂಗಳು' },
   },
   {
     id: 'exp-karivepaku-podi',
@@ -359,6 +392,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'करी पत्ता (करीवेपाकु) पोडी पाउडर',
       ta: 'கறிவேப்பிலைப் பொடி',
       ml: 'കറിവേപ്പില (കരിവേപാകു) പൊടി',
+      kn: 'ಕರಿಬೇವಿನ ಖಾರದ ಪುಡಿ',
     },
     description: {
       en: 'Shade-dried aromatic curry leaves slow-roasted with chana dal, urad dal, coriander seeds, tamarind, and garlic.',
@@ -366,6 +400,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'छांव में सुखाई करी पत्तियों, चना-उड़द दाल और लहसुन से भुना पौष्टिक पोडी पाउडर।',
       ta: 'நிழலில் உலர்த்திய கறிவேப்பிலை, கடலைப்பருப்பு, உளுந்து, மல்லி மற்றும் பூண்டு சேர்த்து அரைத்த சத்தான பொடி.',
       ml: 'തണലിൽ ഉണക്കിയ കറിവേപ്പിലയും കടലപ്പരിപ്പും ഉഴുന്നും മല്ലിയും വെളുത്തുള്ളിയും ചേർത്ത് വറുത്തുപൊടിച്ച പൊടി.',
+      kn: 'ನೆರಳಿನಲ್ಲಿ ಒಣಗಿಸಿದ ಕರಿಬೇವು, ಕಡಲೆಬೇಳೆ, ಉದ್ದಿನಬೇಳೆ, ಧನಿಯಾ ಮತ್ತು ಬೆಳ್ಳುಳ್ಳಿಯೊಂದಿಗೆ ಹುರಿದು ಮಾಡಿದ ಪೌಷ್ಟಿಕ ಪುಡಿ.',
     },
     highlights: {
       en: ['Iron-Rich Fresh Curry Leaves', 'Stone-Ground', 'Hot Rice & Tiffin Pairing'],
@@ -373,11 +408,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ताज़ा करी पत्ता', 'दाल व तिल से भुना', 'चावल व इडली संग श्रेष्ठ'],
       ta: ['இரும்புச்சத்து மிக்க கறிவேப்பிலை', 'அம்மியில் அரைத்தது', 'சாதம் & டிபனுக்கு ஏற்றது'],
       ml: ['ഫ്രഷ് കറിവേപ്പില', 'ചൂടുള്ള ചോറിനും ടിഫിനും ഉത്തമം', 'പ്രിസർവേറ്റീവുകളില്ല'],
+      kn: ['ತಾಜಾ ಕರಿಬೇವು', 'ಬಿಸಿ ಅನ್ನ ಮತ್ತು ತಿಂಡಿಗೆ ಉತ್ತಮ', 'ಸಂರಕ್ಷಕಗಳಿಲ್ಲ'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/prem_karivepaku_kandi_podi.webp',
     isVeg: true,
-    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം' },
+    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം', kn: '6 ತಿಂಗಳು' },
   },
   {
     id: 'exp-kandi-podi',
@@ -388,6 +424,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'गुंटूर भुनी तूर दाल कांडी पोडी',
       ta: 'குண்டூர் வறுத்த துவரம் பருப்பு கந்தி பொடி',
       ml: 'ഗുണ്ടൂർ വറുത്ത തുവരപ്പരിപ്പ് കന്ദി പൊടി',
+      kn: 'ಗುಂಟೂರು ಹುರಿದ ತೊಗರಿಬೇಳೆ ಕಂದಿ ಪುಡಿ',
     },
     description: {
       en: 'Classic Andhra first-course rice accompaniment made with dry-roasted red gram, chana dal, cumin, and mild Guntur chillies.',
@@ -395,6 +432,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'भुनी तूर व चना दाल, जीरा और गुंटूर मिर्च से तैयार पारंपरिक आंध्र कांडी पोडी।',
       ta: 'வறுத்த துவரம் பருப்பு, கடலைப்பருப்பு, சீரகம் மற்றும் குண்டூர் மிளகாய் சேர்த்த பாரம்பரிய ஆந்திர பருப்புப் பொடி.',
       ml: 'വറുത്ത തുവരപ്പരിപ്പ്, കടലപ്പരിപ്പ്, ജീരകം, ഗുണ്ടൂർ മുളക് എന്നിവ ചേർത്ത പരമ്പരാഗത ആന്ധ്ര കന്ദി പൊടി.',
+      kn: 'ಹುರಿದ ತೊಗರಿಬೇಳೆ, ಕಡಲೆಬೇಳೆ, ಜೀರಿಗೆ ಮತ್ತು ಗುಂಟೂರು ಮೆಣಸಿನಿಂದ ತಯಾರಿಸಿದ ಸಾಂಪ್ರದಾಯಿಕ ಆಂಧ್ರ ಕಂದಿ ಪುಡಿ.',
     },
     highlights: {
       en: ['Traditional First-Course Classic', 'Dry-Roasted Dals', 'Zero Oil Clumping'],
@@ -402,11 +440,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['गरम चावल व घी संग श्रेष्ठ', 'सूखी भुनी दालें', '100% शुद्ध'],
       ta: ['சூடான சாதம் + நெய்யுடன் சிறந்தது', 'வறுத்த பருப்புகள்', '100% தூய்மை'],
       ml: ['ചൂടുള്ള ചോറിനും നെയ്യ്ക്കുമൊപ്പം മികച്ചത്', 'വറുത്ത പരിപ്പുകൾ', '100% ശുദ്ധം'],
+      kn: ['ಬಿಸಿ ಅನ್ನ ಮತ್ತು ತುಪ್ಪದೊಂದಿಗೆ ಅತ್ಯುತ್ತಮ', 'ಹುರಿದ ಬೇಳೆಗಳು', '100% ಶುದ್ಧ'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/chutney_karapodi.webp',
     isVeg: true,
-    shelfLife: { en: '8 Months', te: '8 నెలలు', hi: '8 महीने', ta: '8 மாதங்கள்', ml: '8 മാസം' },
+    shelfLife: { en: '8 Months', te: '8 నెలలు', hi: '8 महीने', ta: '8 மாதங்கள்', ml: '8 മാസം', kn: '8 ತಿಂಗಳು' },
   },
   {
     id: 'exp-nalla-karam',
@@ -417,6 +456,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'गुंटूर नल्ला कारम (ब्लैक स्पाइस) पोडी',
       ta: 'குண்டூர் நல்ல காரம் பொடி',
       ml: 'ഗുണ്ടൂർ നല്ല കാരം പൊടി',
+      kn: 'ಗುಂಟೂರು ನಲ್ಲ ಖಾರದ ಪುಡಿ (ಬ್ಲ್ಯಾಕ್ ಸ್ಪೈಸ್)',
     },
     description: {
       en: 'Bold roasted spice blend combining slow-toasted urad dal, coriander, tamarind, garlic, and deep red Guntur chillies.',
@@ -424,6 +464,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'उड़द दाल, इमली, लहसुन और गुंटूर मिर्च से बना तीखा पारंपरिक नल्ला कारम।',
       ta: 'உளுந்து, மல்லி, புளி, பூண்டு மற்றும் குண்டூர் மிளகாயை வறுத்து அரைத்த காரசாரமான நல்ல காரப் பொடி.',
       ml: 'ഉഴുന്ന്, മല്ലി, പുളി, വെളുത്തുള്ളി, ഗുണ്ടൂർ മുളക് എന്നിവ വറുത്തുപൊടിച്ച നല്ല കാരം പൊടി.',
+      kn: 'ಉದ್ದಿನಬೇಳೆ, ಧನಿಯಾ, ಹುಣಸೆ, ಬೆಳ್ಳುಳ್ಳಿ ಮತ್ತು ಗುಂಟೂರು ಮೆಣಸನ್ನು ಹುರಿದು ಮಾಡಿದ ಖಾರದ ನಲ್ಲ ಕಾರಂ ಪುಡಿ.',
     },
     highlights: {
       en: ['Signature Idli & Dosa Podi', 'Slow-Toasted Aroma', 'Airtight Foil Pouch'],
@@ -431,11 +472,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['इडली व डोसा संग बेहतरीन', 'धीमी आंच पर भुना', 'एयर-टाइट पैक'],
       ta: ['இட்லி & தோசைக்குச் சிறந்தது', 'நறுமணமிக்க வறுவல்', 'பாயில் சீல் பேக்'],
       ml: ['ഇഡ്ഡലിക്കും ദോശയ്ക്കുമൊപ്പം മികച്ചത്', 'സാവധാനം വറുത്തത്', 'എയർ-ടൈറ്റ് പൗച്ച്'],
+      kn: ['ಇಡ್ಲಿ ಮತ್ತು ದೋಸೆಗೆ ಅತ್ಯುತ್ತಮ', 'ಬೆಳ್ಳುಳ್ಳಿ ಪರಿಮಳ', 'ಫಾಯಿಲ್-ಸೀಲ್ಡ್ ಪ್ಯಾಕ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/pp_nalla_karam_podi.webp',
     isVeg: true,
-    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം' },
+    shelfLife: { en: '6 Months', te: '6 నెలలు', hi: '6 महीने', ta: '6 மாதங்கள்', ml: '6 മാസം', kn: '6 ತಿಂಗಳು' },
   },
   {
     id: 'exp-flaxseed-podi',
@@ -446,6 +488,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'अलसी (फ्लैक्ससीड) मसाला पोडी',
       ta: 'ஆளி விதை (ஃப்ளாக்ஸ்சீட்) மசாலா பொடி',
       ml: 'ഫ്ളാക്സ് സീഡ് (ചണവിത്ത്) മസാല പൊടി',
+      kn: 'ಅಗಸೆ ಬೀಜದ (ಫ್ಲ್ಯಾಕ್ಸ್‌ಸೀಡ್) ಮಸಾಲೆ ಪುಡಿ',
     },
     description: {
       en: 'Nutrient-dense roasted flaxseeds pounded gently with garlic, cumin, curry leaves, and balanced red chillies.',
@@ -453,6 +496,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'भुने हुए अलसी के बीजों, लहसुन और जीरे से बना सेहतमंद मसाला पाउडर।',
       ta: 'வறுத்த ஆளி விதைகள், பூண்டு, சீரகம் மற்றும் கறிவேப்பிலையுடன் அரைத்த சத்தான பொடி.',
       ml: 'വറുത്ത ചണവിത്തും വെളുത്തുള്ളിയും ജീരകവും കറിവേപ്പിലയും ചേർത്ത് പൊടിച്ച പോഷകസമൃദ്ധമായ പൊടി.',
+      kn: 'ಹುರಿದ ಅಗಸೆ ಬೀಜ, ಬೆಳ್ಳುಳ್ಳಿ, ಜೀರಿಗೆ ಮತ್ತು ಕರಿಬೇವಿನೊಂದಿಗೆ ಕುಟ್ಟಿ ಮಾಡಿದ ಆರೋಗ್ಯಕರ ಪುಡಿ.',
     },
     highlights: {
       en: ['Omega-3 Rich Superfood', 'Fresh Batch Ground', 'Zip-Lock Export Pack'],
@@ -460,11 +504,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ओमेगा-3 युक्त', 'ताज़ा पिसा हुआ', 'ज़िप-लॉक एक्सपोर्ट पैक'],
       ta: ['ஒமேகா-3 நிறைந்தது', 'புதிய தயாரிப்பு', 'ஜிப்-லாக் பேக்'],
       ml: ['ഒമേഗ-3 സമൃദ്ധം', 'പുതുതായി പൊടിച്ചത്', 'സിപ്പ്-ലോക്ക് പാക്ക്'],
+      kn: ['ಒಮೆಗಾ-3 ಸಮೃದ್ಧ', 'ತಾಜಾ ಬ್ಯಾಚ್', 'ಜಿಪ್-ಲಾಕ್ ಪ್ಯಾಕ್'],
     },
     packSizes: ['250g', '500g', '1kg'],
     image: '/assets/menu/pp_flaxseed_podi.webp',
     isVeg: true,
-    shelfLife: { en: '5 Months', te: '5 నెలలు', hi: '5 महीने', ta: '5 மாதங்கள்', ml: '5 മാസം' },
+    shelfLife: { en: '5 Months', te: '5 నెలలు', hi: '5 महीने', ta: '5 மாதங்கள்', ml: '5 മാസം', kn: '5 ತಿಂಗಳು' },
   },
   {
     id: 'exp-ariselu',
@@ -475,6 +520,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'शुद्ध घी तिल अरिसेलु',
       ta: 'நெய் எள்ளு அதிரசம் (அரிசெலு)',
       ml: 'നെയ്യ് എള്ള് അരിസെലു',
+      kn: 'ತುಪ್ಪದ ಎಳ್ಳು ಅರಿಸೆಲು (ಅತಿರಸ)',
     },
     description: {
       en: 'Traditional Telugu wedding sweet crafted from fermented raw rice flour, organic dark jaggery, sesame seeds, and pure cow ghee.',
@@ -482,6 +528,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'ऑर्गेनिक गुड़, चावल के आटे, तिल और शुद्ध गाय के घी में बनी पारंपरिक अरिसेलु।',
       ta: 'பச்சரிசி மாவு, இயற்கை கருப்பு வெல்லம், எள்ளு மற்றும் தூய பசு நெய்யில் செய்த பாரம்பரிய அதிரசம்.',
       ml: 'പച്ചരിപ്പൊടിയും ഓർഗാനിക് ശർക്കരയും എള്ളും ശുദ്ധമായ പശു നെയ്യും ചേർത്തുണ്ടാക്കിയ പരമ്പരാഗത പലഹാരം.',
+      kn: 'ಸಾವಯವ ಬೆಲ್ಲ, ಅಕ್ಕಿ ಹಿಟ್ಟು, ಎಳ್ಳು ಮತ್ತು ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪದಲ್ಲಿ ತಯಾರಿಸಿದ ಸಾಂಪ್ರದಾಯಿಕ ಅರಿಸೆಲು.',
     },
     highlights: {
       en: ['Organic Bellam (Jaggery)', 'Pure Ghee Crafted', 'Zero White Sugar'],
@@ -489,11 +536,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ऑर्गेनिक गुड़', 'शुद्ध घी', 'बिना सफ़ेद चीनी'],
       ta: ['இயற்கை வெல்லம்', 'தூய பசு நெய்', 'வெள்ளை சர்க்கரை இல்லை'],
       ml: ['ഓർഗാനിക് ശർക്കര', 'ശുദ്ധമായ നെയ്യ്', 'പഞ്ചസാരയില്ല'],
+      kn: ['ಸಾವಯವ ಬೆಲ್ಲ', 'ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪ', 'ಸಕ್ಕರೆ ರಹಿತ'],
     },
     packSizes: ['500g', '1kg', '2kg'],
     image: '/assets/menu/des_ariselu.webp',
     isVeg: true,
-    shelfLife: { en: '25 Days', te: '25 రోజులు', hi: '25 दिन', ta: '25 நாட்கள்', ml: '25 ദിവസം' },
+    shelfLife: { en: '25 Days', te: '25 రోజులు', hi: '25 दिन', ta: '25 நாட்கள்', ml: '25 ദിവസം', kn: '25 ದಿನಗಳು' },
   },
   {
     id: 'exp-sunnunda',
@@ -504,6 +552,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'शुद्ध घी उड़द दाल सुन्नुंडा लड्डू',
       ta: 'தூய நெய் உளுந்து லட்டு (சுன்னுண்டா)',
       ml: 'ശുദ്ധ നെയ്യ് ഉഴുന്ന് ലഡ്ഡു (സുന്നുണ്ട)',
+      kn: 'ತುಪ್ಪದ ಉದ್ದಿನ ಸುನ್ನುಂಡೆ ಲಾಡು',
     },
     description: {
       en: 'Slow-roasted whole black gram flour hand-rolled with cardamom, jaggery or sugar, and rich melted cow ghee.',
@@ -511,6 +560,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'धीमी आंच पर भुनी उड़द दाल, इलायची और शुद्ध घी से बने पौष्टिक सुन्नुंडा लड्डू।',
       ta: 'வறுத்த முழு உளுந்து மாவு, ஏலக்காய் மற்றும் தூய பசு நெய் சேர்த்து உருட்டிய சத்தான உளுந்து லட்டு.',
       ml: 'വറുത്ത ഉഴുന്ന് പൊടിയും ഏലക്കായും ശുദ്ധമായ പശു നെയ്യും ചേർത്തുണ്ടാക്കിയ ഉഴുന്ന് ലഡ്ഡു.',
+      kn: 'ಹುರಿದ ಉದ್ದಿನಬೇಳೆ ಹಿಟ್ಟು, ಏಲಕ್ಕಿ ಮತ್ತು ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪದಿಂದ ಕೈಯಲ್ಲಿ ಕಟ್ಟಿದ ಪೌಷ್ಟಿಕ ಸುನ್ನುಂಡೆ.',
     },
     highlights: {
       en: ['Roast Aroma & Melts In Mouth', 'High Protein Urad', 'Air-Cushioned Box'],
@@ -518,11 +568,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['मुंह में घुलने वाला स्वाद', 'प्रोटीन युक्त', 'एक्सपोर्ट बॉक्स'],
       ta: ['வாயில் கரையும் சுவை', 'புரதச்சத்து மிக்கது', 'பாதுகாப்பான பெட்டி'],
       ml: ['വായിൽ അലിയുന്ന രുചി', 'പ്രോട്ടീൻ സമ്പന്നം', 'സുരക്ഷിതമായ പാക്കിംഗ്'],
+      kn: ['ಬಾಯಲ್ಲಿ ಕರಗುವ ರುಚಿ', 'ಪ್ರೋಟೀನ್ ಸಮೃದ್ಧ', 'ಸುರಕ್ಷಿತ ಪ್ಯಾಕಿಂಗ್'],
     },
     packSizes: ['500g', '1kg', '2kg'],
     image: '/assets/menu/sweet_minapa_sunnunda.webp',
     isVeg: true,
-    shelfLife: { en: '30 Days', te: '30 రోజులు', hi: '30 दिन', ta: '30 நாட்கள்', ml: '30 ദിവസം' },
+    shelfLife: { en: '30 Days', te: '30 రోజులు', hi: '30 दिन', ta: '30 நாட்கள்', ml: '30 ദിവസം', kn: '30 ದಿನಗಳು' },
   },
   {
     id: 'exp-kaju-katli',
@@ -533,6 +584,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'रॉयल काजू कतली बर्फी',
       ta: 'ராயல் காஜு கத்லி பர்ஃபி',
       ml: 'റോയൽ കാജു കട്‌ലി ബർഫി',
+      kn: 'ರಾಯಲ್ ಕಾಜು ಕತ್ಲಿ ಬರ್ಫಿ',
     },
     description: {
       en: 'Silky stone-ground Goa cashews kneaded gently with pure sugar syrup and cardamom into delicate silver-leaf diamond slices.',
@@ -540,6 +592,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'प्रीमियम काजू और इलायची से बनी मखमली काजू कतली।',
       ta: 'உயர்தர கோவா முந்திரி மற்றும் ஏலக்காய் சேர்த்து செய்யப்பட்ட மென்மையான காஜு கத்லி.',
       ml: 'ഉന്നത നിലവാരമുള്ള കശുവണ്ടിയും ഏലക്കായും ചേർത്തുണ്ടാക്കിയ മൃദുവായ കാജു കട്‌ലി.',
+      kn: 'ಉತ್ತಮ ದರ್ಜೆಯ ಗೋಡಂಬಿ ಮತ್ತು ಏಲಕ್ಕಿಯಿಂದ ಮೃದುವಾಗಿ ತಯಾರಿಸಿದ ರಾಯಲ್ ಕಾಜು ಕತ್ಲಿ.',
     },
     highlights: {
       en: ['Grade-A Cashews Only', 'Vacuum Fresh Tray', 'Festival & Gifting Ready'],
@@ -547,11 +600,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['ग्रेड-A काजू', 'वैक्यूम ट्रे पैकिंग', 'गिफ्टिंग के लिए उत्तम'],
       ta: ['கிரேடு-A முந்திரி', 'வாக்கியூம் டிரே', 'பரிசுப் பெட்டி'],
       ml: ['ഗ്രേഡ്-A കശുവണ്ടി', 'വാക്വം ഫ്രഷ് ട്രേ', 'സമ്മാനത്തിന് ഉത്തമം'],
+      kn: ['ಗ್ರೇಡ್-A ಗೋಡಂಬಿ', 'ವ್ಯಾಕ್ಯೂಮ್ ಫ್ರೆಶ್ ಟ್ರೇ', 'ಉಡುಗೊರೆಗೆ ಉತ್ತಮ'],
     },
     packSizes: ['500g', '1kg', '2kg'],
     image: '/assets/menu/prem_kaju_katli.webp',
     isVeg: true,
-    shelfLife: { en: '20 Days', te: '20 రోజులు', hi: '20 दिन', ta: '20 நாட்கள்', ml: '20 ദിവസം' },
+    shelfLife: { en: '20 Days', te: '20 రోజులు', hi: '20 दिन', ta: '20 நாட்கள்', ml: '20 ദിവസം', kn: '20 ದಿನಗಳು' },
   },
   {
     id: 'exp-mysore-pak',
@@ -562,6 +616,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'शुद्ध गाय घी मेल्टिंग मैसूर पाक',
       ta: 'தூய பசு நெய் மைசூர் பாக்',
       ml: 'ശുദ്ധ പശു നെയ്യ് മെൽറ്റിംഗ് മൈസൂർ പാക്',
+      kn: 'ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪದ ಮೈಸೂರು ಪಾಕ್',
     },
     description: {
       en: 'Velvety roasted besan fudge saturated with foaming hot pure cow ghee that dissolves effortlessly on the palate.',
@@ -569,6 +624,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'भुने बेसन और शुद्ध गाय के घी से बना मुंह में घुलने वाला मैसूर पाक।',
       ta: 'வறுத்த கடலை மாவு மற்றும் தூய பசு நெய்யில் வாயில் கரையும் வகையில் செய்த மைசூர் பாக்.',
       ml: 'വറുത്ത കടലമാവും ശുദ്ധമായ പശു നെയ്യും ചേർത്ത വായിൽ അലിയുന്ന മൈസൂർ പാക്.',
+      kn: 'ಹುರಿದ ಕಡಲೆಹಿಟ್ಟು ಮತ್ತು ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪದಿಂದ ಬಾಯಲ್ಲಿ ಕರಗುವಂತೆ ಮಾಡಿದ ಮೈಸೂರು ಪಾಕ್.',
     },
     highlights: {
       en: ['100% Pure Cow Ghee', 'Zero Vanaspati', 'Double-Sealed Tray'],
@@ -576,11 +632,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['100% शुद्ध गाय घी', 'वनस्पति मुक्त', 'सील्ड ट्रे'],
       ta: ['100% தூய பசு நெய்', 'வனஸ்பதி இல்லை', 'சீல் செய்த டிரே'],
       ml: ['100% ശുദ്ധ പശു നെയ്യ്', 'വനസ്പതി രഹിതം', 'സീൽഡ് ട്രേ'],
+      kn: ['100% ಶುದ್ಧ ಹಸುವಿನ ತುಪ್ಪ', 'ವನಸ್ಪತಿ ಮುಕ್ತ', 'ಸೀಲ್ಡ್ ಟ್ರೇ'],
     },
     packSizes: ['500g', '1kg'],
     image: '/assets/menu/des_mysore_pak.webp',
     isVeg: true,
-    shelfLife: { en: '18 Days', te: '18 రోజులు', hi: '18 दिन', ta: '18 நாட்கள்', ml: '18 ദിവസം' },
+    shelfLife: { en: '18 Days', te: '18 రోజులు', hi: '18 दिन', ta: '18 நாட்கள்', ml: '18 ദിവസം', kn: '18 ದಿನಗಳು' },
   },
   {
     id: 'exp-laddu-pack',
@@ -591,6 +648,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'बंदरू व ड्राईफ्रूट बूंदी लड्डू',
       ta: 'பந்தரு & உலர் பழ பூந்தி லட்டு',
       ml: 'ബന്ദരു & ഡ്രൈ ഫ്രൂട്ട് ബൂന്ദി ലഡ്ഡു',
+      kn: 'ಬಂದರು & ಡ್ರೈ ಫ್ರೂಟ್ ಬೂಂದಿ ಲಾಡು',
     },
     description: {
       en: 'Golden ghee-fried boondi pearls infused with saffron, roasted cashews, golden raisins, and green cardamom.',
@@ -598,6 +656,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'केसर, काजू, किशमिश और शुद्ध घी में बनी बूंदी से तैयार पारंपरिक लड्डू।',
       ta: 'குங்குமப்பூ, முந்திரி, திராட்சை மற்றும் தூய நெய்யில் பொரித்த பூந்தியால் செய்த பாரம்பரிய லட்டு.',
       ml: 'കുങ്കുമപ്പൂവും കശുവണ്ടിയും ഉണക്കമുന്തിരിയും ശുദ്ധമായ നെയ്യും ചേർത്ത ബൂന്ദി ലഡ്ഡു.',
+      kn: 'ಕೇಸರಿ, ಗೋಡಂಬಿ, ದ್ರಾಕ್ಷಿ ಮತ್ತು ಶುದ್ಧ ತುಪ್ಪದಲ್ಲಿ ಹುರಿದ ಬೂಂದಿಯಿಂದ ಮಾಡಿದ ಸಾಂಪ್ರದಾಯಿಕ ಲಾಡು.',
     },
     highlights: {
       en: ['Cashews & Saffron Studded', 'Pure Cow Ghee Fried', 'Stays Fresh on Transit'],
@@ -605,11 +664,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['काजू व केसर युक्त', 'शुद्ध घी में तला', 'ट्रैवल सेफ पैक'],
       ta: ['முந்திரி & குங்குமப்பூ', 'தூய நெய்யில் பொரித்தது', 'பயணத்திற்குப் பாதுகாப்பானது'],
       ml: ['കശുവണ്ടിയും കുങ്കുമപ്പൂവും', 'ശുദ്ധ നെയ്യിൽ വറുത്തത്', 'യാത്രയിൽ കേടാകാത്തത്'],
+      kn: ['ಗೋಡಂಬಿ ಮತ್ತು ಕೇಸರಿ', 'ಶುದ್ಧ ತುಪ್ಪದಲ್ಲಿ ಹುರಿದದ್ದು', 'ಪ್ರಯಾಣದಲ್ಲಿ ತಾಜಾ ಇರುವುದು'],
     },
     packSizes: ['500g', '1kg', '2kg'],
     image: '/assets/menu/des_sanna_boondi_laddu.webp',
     isVeg: true,
-    shelfLife: { en: '15 Days', te: '15 రోజులు', hi: '15 दिन', ta: '15 நாட்கள்', ml: '15 ദിവസം' },
+    shelfLife: { en: '15 Days', te: '15 రోజులు', hi: '15 दिन', ta: '15 நாட்கள்', ml: '15 ദിവസം', kn: '15 ದಿನಗಳು' },
   },
   {
     id: 'exp-kaju-bobbattu',
@@ -620,6 +680,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'काजू बोब्बट्टू व मडथा काजा बॉक्स',
       ta: 'காஜு பொப்பற்று & மடதா காஜா பெட்டி',
       ml: 'കാജു ബൊബ്ബട്ടു & മഡത കാജ ബോക്സ്',
+      kn: 'ಕಾಜು ಒಬ್ಬಟ್ಟು & ಮಡತ ಕಾಜ ಬಾಕ್ಸ್',
     },
     description: {
       en: 'Soft chana-cashew stuffed bobbattu flatbreads paired with crisp layered Tapeswaram-style sugar-glazed madatha kaja.',
@@ -627,6 +688,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: 'काजू-चना भरवां बोब्बट्टू और परतदार मडथा काजा का विशेष कॉम्बो बॉक्स।',
       ta: 'முந்திரிப் பூரண பொப்பற்று மற்றும் மொறுமொறு அடுக்கு மடதா காஜா அடங்கிய சிறப்பு காம்போ பெட்டி.',
       ml: 'കശുവണ്ടി നിറച്ച ബൊബ്ബട്ടുവും മൊരിഞ്ഞ മഡത കാജയും ചേർന്ന പ്രത്യേക കോംബോ ബോക്സ്.',
+      kn: 'ಗೋಡಂಬಿ ಹೂರಣದ ಒಬ್ಬಟ್ಟು ಮತ್ತು ಗರಿಗರಿ ಪದರಗಳ ಮಡತ ಕಾಜಾ ವಿಶೇಷ ಕಾಂಬೋ ಬಾಕ್ಸ್.',
     },
     highlights: {
       en: ['Air-Cargo Vacuum Packed', 'Pure Ghee Finish', 'Zero Preservatives'],
@@ -634,10 +696,11 @@ export const exportProductsCatalog: ExportProduct[] = [
       hi: ['वैक्यूम सील्ड', 'शुद्ध घी स्वाद', 'बिना प्रिजर्वेटिव'],
       ta: ['வாக்கியூம் சீல்', 'தூய நெய் சுவை', 'பதப்படுத்தி இல்லை'],
       ml: ['വാക്വം സീൽഡ്', 'ശുദ്ധമായ നെയ്യ് രുചി', 'പ്രിസർവേറ്റീവുകളില്ല'],
+      kn: ['ವ್ಯಾಕ್ಯೂಮ್ ಸೀಲ್ಡ್', 'ಶುದ್ಧ ತುಪ್ಪದ ರುಚಿ', 'ಸಂರಕ್ಷಕಗಳಿಲ್ಲ'],
     },
     packSizes: ['500g', '1kg'],
     image: '/assets/menu/des_badusha.webp',
     isVeg: true,
-    shelfLife: { en: '12 Days', te: '12 రోజులు', hi: '12 दिन', ta: '12 நாட்கள்', ml: '12 ദിവസം' },
+    shelfLife: { en: '12 Days', te: '12 రోజులు', hi: '12 दिन', ta: '12 நாட்கள்', ml: '12 ദിവസം', kn: '12 ದಿನಗಳು' },
   },
 ];

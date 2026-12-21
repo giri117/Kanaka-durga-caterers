@@ -80,7 +80,83 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
 
   const whatsappUrl = CONTACTS.whatsappPrimary(whatsappMsg);
   const mailtoUrl = CONTACTS.mailtoQuote(emailSubject, emailBody);
-  const calendarIcsUrl = `/api/quote/${encodeURIComponent(quoteId)}/calendar.ics`;
+
+  const handleDownloadCalendarIcs = () => {
+    const callbackDate = data.callbackDate?.trim();
+    if (!callbackDate || !/^\d{4}-\d{2}-\d{2}$/.test(callbackDate)) return;
+
+    const callbackTime = data.callbackTime?.trim() || '09:00 AM - 10:00 AM';
+    const slotMatch = /^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(callbackTime);
+    let startMinutes = 9 * 60;
+    if (slotMatch) {
+      let hour = parseInt(slotMatch[1], 10);
+      const minute = parseInt(slotMatch[2], 10);
+      const meridiem = slotMatch[3].toUpperCase();
+      if (meridiem === 'PM' && hour !== 12) hour += 12;
+      if (meridiem === 'AM' && hour === 12) hour = 0;
+      startMinutes = hour * 60 + minute;
+    }
+    const endMinutes = Math.min(23 * 60 + 59, startMinutes + 60);
+    const baseMs = Date.parse(`${callbackDate}T00:00:00.000+05:30`);
+    const formatIcsUtc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const escapeIcs = (value: string) =>
+      value
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+
+    const startUtc = new Date(baseMs + startMinutes * 60 * 1000);
+    const endUtc = new Date(baseMs + endMinutes * 60 * 1000);
+    const dayStartUtc = new Date(baseMs + 7 * 60 * 60 * 1000);
+
+    const summary = `KDC Callback: ${data.fullName} (+91 ${data.mobileNumber})`;
+    const description = [
+      `Quote Ref: ${quoteId}`,
+      `Client: ${data.fullName} (+91 ${data.mobileNumber})`,
+      `Call Window: ${callbackTime}`,
+      `Event: ${data.occasion} (${data.eventDate || 'TBD'})`,
+      selectedItems.length > 0 ? `Selected Items: ${selectedItems.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const icsLines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Kanaka Durga Caterers//Callback Reminders//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${quoteId}@kanakadurgacaterers`,
+      `DTSTAMP:${formatIcsUtc(new Date())}`,
+      `DTSTART:${formatIcsUtc(startUtc)}`,
+      `DTEND:${formatIcsUtc(endUtc)}`,
+      `SUMMARY:${escapeIcs(summary)}`,
+      `DESCRIPTION:${escapeIcs(description)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${escapeIcs(`Day-Beginning Reminder: Callback scheduled today (${callbackTime}) for ${data.fullName}`)}`,
+      `TRIGGER;VALUE=DATE-TIME:${formatIcsUtc(dayStartUtc)}`,
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${escapeIcs(`10-Min Heads-Up: Callback slot starts in 10 minutes (${callbackTime}) for ${data.fullName}`)}`,
+      'TRIGGER:-PT10M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = `${quoteId}-callback-reminders.ics`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-in fade-in duration-200">
@@ -246,14 +322,14 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
 
           {/* Optional Action 2b: Download .ics Calendar Alarm File for Future-Day Callback */}
           {scheduledReminders.length > 0 && (
-            <a
-              href={calendarIcsUrl}
-              download={`${quoteId}-callback-reminders.ics`}
-              className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141210] hover:bg-[#24211D] text-[#F7F1E5] border border-[#3E3524] text-xs sm:text-sm transition-colors"
+            <button
+              type="button"
+              onClick={handleDownloadCalendarIcs}
+              className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141210] hover:bg-[#24211D] text-[#F7F1E5] border border-[#3E3524] text-xs sm:text-sm transition-colors cursor-pointer"
             >
               <CalendarPlus className="w-4 h-4 text-[#E5C158] shrink-0" />
               <span>{m.calendarReminderBtn}</span>
-            </a>
+            </button>
           )}
 
           {/* Action 3: Call Founder Directly */}

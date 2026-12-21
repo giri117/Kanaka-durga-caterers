@@ -245,6 +245,40 @@ const PAGE_COPY: Record<
     callDeskBtn: 'എക്സ്പോർട്ട് ഡെസ്ക്: +91 86868 65943',
     noResults: 'നിങ്ങളുടെ തിരയലുമായി പൊരുത്തപ്പെടുന്ന ഉൽപ്പന്നങ്ങൾ കണ്ടെത്തിയില്ല.',
   },
+  kn: {
+    backHome: 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
+    brandTitle: 'ಕನಕ ದುರ್ಗ ವರ್ಲ್ಡ್‌ವೈಡ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ಸ್',
+    heroKicker: 'ವಿಶ್ವಾದ್ಯಂತ ಏರ್-ಟೈಟ್ ಪಾರ್ಸೆಲ್ ಮೆನು',
+    heroTitle: 'ಶುದ್ಧ ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ, ಸಾವಯವ ದೇಸಿ ತುಪ್ಪ, ಉಪ್ಪಿನಕಾಯಿಗಳು & ಸಿಹಿತಿಂಡಿಗಳು',
+    heroDesc:
+      'ಸಂರಕ್ಷಕ-ರಹಿತ ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ, ವನಸ್ಪತಿ/ಡಾಲ್ಡಾ ಇಲ್ಲದ ಶುದ್ಧ ದೇಸಿ ತುಪ್ಪ, ಸಸ್ಯಾಹಾರಿ & ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿಗಳು, ಪುಡಿಗಳು ಮತ್ತು ಸಿಹಿತಿಂಡಿಗಳನ್ನು USA, UK, UAE ಮತ್ತು ಆಸ್ಟ್ರೇಲಿಯಾಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
+    gheeAlertTitle: 'ಸಾವಯವ ದೇಸಿ ತುಪ್ಪದ ಸೂಚನೆ (ಮುಂಗಡ ಆರ್ಡರ್ ಮಾತ್ರ)',
+    gheeAlertDesc:
+      'ನಮ್ಮ ಸಾವಯವ ದೇಸಿ ತುಪ್ಪವು ವನಸ್ಪತಿ ಮತ್ತು ಡಾಲ್ಡಾದಿಂದ 100% ಮುಕ್ತವಾಗಿದೆ. ಸಿದ್ಧ ಸ್ಟಾಕ್ ಇರುವುದಿಲ್ಲ — ಮುಂಗಡ ಆರ್ಡರ್ ನಂತರವೇ ತಾಜಾವಾಗಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ.',
+    searchPh: 'ಉತ್ಪನ್ನಗಳನ್ನು ಹುಡುಕಿ (ಮೆಣಸಿನ ಪುಡಿ, ತುಪ್ಪ, ಮಾವಿನ ಉಪ್ಪಿನಕಾಯಿ, ಮಟನ್, ಪುಡಿ...)',
+    packSizeLabel: 'ಪ್ಯಾಕ್ ಅಳತೆ',
+    shelfLifeLabel: 'ಬಾಳಿಕೆ ಅವಧಿ',
+    addParcelBtn: 'ಪಾರ್ಸೆಲ್ ಪಟ್ಟಿಗೆ ಸೇರಿಸಿ',
+    addedParcelBtn: 'ಸೇರಿಸಲಾಗಿದೆ',
+    vegLabel: 'ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ',
+    nonVegLabel: 'ಮಾಂಸಾಹಾರಿ',
+    basketTitle: 'ನಿಮ್ಮ ವಿಶ್ವಾದ್ಯಂತ ಪಾರ್ಸೆಲ್ ಪಟ್ಟಿ',
+    basketEmpty: 'ದರಗಳು ಮತ್ತು ಶಿಪ್ಪಿಂಗ್ ವಿವರಗಳನ್ನು ಪಡೆಯಲು ಮೆನುವಿನಿಂದ ಉತ್ಪನ್ನಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+    clearBasket: 'ತೆರವುಗೊಳಿಸಿ',
+    customerNameLabel: 'ನಿಮ್ಮ ಹೆಸರು',
+    customerNamePh: 'ಹೆಸರನ್ನು ನಮೂದಿಸಿ',
+    customerPhoneLabel: 'ವಾಟ್ಸಾಪ್ / ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+    customerPhonePh: '9876543210',
+    destinationLabel: 'ವಿತರಣಾ ನಗರ ಮತ್ತು ದೇಶ',
+    destinationPh: 'ಉದಾ: Dallas USA / London UK / ಬೆಂಗಳೂರು',
+    sendWhatsAppBtn: 'ಆಯ್ಕೆಮಾಡಿದ ಪಟ್ಟಿಯನ್ನು ವಾಟ್ಸಾಪ್ ಮಾಡಿ',
+    sendEmailBtn: 'ಇಮೇಲ್ ಮೂಲಕ ಕಳುಹಿಸಿ',
+    submitDeskBtn: 'ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ನೋಂದಾಯಿಸಿ',
+    submittingBtn: 'ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...',
+    deskSuccessMsg: 'ಪಾರ್ಸೆಲ್ ವಿನಂತಿ ನೋಂದಾಯಿಸಲಾಗಿದೆ — ಉಲ್ಲೇಖ ID:',
+    callDeskBtn: 'ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಡೆಸ್ಕ್: +91 86868 65943',
+    noResults: 'ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಹೊಂದಾಣಿಕೆಯಾಗುವ ಉತ್ಪನ್ನಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
+  },
 };
 
 export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = ({
@@ -392,7 +426,8 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
         }),
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => null);
+        const isJson = response.headers.get('content-type')?.includes('application/json');
+        const err = isJson ? await response.json().catch(() => null) : null;
         if (err?.error) {
           setDeskError(err.error);
           setSubmittingDesk(false);
@@ -435,7 +470,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
 
           <div className="flex items-center gap-2 shrink-0">
             <div className="flex items-center bg-[#1C1915] rounded-lg p-0.5 border border-[#332B1E]">
-              {(['en', 'te', 'hi', 'ta', 'ml'] as Language[]).map(lang => (
+              {(['en', 'te', 'hi', 'ta', 'ml', 'kn'] as Language[]).map(lang => (
                 <button
                   key={lang}
                   type="button"
@@ -446,7 +481,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                       : 'text-[#D4C8B6] hover:text-[#E5C158]'
                   }`}
                 >
-                  {lang === 'en' ? 'EN' : lang === 'te' ? 'తె' : lang === 'hi' ? 'हि' : lang === 'ta' ? 'த' : 'മ'}
+                  {lang === 'en' ? 'EN' : lang === 'te' ? 'తె' : lang === 'hi' ? 'हि' : lang === 'ta' ? 'த' : lang === 'ml' ? 'മ' : 'ಕ'}
                 </button>
               ))}
             </div>

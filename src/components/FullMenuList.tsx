@@ -80,6 +80,7 @@ function getLocalizedAddonLabel(addon: MenuAddon, lang: Language): string {
   if (lang === 'hi') return addon.hindiName;
   if (lang === 'ta') return addon.tamilName;
   if (lang === 'ml') return addon.malayalamName;
+  if (lang === 'kn') return addon.kannadaName;
   return addon.name;
 }
 

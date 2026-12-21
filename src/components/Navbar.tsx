@@ -19,6 +19,7 @@ const LANGUAGE_OPTIONS: { code: Language; shortLabel: string; fullLabel: string 
   { code: 'hi', shortLabel: 'हिंदी', fullLabel: 'हिंदी (Hindi)' },
   { code: 'ta', shortLabel: 'தமிழ்', fullLabel: 'தமிழ் (Tamil)' },
   { code: 'ml', shortLabel: 'മലയാളം', fullLabel: 'മലയാളം (Malayalam)' },
+  { code: 'kn', shortLabel: 'ಕನ್ನಡ', fullLabel: 'ಕನ್ನಡ (Kannada)' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({

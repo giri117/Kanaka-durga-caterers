@@ -120,16 +120,44 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       const res = await fetch(
         `/api/reverse-geocode?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`
       );
-      if (res.ok) {
+      const isJson = res.headers.get('content-type')?.includes('application/json');
+      if (res.ok && isJson) {
         const data = await res.json();
-        if (data?.location && typeof data.location === 'string') {
+        const resolved = typeof data?.address === 'string' ? data.address : data?.location;
+        if (resolved && typeof resolved === 'string') {
           setFormData(prev => ({
             ...prev,
-            location: `${data.location} (Exact GPS)`,
+            location: `${resolved} (Exact GPS)`,
           }));
           return;
         }
       }
+
+      // Client-side fallback when deployed as pure static site (e.g. Netlify drag-and-drop)
+      const bdcRes = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+          latitude.toFixed(6)
+        )}&longitude=${encodeURIComponent(longitude.toFixed(6))}&localityLanguage=en`
+      );
+      if (bdcRes.ok) {
+        const bdc = await bdcRes.json();
+        const parts = [
+          bdc?.locality,
+          bdc?.city && bdc.city !== bdc.locality ? bdc.city : '',
+          bdc?.principalSubdivision,
+          bdc?.postcode,
+        ]
+          .map((v) => (typeof v === 'string' ? v.trim() : ''))
+          .filter(Boolean);
+        if (parts.length > 0) {
+          setFormData(prev => ({
+            ...prev,
+            location: `${parts.join(', ')} (Exact GPS)`,
+          }));
+          return;
+        }
+      }
+
       setFormData(prev => ({
         ...prev,
         location: `GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
@@ -278,14 +306,15 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         body: JSON.stringify(payload),
       });
 
-      const resData = await response.json().catch(() => null);
+      const isJson = response.headers.get('content-type')?.includes('application/json');
+      const resData = isJson ? await response.json().catch(() => null) : null;
       if (!response.ok) {
         if (resData?.error) {
           setFormError(resData.error);
           setIsSubmitting(false);
           return;
         }
-      } else {
+      } else if (resData) {
         if (resData?.emailDispatched === true) {
           emailDispatched = true;
         }
