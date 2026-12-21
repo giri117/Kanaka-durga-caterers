@@ -18,6 +18,7 @@ import { Language, translations } from '../data/translations';
 import { getLocalizedDishName } from '../data/specialities';
 import { CustomDatePicker } from './CustomDatePicker';
 import { CustomTimeSlotPicker } from './CustomTimeSlotPicker';
+import { generateQuoteId, trackEnquiryToDb } from '../utils/quoteTracker';
 
 export interface ScheduledReminderSummary {
   kind: 'day_beginning' | 'ten_min_prior';
@@ -89,6 +90,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   const [honeypot, setHoneypot] = useState('');
   const formMountTime = useRef<number>(Date.now());
   const interactionEventsRef = useRef<number>(0);
+  const draftQuoteIdRef = useRef<string>(generateQuoteId('catering'));
   const [lastSubmitTime, setLastSubmitTime] = useState<number>(0);
 
   const registerUserInteraction = () => {
@@ -276,10 +278,12 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     setIsSubmitting(true);
     setLastSubmitTime(now);
 
-    const quoteId = `KDC-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const quoteId = draftQuoteIdRef.current;
 
     const payload: QuoteFormData & {
       quoteId: string;
+      source: 'catering';
+      channel: 'form';
       botProtection: {
         honeypot: string;
         timeSpentMs: number;
@@ -290,6 +294,8 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       selectedDishes: [...selectedDishes],
       specialNotes: formData.specialNotes.trim(),
       quoteId,
+      source: 'catering',
+      channel: 'form',
       botProtection: {
         honeypot,
         timeSpentMs,
@@ -338,6 +344,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     localStorage.setItem('kdc_quotes', JSON.stringify(saved));
 
     setIsSubmitting(false);
+    draftQuoteIdRef.current = generateQuoteId('catering');
     onSubmitSuccess(finalQuoteData, quoteId);
   };
 
@@ -350,6 +357,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
     const msg =
       `*Kanaka Durga Caterers - Event Quote Request*\n` +
+      `• *Ref ID:* ${draftQuoteIdRef.current}\n` +
       `• *Name:* ${formData.fullName || 'Guest'}\n` +
       `• *Mobile:* +91 ${formData.mobileNumber || 'Not provided'}\n` +
       (formData.email ? `• *Email:* ${formData.email}\n` : '') +
@@ -770,6 +778,25 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 href={directWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackEnquiryToDb({
+                    quoteId: draftQuoteIdRef.current,
+                    source: 'catering',
+                    channel: 'whatsapp',
+                    fullName: formData.fullName,
+                    mobileNumber: formData.mobileNumber,
+                    email: formData.email,
+                    occasion: formData.occasion,
+                    eventDate: formData.eventDate,
+                    cateringStyle: formData.cateringStyle,
+                    guestCount: formData.guestCount,
+                    location: formData.location,
+                    callbackDate: formData.callbackDate,
+                    callbackTime: formData.callbackTime,
+                    specialNotes: formData.specialNotes,
+                    selectedDishes: [...selectedDishes],
+                  })
+                }
                 className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#162C21] text-[#6EE7B7] border border-[#2E7D52]/60 text-xs"
               >
                 <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />

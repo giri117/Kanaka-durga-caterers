@@ -22,6 +22,7 @@ import { QuoteSuccessModal } from './components/QuoteSuccessModal';
 import { ScrollReveal } from './components/ScrollReveal';
 import { CookingLoader } from './components/CookingLoader';
 import { WorldwideExportMenuPage } from './components/WorldwideExportMenuPage';
+import { AdminDashboard } from './components/AdminDashboard';
 import { Language } from './data/translations';
 
 export default function App() {
@@ -32,6 +33,11 @@ export default function App() {
       params.get('page') === 'worldwide-menu' ||
       window.location.pathname === '/worldwide-menu'
     );
+  });
+  const [isAdminPage] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('page') === 'admin' || window.location.pathname === '/admin';
   });
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [activeSection, setActiveSection] = useState<string>('hero');
@@ -151,6 +157,10 @@ export default function App() {
   const handleQuoteSubmitSuccess = (data: QuoteFormData, quoteId: string) => {
     setSubmittedQuote({ data, quoteId });
   };
+
+  if (isAdminPage) {
+    return <AdminDashboard />;
+  }
 
   if (isWorldwideMenuPage) {
     return (

@@ -14,6 +14,7 @@ import { CONTACTS } from '../data/constants';
 import { QuoteFormData } from './QuoteForm';
 import { Language, translations } from '../data/translations';
 import { getLocalizedDishName } from '../data/specialities';
+import { trackEnquiryToDb } from '../utils/quoteTracker';
 
 interface QuoteSuccessModalProps {
   currentLang: Language;
@@ -303,6 +304,25 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackEnquiryToDb({
+                quoteId,
+                source: 'catering',
+                channel: 'whatsapp',
+                fullName: data.fullName,
+                mobileNumber: data.mobileNumber,
+                email: data.email,
+                occasion: data.occasion,
+                eventDate: data.eventDate,
+                cateringStyle: data.cateringStyle,
+                guestCount: data.guestCount,
+                location: data.location,
+                callbackDate: data.callbackDate,
+                callbackTime: data.callbackTime,
+                specialNotes: data.specialNotes,
+                selectedDishes: selectedItems,
+              })
+            }
             className="font-btn w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#256D47] hover:bg-[#1E5838] text-white text-xs sm:text-sm shadow-md transition-all active:scale-[0.98]"
           >
             <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
@@ -314,6 +334,25 @@ export const QuoteSuccessModal: React.FC<QuoteSuccessModalProps> = ({
             href={mailtoUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              trackEnquiryToDb({
+                quoteId,
+                source: 'catering',
+                channel: 'email',
+                fullName: data.fullName,
+                mobileNumber: data.mobileNumber,
+                email: data.email,
+                occasion: data.occasion,
+                eventDate: data.eventDate,
+                cateringStyle: data.cateringStyle,
+                guestCount: data.guestCount,
+                location: data.location,
+                callbackDate: data.callbackDate,
+                callbackTime: data.callbackTime,
+                specialNotes: data.specialNotes,
+                selectedDishes: selectedItems,
+              })
+            }
             className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141210] hover:bg-[#24211D] text-[#E5C158] border border-[#D4AF37]/45 text-xs sm:text-sm transition-colors"
           >
             <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />

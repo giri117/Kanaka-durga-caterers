@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -23,6 +23,7 @@ import {
 } from '../data/exportCatalog';
 import { CONTACTS } from '../data/constants';
 import { Language } from '../data/translations';
+import { generateQuoteId, trackEnquiryToDb } from '../utils/quoteTracker';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { MenuDishImage } from './MenuDishImage';
 
@@ -298,6 +299,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
   const [submittingDesk, setSubmittingDesk] = useState(false);
   const [deskRefId, setDeskRefId] = useState<string | null>(null);
   const [deskError, setDeskError] = useState<string | null>(null);
+  const exportQuoteIdRef = useRef<string>(generateQuoteId('export'));
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -366,6 +368,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
 
     return (
       `*Kanaka Durga Worldwide Export Packaging Order Inquiry*\n` +
+      `• *Ref ID:* ${deskRefId || exportQuoteIdRef.current}\n` +
       `• *Name:* ${customerName.trim() || 'Guest'}\n` +
       `• *Mobile:* ${customerPhone.trim() || 'Not provided'}\n` +
       `• *Delivery Destination:* ${destination.trim() || 'Worldwide / India'}\n` +
@@ -396,9 +399,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
     }
 
     setSubmittingDesk(true);
-    const quoteId = `KDC-EXP-${new Date().getFullYear()}${String(
-      new Date().getMonth() + 1
-    ).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const quoteId = deskRefId || exportQuoteIdRef.current;
 
     const selectedDishesList = basket.map(
       b => `${b.productName} (${b.packSize} x ${b.quantity})`
@@ -410,6 +411,8 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           quoteId,
+          source: 'export',
+          channel: 'form',
           fullName: customerName.trim(),
           mobileNumber: cleanPhone.slice(-10),
           occasion: 'Worldwide Export Packaging Order',
@@ -727,7 +730,11 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
               {basket.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setBasket([])}
+                  onClick={() => {
+                    setBasket([]);
+                    setDeskRefId(null);
+                    exportQuoteIdRef.current = generateQuoteId('export');
+                  }}
                   className="text-xs font-semibold text-[#A89984] hover:text-[#F7DF94] cursor-pointer"
                 >
                   {c.clearBasket}
@@ -857,6 +864,29 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  const selectedDishesList = basket.map(
+                    b => `${b.productName} (${b.packSize} x ${b.quantity})`
+                  );
+                  trackEnquiryToDb({
+                    quoteId: deskRefId || exportQuoteIdRef.current,
+                    source: 'export',
+                    channel: 'whatsapp',
+                    fullName: customerName,
+                    mobileNumber: customerPhone,
+                    occasion: 'Worldwide Export Packaging Order',
+                    eventDate: new Date().toISOString().split('T')[0],
+                    cateringStyle: 'Worldwide Export',
+                    guestCount: Math.max(1, basket.length),
+                    location: destination.trim() || 'Worldwide Parcel',
+                    callbackTime: 'Immediate / Export Desk',
+                    selectedDishes: selectedDishesList,
+                    specialNotes:
+                      selectedDishesList.length > 0
+                        ? `Export Parcel Items: ${selectedDishesList.join(', ')}`
+                        : 'Worldwide Export Packaging Inquiry',
+                  });
+                }}
                 className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#256D47] hover:bg-[#1E5838] text-white text-xs transition-colors"
               >
                 <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
@@ -867,6 +897,29 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                 href={mailtoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  const selectedDishesList = basket.map(
+                    b => `${b.productName} (${b.packSize} x ${b.quantity})`
+                  );
+                  trackEnquiryToDb({
+                    quoteId: deskRefId || exportQuoteIdRef.current,
+                    source: 'export',
+                    channel: 'email',
+                    fullName: customerName,
+                    mobileNumber: customerPhone,
+                    occasion: 'Worldwide Export Packaging Order',
+                    eventDate: new Date().toISOString().split('T')[0],
+                    cateringStyle: 'Worldwide Export',
+                    guestCount: Math.max(1, basket.length),
+                    location: destination.trim() || 'Worldwide Parcel',
+                    callbackTime: 'Immediate / Export Desk',
+                    selectedDishes: selectedDishesList,
+                    specialNotes:
+                      selectedDishesList.length > 0
+                        ? `Export Parcel Items: ${selectedDishesList.join(', ')}`
+                        : 'Worldwide Export Packaging Inquiry',
+                  });
+                }}
                 className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141210] hover:bg-[#241F17] text-[#E5C158] border border-[#D4AF37]/40 text-xs transition-colors"
               >
                 <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />

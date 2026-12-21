@@ -4,6 +4,28 @@ import fs from 'fs';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  ALLOWED_CHANNELS,
+  ALLOWED_SOURCES,
+  ALLOWED_STATUSES,
+  Enquiry,
+  connectMongo,
+  escapeRegExp,
+  isMongoConfigured,
+  sanitizeChannel,
+  sanitizeQuoteId,
+  sanitizeSource,
+  sanitizeString,
+  upsertEnquiryInDb,
+} from './server/mongo.mjs';
+import {
+  claimFirstRunOwnerPassword,
+  extractBearerToken,
+  getAdminAuthStatus,
+  isRateLimited,
+  verifyOwnerLoginPassword,
+  verifyOwnerToken,
+} from './server/auth.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -473,6 +495,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
     whatsappCloudConfigured: Boolean(
       process.env.WHATSAPP_CLOUD_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
     ),
+    mongoConfigured: isMongoConfigured(),
     botShield: 'active',
   });
 });
@@ -641,23 +664,18 @@ app.get('/api/quote/:quoteId/calendar.ics', (req: Request, res: Response) => {
   return res.send(icsLines);
 });
 
+// Public read access to enquiries is strictly disallowed
+app.get('/api/quote', (_req: Request, res: Response) => {
+  return res.status(405).json({ success: false, error: 'Method not allowed' });
+});
+
 app.post('/api/quote', async (req: Request, res: Response) => {
   const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
   const now = Date.now();
-  const lastIpRequest = ipRequestTimestamps.get(clientIp);
-
-  // Rate Limiting: Minimum 3 seconds between requests from the same IP
-  if (lastIpRequest && now - lastIpRequest < 3000) {
-    console.warn(`[Bot Shield Blocked] Rate limit exceeded from IP: ${clientIp}`);
-    return res.status(429).json({
-      success: false,
-      error: 'Too many requests. Please wait a few seconds before trying again.',
-    });
-  }
-  ipRequestTimestamps.set(clientIp, now);
-
   const {
     quoteId: clientQuoteId,
+    source: rawSource,
+    channel: rawChannel,
     fullName,
     mobileNumber,
     email,
@@ -671,7 +689,26 @@ app.post('/api/quote', async (req: Request, res: Response) => {
     specialNotes,
     selectedDishes,
     botProtection,
-  } = req.body as QuotePayload & { botProtection?: BotProtectionPayload };
+  } = (req.body || {}) as QuotePayload & {
+    source?: string;
+    channel?: string;
+    botProtection?: BotProtectionPayload;
+  };
+
+  const channel = sanitizeChannel(rawChannel);
+  const isDirectChannelLog = channel === 'whatsapp' || channel === 'email';
+
+  // Rate Limiting: Minimum 3s for form submits, 1s for direct channel logs to avoid dropping quick clicks
+  const lastIpRequest = ipRequestTimestamps.get(clientIp);
+  const minIntervalMs = isDirectChannelLog ? 800 : 3000;
+  if (lastIpRequest && now - lastIpRequest < minIntervalMs) {
+    console.warn(`[Bot Shield Blocked] Rate limit exceeded from IP: ${clientIp}`);
+    return res.status(429).json({
+      success: false,
+      error: 'Too many requests. Please wait a few seconds before trying again.',
+    });
+  }
+  ipRequestTimestamps.set(clientIp, now);
 
   // 1. Honeypot Verification
   if (botProtection?.honeypot && botProtection.honeypot.trim().length > 0) {
@@ -682,8 +719,8 @@ app.post('/api/quote', async (req: Request, res: Response) => {
     });
   }
 
-  // 2. Submission Speed Check
-  if (typeof botProtection?.timeSpentMs === 'number' && botProtection.timeSpentMs < 1000) {
+  // 2. Submission Speed Check (applied strictly to full form submits)
+  if (!isDirectChannelLog && typeof botProtection?.timeSpentMs === 'number' && botProtection.timeSpentMs < 1000) {
     console.warn(
       `[Bot Shield Blocked] Instant submission detected (${botProtection.timeSpentMs}ms) from IP: ${clientIp}`
     );
@@ -705,9 +742,9 @@ app.post('/api/quote', async (req: Request, res: Response) => {
   const spamKeywordsRegex =
     /(https?:\/\/|www\.|\.com\/|\.ru|\.xyz|casino|viagra|cryptocurrency|telegram:|bit\.ly)/i;
   if (
-    spamKeywordsRegex.test(fullName || '') ||
-    spamKeywordsRegex.test(specialNotes || '') ||
-    spamKeywordsRegex.test(location || '') ||
+    spamKeywordsRegex.test(typeof fullName === 'string' ? fullName : '') ||
+    spamKeywordsRegex.test(typeof specialNotes === 'string' ? specialNotes : '') ||
+    spamKeywordsRegex.test(typeof location === 'string' ? location : '') ||
     sanitizedDishes.some(d => spamKeywordsRegex.test(d))
   ) {
     console.warn(`[Bot Shield Blocked] Spam promo content detected from IP: ${clientIp}`);
@@ -718,32 +755,32 @@ app.post('/api/quote', async (req: Request, res: Response) => {
   }
 
   // 4. Repeated Digits Phone Validation
-  const rawDigits = (mobileNumber || '').replace(/\D/g, '');
-  if (/^(\d)\1{9}$/.test(rawDigits) || rawDigits === '1234567890' || rawDigits === '9876543210') {
+  const rawDigits = typeof mobileNumber === 'string' ? mobileNumber.replace(/\D/g, '') : '';
+  if (
+    rawDigits.length === 10 &&
+    (/^(\d)\1{9}$/.test(rawDigits) || rawDigits === '1234567890' || rawDigits === '9876543210')
+  ) {
     return res.status(400).json({
       success: false,
       error: 'Please enter a genuine 10-digit mobile number.',
     });
   }
 
-  if (!fullName || !mobileNumber) {
+  if (!isDirectChannelLog && (!fullName || !mobileNumber)) {
     return res.status(400).json({
       success: false,
       error: 'Full Name and Mobile Number are required',
     });
   }
 
-  const safeClientQuoteId =
-    typeof clientQuoteId === 'string' && /^KDC-(?:EXP-)?\d{6}-\d{4}$/.test(clientQuoteId.trim())
-      ? clientQuoteId.trim()
-      : null;
-
+  const safeClientQuoteId = sanitizeQuoteId(clientQuoteId);
   const quoteId =
     safeClientQuoteId ||
     `KDC-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(
-      savedQuotes.length + 1
-    ).padStart(4, '0')}`;
+      Math.floor(1000 + Math.random() * 9000)
+    )}`;
 
+  const source = sanitizeSource(rawSource, quoteId);
   const cleanCallbackDate = typeof callbackDate === 'string' ? callbackDate.trim() : '';
   const cleanCallbackTime =
     typeof callbackTime === 'string' && callbackTime.trim()
@@ -752,20 +789,20 @@ app.post('/api/quote', async (req: Request, res: Response) => {
 
   const recordBase = {
     id: quoteId,
-    fullName: String(fullName).trim(),
-    mobileNumber: String(mobileNumber).trim(),
-    email: typeof email === 'string' ? email.trim() : '',
-    occasion: typeof occasion === 'string' && occasion.trim() ? occasion.trim() : 'Not specified',
-    eventDate: typeof eventDate === 'string' ? eventDate.trim() : '',
-    cateringStyle:
-      typeof cateringStyle === 'string' && cateringStyle.trim()
-        ? cateringStyle.trim()
-        : 'Pure Vegetarian',
-    guestCount: guestCount || '100',
-    location: typeof location === 'string' ? location.trim() : '',
+    quoteId,
+    source,
+    channel,
+    fullName: sanitizeString(fullName, 120, isDirectChannelLog ? 'WhatsApp / Email Visitor' : ''),
+    mobileNumber: sanitizeString(mobileNumber, 20, ''),
+    email: sanitizeString(email, 160, ''),
+    occasion: sanitizeString(occasion, 140, 'Not specified'),
+    eventDate: sanitizeString(eventDate, 30, ''),
+    cateringStyle: sanitizeString(cateringStyle, 80, 'Pure Vegetarian'),
+    guestCount: sanitizeString(String(guestCount || '100'), 20, '100'),
+    location: sanitizeString(location, 260, ''),
     callbackDate: cleanCallbackDate,
     callbackTime: cleanCallbackTime,
-    specialNotes: typeof specialNotes === 'string' ? specialNotes.trim() : '',
+    specialNotes: sanitizeString(specialNotes, 1500, ''),
     selectedDishes: sanitizedDishes,
     createdAt: new Date().toISOString(),
   };
@@ -779,7 +816,12 @@ app.post('/api/quote', async (req: Request, res: Response) => {
     date: string;
   }> = [];
 
-  if (cleanCallbackDate && isValidIsoDate(cleanCallbackDate) && cleanCallbackDate > todayIST) {
+  if (
+    !isDirectChannelLog &&
+    cleanCallbackDate &&
+    isValidIsoDate(cleanCallbackDate) &&
+    cleanCallbackDate > todayIST
+  ) {
     const startMinutes = parseSlotStartMinutesIST(cleanCallbackTime);
     const dayBeginningMinutes = 7 * 60; // 07:00 AM IST
     const priorMinutes = Math.max(0, startMinutes - 10); // 10 minutes prior to slot start
@@ -841,34 +883,35 @@ app.post('/api/quote', async (req: Request, res: Response) => {
     }
   }
 
-  const emailDispatched = await sendQuoteNotificationEmail({
-    ...recordBase,
-    scheduledReminders: createdRemindersSummary,
-  });
+  const emailDispatched = !isDirectChannelLog
+    ? await sendQuoteNotificationEmail({
+        ...recordBase,
+        scheduledReminders: createdRemindersSummary,
+      })
+    : false;
+
+  let dbSaved = false;
+  try {
+    const dbRes = await upsertEnquiryInDb({ ...recordBase, emailDispatched });
+    dbSaved = dbRes.saved;
+  } catch (err) {
+    console.error('[MongoDB Save Error]', err instanceof Error ? err.message : 'Database write failed');
+  }
 
   const record = {
     ...recordBase,
     emailDispatched,
+    dbSaved,
     scheduledReminders: createdRemindersSummary,
   };
 
-  savedQuotes.unshift(record);
+  if (!isDirectChannelLog) {
+    savedQuotes.unshift(record);
+  }
 
   console.log(
-    `[Quote Notification] New Catering Inquiry (${quoteId}) -> ${TARGET_EMAIL} (SMTP sent: ${emailDispatched}):`
+    `[Quote Notification] (${channel.toUpperCase()}) ${quoteId} -> ${TARGET_EMAIL} (SMTP: ${emailDispatched}, MongoDB: ${dbSaved})`
   );
-  console.log(`- Customer: ${record.fullName} (+91 ${record.mobileNumber})`);
-  console.log(
-    `- Event: ${record.occasion} on ${record.eventDate} | Guests: ${record.guestCount} | Style: ${record.cateringStyle}`
-  );
-  console.log(`- Selected Items (${sanitizedDishes.length}): ${sanitizedDishes.join(', ') || 'None'}`);
-  if (createdRemindersSummary.length > 0) {
-    console.log(
-      `- Scheduled Callback Reminders (${cleanCallbackDate}): ${createdRemindersSummary
-        .map(r => `${r.label} @ ${r.timeLabel}`)
-        .join(' | ')}`
-    );
-  }
 
   return res.status(201).json({
     success: true,
@@ -876,11 +919,214 @@ app.post('/api/quote', async (req: Request, res: Response) => {
       ? `Quote registered and emailed to ${TARGET_EMAIL}`
       : `Quote registered successfully for ${TARGET_EMAIL}`,
     quoteId,
+    channel,
     targetEmail: TARGET_EMAIL,
     emailDispatched,
+    dbSaved,
     scheduledReminders: createdRemindersSummary,
-    data: record,
   });
+});
+
+// --- Protected Owner-Only Admin Endpoints (Bearer token verified on every route) ---
+function requireOwnerAuth(req: Request, res: Response): boolean {
+  const token = extractBearerToken(req.headers.authorization);
+  if (!token || !verifyOwnerToken(token)) {
+    res.status(401).json({ success: false, error: 'Unauthorized: Owner sign-in required.' });
+    return false;
+  }
+  return true;
+}
+
+app.get('/api/admin/status', async (req: Request, res: Response) => {
+  try {
+    const status = await getAdminAuthStatus(req.headers.authorization);
+    return res.json(status);
+  } catch (err) {
+    console.error('[Admin Status Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ error: 'Unable to check admin status.' });
+  }
+});
+
+app.post('/api/admin/setup', async (req: Request, res: Response) => {
+  const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+  if (isRateLimited(`setup:${clientIp}`, 5, 60_000)) {
+    return res.status(429).json({ success: false, error: 'Too many attempts. Please wait a minute.' });
+  }
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const result = await claimFirstRunOwnerPassword(password);
+    if (!result.ok) {
+      return res.status(result.status).json({ success: false, error: result.error });
+    }
+    return res.status(result.status).json({ success: true, token: result.token });
+  } catch (err) {
+    console.error('[Admin Setup Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ success: false, error: 'Unable to complete owner setup.' });
+  }
+});
+
+app.post('/api/admin/login', async (req: Request, res: Response) => {
+  const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
+  if (isRateLimited(`login:${clientIp}`, 8, 60_000)) {
+    return res.status(429).json({ success: false, error: 'Too many sign-in attempts. Please wait a minute.' });
+  }
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const result = await verifyOwnerLoginPassword(password);
+    if (!result.ok) {
+      return res.status(result.status).json({ success: false, error: result.error });
+    }
+    return res.status(result.status).json({ success: true, token: result.token });
+  } catch (err) {
+    console.error('[Admin Login Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ success: false, error: 'Unable to sign in.' });
+  }
+});
+
+app.get('/api/admin/enquiries', async (req: Request, res: Response) => {
+  if (!requireOwnerAuth(req, res)) return;
+  try {
+    const conn = await connectMongo();
+    if (!conn) {
+      return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
+    }
+
+    const filter: Record<string, unknown> = {};
+    const statusParam = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'all';
+    if (statusParam !== 'all' && ALLOWED_STATUSES.includes(statusParam)) {
+      filter.orderStatus = statusParam;
+    }
+
+    const channelParam = typeof req.query.channel === 'string' ? req.query.channel.trim().toLowerCase() : 'all';
+    if (channelParam !== 'all' && ALLOWED_CHANNELS.includes(channelParam)) {
+      filter.channelsUsed = channelParam;
+    }
+
+    const sourceParam = typeof req.query.source === 'string' ? req.query.source.trim().toLowerCase() : 'all';
+    if (sourceParam !== 'all' && ALLOWED_SOURCES.includes(sourceParam)) {
+      filter.source = sourceParam;
+    }
+
+    const searchParam = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+    if (searchParam) {
+      const rx = new RegExp(escapeRegExp(searchParam), 'i');
+      filter.$or = [
+        { quoteId: rx },
+        { fullName: rx },
+        { mobileNumber: rx },
+        { email: rx },
+        { location: rx },
+        { occasion: rx },
+        { selectedDishes: rx },
+      ];
+    }
+
+    const [enquiries, totalAll, convertedCount, newCount] = await Promise.all([
+      Enquiry.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
+      Enquiry.countDocuments({}),
+      Enquiry.countDocuments({ isConverted: true }),
+      Enquiry.countDocuments({ orderStatus: 'new' }),
+    ]);
+
+    return res.json({
+      success: true,
+      stats: {
+        total: totalAll,
+        converted: convertedCount,
+        pending: totalAll - convertedCount,
+        newCount,
+        conversionRate: totalAll > 0 ? Math.round((convertedCount / totalAll) * 100) : 0,
+      },
+      enquiries,
+    });
+  } catch (err) {
+    console.error('[Admin List Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ success: false, error: 'Failed to load enquiries.' });
+  }
+});
+
+app.patch('/api/admin/enquiries/:quoteId', async (req: Request, res: Response) => {
+  if (!requireOwnerAuth(req, res)) return;
+  const safeQuoteId = sanitizeQuoteId(String(req.params.quoteId || ''));
+  if (!safeQuoteId) {
+    return res.status(400).json({ success: false, error: 'Invalid quote ID.' });
+  }
+
+  try {
+    const conn = await connectMongo();
+    if (!conn) {
+      return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
+    }
+
+    const update: Record<string, unknown> = {};
+    if (typeof req.body?.isConverted === 'boolean') {
+      update.isConverted = req.body.isConverted;
+      update.convertedAt = req.body.isConverted ? new Date() : null;
+      if (req.body.isConverted && req.body?.orderStatus === undefined) {
+        update.orderStatus = 'converted';
+      } else if (!req.body.isConverted && req.body?.orderStatus === undefined) {
+        update.orderStatus = 'contacted';
+      }
+    }
+
+    if (typeof req.body?.orderStatus === 'string') {
+      const nextStatus = req.body.orderStatus.trim().toLowerCase();
+      if (!ALLOWED_STATUSES.includes(nextStatus)) {
+        return res.status(400).json({ success: false, error: 'Invalid order status.' });
+      }
+      update.orderStatus = nextStatus;
+      update.isConverted = nextStatus === 'converted';
+      update.convertedAt = nextStatus === 'converted' ? new Date() : null;
+    }
+
+    if (typeof req.body?.adminNotes === 'string') {
+      update.adminNotes = req.body.adminNotes.trim().slice(0, 2000);
+    }
+
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ success: false, error: 'No valid fields to update.' });
+    }
+
+    const updated = await Enquiry.findOneAndUpdate(
+      { quoteId: safeQuoteId },
+      { $set: update },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updated) {
+      return res.status(404).json({ success: false, error: 'Enquiry not found.' });
+    }
+
+    return res.json({ success: true, enquiry: updated });
+  } catch (err) {
+    console.error('[Admin Update Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ success: false, error: 'Failed to update enquiry.' });
+  }
+});
+
+app.delete('/api/admin/enquiries/:quoteId', async (req: Request, res: Response) => {
+  if (!requireOwnerAuth(req, res)) return;
+  const safeQuoteId = sanitizeQuoteId(String(req.params.quoteId || ''));
+  if (!safeQuoteId) {
+    return res.status(400).json({ success: false, error: 'Invalid quote ID.' });
+  }
+
+  try {
+    const conn = await connectMongo();
+    if (!conn) {
+      return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
+    }
+
+    const deleted = await Enquiry.findOneAndDelete({ quoteId: safeQuoteId }).lean();
+    if (!deleted) {
+      return res.status(404).json({ success: false, error: 'Enquiry not found.' });
+    }
+
+    return res.json({ success: true, quoteId: safeQuoteId });
+  } catch (err) {
+    console.error('[Admin Delete Error]', err instanceof Error ? err.message : 'Error');
+    return res.status(500).json({ success: false, error: 'Failed to delete enquiry.' });
+  }
 });
 
 // Serve frontend in production or through Vite in development

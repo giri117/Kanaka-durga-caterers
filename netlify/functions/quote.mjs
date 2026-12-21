@@ -1,4 +1,12 @@
 import nodemailer from 'nodemailer';
+import {
+  sanitizeChannel,
+  sanitizeDishes,
+  sanitizeQuoteId,
+  sanitizeSource,
+  sanitizeString,
+  upsertEnquiryInDb,
+} from '../../server/mongo.mjs';
 
 const DEFAULT_TARGET_EMAIL = 'kanakadurgacaterings@gmail.com';
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
@@ -86,6 +94,7 @@ async function sendQuoteEmail(record, targetEmail) {
   const textBody = [
     `Kanaka Durga Caterers - New Quote Request (${record.id})`,
     `--------------------------------------------------`,
+    `Channel: ${record.channel.toUpperCase()}`,
     `Client Name: ${record.fullName}`,
     `Mobile Number: +91 ${record.mobileNumber}`,
     `Client Email: ${record.email || 'Not provided'}`,
@@ -175,6 +184,8 @@ export default async (request) => {
   const targetEmail = process.env.QUOTE_RECIPIENT_EMAIL?.trim() || DEFAULT_TARGET_EMAIL;
   const {
     quoteId: clientQuoteId,
+    source: rawSource,
+    channel: rawChannel,
     fullName,
     mobileNumber,
     email,
@@ -190,31 +201,32 @@ export default async (request) => {
     botProtection,
   } = body || {};
 
+  const channel = sanitizeChannel(rawChannel);
+  const isDirectChannelLog = channel === 'whatsapp' || channel === 'email';
+
   if (botProtection?.honeypot && String(botProtection.honeypot).trim().length > 0) {
     return jsonResponse({ success: false, error: 'Bot protection alert: submission rejected.' }, 400);
   }
 
-  if (typeof botProtection?.timeSpentMs === 'number' && botProtection.timeSpentMs < 1000) {
+  if (
+    !isDirectChannelLog &&
+    typeof botProtection?.timeSpentMs === 'number' &&
+    botProtection.timeSpentMs < 1000
+  ) {
     return jsonResponse(
       { success: false, error: 'Bot protection alert: submission occurred unnaturally fast.' },
       400
     );
   }
 
-  const sanitizedDishes = Array.isArray(selectedDishes)
-    ? selectedDishes
-        .filter((d) => typeof d === 'string')
-        .map((d) => d.trim())
-        .filter((d) => d.length > 0 && d.length <= 200)
-        .slice(0, 500)
-    : [];
+  const sanitizedDishes = sanitizeDishes(selectedDishes);
 
   const spamKeywordsRegex =
     /(https?:\/\/|www\.|\.com\/|\.ru|\.xyz|casino|viagra|cryptocurrency|telegram:|bit\.ly)/i;
   if (
-    spamKeywordsRegex.test(fullName || '') ||
-    spamKeywordsRegex.test(specialNotes || '') ||
-    spamKeywordsRegex.test(location || '') ||
+    spamKeywordsRegex.test(typeof fullName === 'string' ? fullName : '') ||
+    spamKeywordsRegex.test(typeof specialNotes === 'string' ? specialNotes : '') ||
+    spamKeywordsRegex.test(typeof location === 'string' ? location : '') ||
     sanitizedDishes.some((d) => spamKeywordsRegex.test(d))
   ) {
     return jsonResponse(
@@ -223,30 +235,30 @@ export default async (request) => {
     );
   }
 
-  const rawDigits = String(mobileNumber || '').replace(/\D/g, '');
-  if (/^(\d)\1{9}$/.test(rawDigits) || rawDigits === '1234567890' || rawDigits === '9876543210') {
+  const rawDigits = typeof mobileNumber === 'string' ? mobileNumber.replace(/\D/g, '') : '';
+  if (
+    rawDigits.length === 10 &&
+    (/^(\d)\1{9}$/.test(rawDigits) || rawDigits === '1234567890' || rawDigits === '9876543210')
+  ) {
     return jsonResponse(
       { success: false, error: 'Please enter a genuine 10-digit mobile number.' },
       400
     );
   }
 
-  if (!fullName || !mobileNumber) {
+  if (!isDirectChannelLog && (!fullName || !mobileNumber)) {
     return jsonResponse({ success: false, error: 'Full Name and Mobile Number are required' }, 400);
   }
 
   const now = new Date();
-  const safeClientQuoteId =
-    typeof clientQuoteId === 'string' && /^KDC-(?:EXP-)?\d{6}-\d{4}$/.test(clientQuoteId.trim())
-      ? clientQuoteId.trim()
-      : null;
-
+  const safeClientQuoteId = sanitizeQuoteId(clientQuoteId);
   const quoteId =
     safeClientQuoteId ||
     `KDC-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(
       Math.floor(1000 + Math.random() * 9000)
     )}`;
 
+  const source = sanitizeSource(rawSource, quoteId);
   const cleanCallbackDate = typeof callbackDate === 'string' ? callbackDate.trim() : '';
   const cleanCallbackTime =
     typeof callbackTime === 'string' && callbackTime.trim()
@@ -254,7 +266,12 @@ export default async (request) => {
       : 'Immediate / Any Time';
 
   const scheduledReminders = [];
-  if (cleanCallbackDate && isValidIsoDate(cleanCallbackDate) && cleanCallbackDate > getTodayIST()) {
+  if (
+    !isDirectChannelLog &&
+    cleanCallbackDate &&
+    isValidIsoDate(cleanCallbackDate) &&
+    cleanCallbackDate > getTodayIST()
+  ) {
     const startMinutes = parseSlotStartMinutesIST(cleanCallbackTime);
     scheduledReminders.push(
       {
@@ -274,26 +291,34 @@ export default async (request) => {
 
   const record = {
     id: quoteId,
-    fullName: String(fullName).trim(),
-    mobileNumber: String(mobileNumber).trim(),
-    email: typeof email === 'string' ? email.trim() : '',
-    occasion: typeof occasion === 'string' && occasion.trim() ? occasion.trim() : 'Not specified',
-    eventDate: typeof eventDate === 'string' ? eventDate.trim() : '',
-    cateringStyle:
-      typeof cateringStyle === 'string' && cateringStyle.trim()
-        ? cateringStyle.trim()
-        : 'Pure Vegetarian',
-    guestCount: guestCount || '100',
-    location: typeof location === 'string' ? location.trim() : '',
+    quoteId,
+    source,
+    channel,
+    fullName: sanitizeString(fullName, 120, isDirectChannelLog ? 'WhatsApp / Email Visitor' : ''),
+    mobileNumber: sanitizeString(mobileNumber, 20, ''),
+    email: sanitizeString(email, 160, ''),
+    occasion: sanitizeString(occasion, 140, 'Not specified'),
+    eventDate: sanitizeString(eventDate, 30, ''),
+    cateringStyle: sanitizeString(cateringStyle, 80, 'Pure Vegetarian'),
+    guestCount: sanitizeString(String(guestCount || '100'), 20, '100'),
+    location: sanitizeString(location, 260, ''),
     callbackDate: cleanCallbackDate,
     callbackTime: cleanCallbackTime,
-    specialNotes: typeof specialNotes === 'string' ? specialNotes.trim() : '',
+    specialNotes: sanitizeString(specialNotes, 1500, ''),
     selectedDishes: sanitizedDishes,
     createdAt: now.toISOString(),
     scheduledReminders,
   };
 
-  const emailDispatched = await sendQuoteEmail(record, targetEmail);
+  const emailDispatched = !isDirectChannelLog ? await sendQuoteEmail(record, targetEmail) : false;
+
+  let dbSaved = false;
+  try {
+    const dbRes = await upsertEnquiryInDb({ ...record, emailDispatched });
+    dbSaved = dbRes.saved;
+  } catch (err) {
+    console.error('[MongoDB Save Error]', err instanceof Error ? err.message : 'Database write failed');
+  }
 
   return jsonResponse(
     {
@@ -302,10 +327,11 @@ export default async (request) => {
         ? `Quote registered and emailed to ${targetEmail}`
         : `Quote registered successfully for ${targetEmail}`,
       quoteId,
+      channel,
       targetEmail,
       emailDispatched,
+      dbSaved,
       scheduledReminders,
-      data: { ...record, emailDispatched },
     },
     201
   );

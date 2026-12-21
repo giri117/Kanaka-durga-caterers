@@ -1,4 +1,5 @@
 import React from 'react';
+import { Lock } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { InstagramIcon } from './InstagramIcon';
 import { CONTACTS } from '../data/constants';
@@ -47,6 +48,16 @@ export const Footer: React.FC<FooterProps> = ({ currentLang }) => {
             >
               <InstagramIcon className="w-3.5 h-3.5" />
               <span>{CONTACTS.instagramHandle}</span>
+            </a>
+            <span>•</span>
+            <a
+              href="/?page=admin"
+              className="inline-flex items-center gap-1 text-[#8C7F6B] hover:text-[#E5C158] transition-colors"
+              aria-label="Owner Enquiries Portal"
+              title="Owner Enquiries Portal"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Owner</span>
             </a>
           </div>
         </div>
