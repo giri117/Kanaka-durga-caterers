@@ -17,6 +17,8 @@ const LOCALE_MAP: Record<Language, string> = {
   en: 'en-IN',
   te: 'te-IN',
   hi: 'hi-IN',
+  ta: 'ta-IN',
+  ml: 'ml-IN',
 };
 
 const LABELS: Record<
@@ -92,6 +94,48 @@ const LABELS: Record<
       'दिसंबर',
     ],
     shortMonths: ['जन', 'फ़र', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'],
+  },
+  ta: {
+    placeholder: 'தேதியைத் தேர்ந்தெடுக்கவும்',
+    today: 'இன்று',
+    clear: 'அழி',
+    weekdays: ['ஞா', 'தி', 'செ', 'பு', 'வி', 'வெ', 'ச'],
+    months: [
+      'ஜனவரி',
+      'பிப்ரவரி',
+      'மார்ச்',
+      'ஏப்ரல்',
+      'மே',
+      'ஜூன்',
+      'ஜூலை',
+      'ஆகஸ்ட்',
+      'செப்டம்பர்',
+      'அக்டோபர்',
+      'நவம்பர்',
+      'டிசம்பர்',
+    ],
+    shortMonths: ['ஜன', 'பிப்', 'மார்', 'ஏப்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆக', 'செப்', 'அக்', 'நவ', 'டிச'],
+  },
+  ml: {
+    placeholder: 'തീയതി തിരഞ്ഞെടുക്കുക',
+    today: 'ഇന്ന്',
+    clear: 'മായ്ക്കുക',
+    weekdays: ['ഞാ', 'തി', 'ചൊ', 'ബു', 'വ്യാ', 'വെ', 'ശ'],
+    months: [
+      'ജനുവരി',
+      'ഫെബ്രുവരി',
+      'മാർച്ച്',
+      'ഏപ്രിൽ',
+      'മേയ്',
+      'ജൂൺ',
+      'ജൂലൈ',
+      'ഓഗസ്റ്റ്',
+      'സെപ്റ്റംബർ',
+      'ഒക്ടോബർ',
+      'നവംബർ',
+      'ഡിസംബർ',
+    ],
+    shortMonths: ['ജനു', 'ഫെബ്രു', 'മാർ', 'ഏപ്രി', 'മേയ്', 'ജൂൺ', 'ജൂലൈ', 'ഓഗ', 'സെപ്', 'ഒക്ടോ', 'നവം', 'ഡിസം'],
   },
 };
 
@@ -309,7 +353,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
         aria-expanded={isOpen}
         aria-required={required}
         onClick={() => setIsOpen(prev => !prev)}
-        className={`w-full px-3.5 py-2.5 rounded-lg border bg-[#141210] text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+        className={`w-full min-h-[42px] px-3.5 py-2.5 rounded-lg border bg-[#141210] text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
           isOpen
             ? 'border-[#D4AF37] ring-1 ring-[#D4AF37]'
             : 'border-[#3B3224] hover:border-[#D4AF37]/70'

@@ -16,27 +16,35 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = '', size = 'md
 
   if (imgError) {
     return (
-      <div
-        className={`${sizeClasses} rounded-xl bg-[#181613] text-[#E5C158] border border-[#D4AF37]/70 flex items-center justify-center font-serif text-sm sm:text-base font-bold tracking-wider shadow-sm flex-shrink-0 ${className}`}
-      >
-        KDC
+      <div className={`logo-rays-wrap flex-shrink-0 ${className}`}>
+        <span className="logo-rays-burst" aria-hidden="true" />
+        <span className="logo-rays-ring" aria-hidden="true" />
+        <div
+          className={`relative z-10 ${sizeClasses} rounded-xl bg-[#181613] text-[#E5C158] border border-[#D4AF37]/50 flex items-center justify-center font-brand-name text-sm sm:text-base font-bold tracking-wider transition-transform duration-300`}
+        >
+          KDC
+        </div>
       </div>
     );
   }
 
   return (
-    <div
-      className={`${sizeClasses} rounded-xl overflow-hidden bg-[#161513] border border-[#D4AF37]/60 shadow-[0_0_15px_rgba(212,175,55,0.18)] flex items-center justify-center flex-shrink-0 ${className}`}
-    >
-      <img
-        src="/assets/aistudio/finalFrontSideLogo.webp"
-        alt="Kanaka Durga Caterers Official Gold Emblem Logo"
-        referrerPolicy="no-referrer"
-        loading="eager"
-        decoding="async"
-        onError={() => setImgError(true)}
-        className="w-full h-full object-cover scale-105"
-      />
+    <div className={`logo-rays-wrap flex-shrink-0 ${className}`}>
+      <span className="logo-rays-burst" aria-hidden="true" />
+      <span className="logo-rays-ring" aria-hidden="true" />
+      <div
+        className={`relative z-10 ${sizeClasses} rounded-xl overflow-hidden bg-[#161513] border border-[#D4AF37]/45 flex items-center justify-center transition-transform duration-300`}
+      >
+        <img
+          src="/assets/aistudio/finalFrontSideLogo.webp"
+          alt="Kanaka Durga Caterers Official Gold Emblem Logo"
+          referrerPolicy="no-referrer"
+          loading="eager"
+          decoding="async"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover scale-105"
+        />
+      </div>
     </div>
   );
 };

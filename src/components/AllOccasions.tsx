@@ -15,10 +15,10 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
     <section id="occasions" className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-36">
       {/* Centered Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-[#E5C158] mb-2">
+        <span className="font-small-label inline-block text-[11px] uppercase tracking-widest text-[#E5C158] mb-2">
           {t.occasions.badge}
         </span>
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#F7F1E5] leading-tight">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-semibold text-[#F7F1E5] leading-tight">
           {t.occasions.title}
         </h2>
         <p className="mt-4 text-xs sm:text-sm text-[#D4C8B6] leading-relaxed max-w-2xl mx-auto">
@@ -34,28 +34,55 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
             <StaggerCard key={occ.id} index={idx} className="h-full">
               <div
                 onClick={() => onSelectOccasion(rawOcc.title)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectOccasion(rawOcc.title);
+                  }
+                }}
                 title={`${occ.title} (${occ.guests}): ${occ.desc}`}
-                className="h-full bg-[#1C1915] rounded-2xl border border-[#332B1E] p-6 shadow-sm hover:border-[#D4AF37]/75 hover:-translate-y-1.5 hover:shadow-[0_16px_34px_-14px_rgba(212,175,55,0.25)] transition-all duration-300 cursor-pointer group flex flex-col justify-between"
+                className="h-full bg-[#1C1915] rounded-2xl border border-[#332B1E] overflow-hidden shadow-sm hover:border-[#D4AF37]/75 hover:-translate-y-1.5 hover:shadow-[0_16px_34px_-14px_rgba(212,175,55,0.25)] transition-all duration-300 cursor-pointer group flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#E5C158] tabular-nums">
-                      {occ.guests}
-                    </span>
+                  {/* Bespoke Occasion Visual */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E0D0B] border-b border-[#2E271C]">
+                    <img
+                      src={occ.image}
+                      alt={occ.title}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div
+                      className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#1C1915] via-[#1C1915]/35 to-transparent pointer-events-none"
+                      aria-hidden="true"
+                    />
                   </div>
 
-                  <h3 className="font-serif text-lg font-bold text-[#F7F1E5] group-hover:text-[#E5C158] transition-colors">
-                    {occ.title}
-                  </h3>
+                  {/* Card Details */}
+                  <div className="p-6 pb-4">
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                      <span className="font-small-label text-[11px] uppercase tracking-wider text-[#E5C158] tabular-nums">
+                        {occ.guests}
+                      </span>
+                    </div>
 
-                  <p className="mt-3 text-xs text-[#D4C8B6] leading-relaxed">
-                    {occ.desc}
-                  </p>
+                    <h3 className="font-serif text-xl font-semibold text-[#F7F1E5] group-hover:text-[#E5C158] transition-colors leading-snug">
+                      {occ.title}
+                    </h3>
+
+                    <p className="mt-2.5 text-xs text-[#D4C8B6] leading-relaxed">
+                      {occ.desc}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-[#2E271C] flex items-center justify-between text-xs font-semibold text-[#E5C158] group-hover:underline">
-                  <span>{t.occasions.planBtn}</span>
-                  <span className="inline-block transform group-hover:translate-x-1.5 transition-transform duration-300">→</span>
+                <div className="px-6 pb-5 pt-3 border-t border-[#2E271C] mx-6 mb-1 px-0 flex items-center justify-between text-xs text-[#E5C158] group-hover:underline">
+                  <span className="font-btn">{t.occasions.planBtn}</span>
+                  <span className="inline-block transform group-hover:translate-x-1.5 transition-transform duration-300 font-btn">→</span>
                 </div>
               </div>
             </StaggerCard>
@@ -65,4 +92,3 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
     </section>
   );
 };
-

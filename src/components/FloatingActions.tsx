@@ -26,7 +26,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, o
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2 sm:gap-2.5">
       {/* Scroll to Top Button */}
       {showScrollTop && (
         <button
@@ -34,18 +34,18 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, o
             e.currentTarget.blur();
             scrollToTop();
           }}
-          className="p-2.5 rounded-full bg-[#1C1915]/95 hover:bg-[#24211D] text-[#E5C158] shadow-md border border-[#D4AF37]/40 transition-transform hover:scale-110 active:scale-95 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+          className="p-2 sm:p-2.5 rounded-full bg-[#1C1915]/95 hover:bg-[#24211D] text-[#E5C158] shadow-md border border-[#D4AF37]/40 transition-transform hover:scale-110 active:scale-95 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
           title="Scroll to top"
           aria-label="Scroll to top"
         >
-          <ArrowUp className="w-4 h-4" />
+          <ArrowUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
       )}
 
       {/* Quick Direct Call Button */}
       <a
         href={CONTACTS.primaryTelLink}
-        className="hidden sm:flex items-center gap-2 py-2 px-3.5 rounded-full bg-[#1C1915] hover:bg-[#26211A] text-[#E5C158] border border-[#D4AF37]/50 shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
+        className="font-btn hidden sm:flex items-center gap-2 py-2 px-3.5 rounded-full bg-[#1C1915] hover:bg-[#26211A] text-[#E5C158] border border-[#D4AF37]/50 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
         title="Direct Hotline: 7416122442"
       >
         <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
@@ -57,28 +57,28 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, o
         href={CONTACTS.whatsappPrimary("Hello Kanaka Durga Caterers, I would like to inquire about event catering.")}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 py-2 px-3.5 rounded-full bg-[#256D47] hover:bg-[#1E5838] text-white border border-[#34D399]/30 shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
+        className="font-btn flex items-center gap-2 p-2 sm:py-2 sm:px-3.5 rounded-full bg-[#256D47] hover:bg-[#1E5838] text-white border border-[#34D399]/30 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
         title="Chat on WhatsApp"
       >
         <WhatsAppIcon className="w-4 h-4 text-white" />
         <span className="hidden sm:inline">{t.whatsapp}</span>
       </a>
 
-      {/* Live Persistent Get Event Quote Button (placed after WhatsApp) */}
+      {/* Live Persistent Get Event Quote Button (slightly smaller on mobile) */}
       <button
         onClick={e => {
           e.currentTarget.blur();
           onQuoteClick();
         }}
-        className="relative flex items-center gap-2.5 py-3 px-5 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 text-[#141210] font-bold text-xs sm:text-sm tracking-wide border border-[#F7DF94]/70 transition-transform hover:scale-105 active:scale-95 group cursor-pointer animate-live-quote outline-none focus:outline-none focus-visible:outline-none"
+        className="font-btn relative flex items-center gap-1.5 sm:gap-2.5 py-2 sm:py-3 px-3.5 sm:px-5 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 text-[#141210] text-[11px] sm:text-sm tracking-wide border border-[#F7DF94]/70 transition-transform hover:scale-105 active:scale-95 group cursor-pointer animate-live-quote outline-none focus:outline-none focus-visible:outline-none"
         title="Get Event Quote & Budget Plan"
       >
-        <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+        <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0" aria-hidden="true">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#141210] opacity-60 motion-reduce:animate-none" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#141210]" />
+          <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-[#141210]" />
         </span>
-        <Calendar className="w-4 h-4 text-[#141210] group-hover:rotate-12 transition-transform" />
-        <span className="font-serif">{t.quoteBtn}</span>
+        <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#141210] group-hover:rotate-12 transition-transform" />
+        <span>{t.quoteBtn}</span>
       </button>
     </div>
   );

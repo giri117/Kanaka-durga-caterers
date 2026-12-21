@@ -1,3 +1,10 @@
+import marriagesImg from '../assets/images/royal_pelli_bhojanam_1791140453765.jpg';
+import gruhapravesamImg from '../assets/images/occasion_gruhapravesam_1797442709055.jpg';
+import sreemanthamImg from '../assets/images/occasion_sreemantham_1797442708329.jpg';
+import upanayanamImg from '../assets/images/occasion_upanayanam_1797442710630.jpg';
+import annadanamImg from '../assets/images/occasion_annadanam_1797442710098.jpg';
+import corporateImg from '../assets/images/occasion_corporate_1797442709603.jpg';
+
 export interface SpecialityItem {
   id: string;
   name: string;
@@ -85,11 +92,11 @@ export const signatureSpecialities: SpecialityCategory[] = [
     items: [
       {
         id: "colostrum-junnu",
-        name: "Pure Colostrum Junnu",
-        teluguName: "స్వచ్ఛమైన జున్ను",
+        name: "Eluru Junnu",
+        teluguName: "ఏలూరు జున్ను",
         badge: "Client Favorite",
-        tag: "Fresh Cow Milk & Pepper",
-        description: "Prepared exclusively with genuine, fresh cow colostrum milk, crushed Tellacheruvu black pepper, and pure jaggery. Silky, melt-in-mouth texture with authentic nostalgic sweetness.",
+        tag: "Rich Palakova & Dry Fruits",
+        description: "Traditional Eluru-style steamed milk junnu enriched with palakova, cardamom, and roasted dry fruits. Silky, melt-in-mouth texture with authentic nostalgic sweetness.",
         isVeg: true,
       },
       {
@@ -156,6 +163,7 @@ export const occasionsList = [
     desc: "Complete ceremonial breakfast, royal muhurtham lunch on banana leaves, live counter evening snacks, and multi-cuisine reception feasts.",
     guests: "200 to 10,000+ Guests",
     icon: "HeartHandshake",
+    image: marriagesImg,
   },
   {
     id: "gruhapravesam",
@@ -164,6 +172,7 @@ export const occasionsList = [
     desc: "Auspicious morning tiffins, satyanarayana vratam prasadam, and traditional sit-down panti bhojanam with aromatic ghee.",
     guests: "50 to 1,000 Guests",
     icon: "Home",
+    image: gruhapravesamImg,
   },
   {
     id: "sreemantham",
@@ -172,6 +181,7 @@ export const occasionsList = [
     desc: "Delicate and nourishing dishes prepared with special care, 5 types of traditional rice varieties, and pure colostrum junnu.",
     guests: "50 to 500 Guests",
     icon: "Baby",
+    image: sreemanthamImg,
   },
   {
     id: "upanayanam",
@@ -180,6 +190,7 @@ export const occasionsList = [
     desc: "Vedic ceremony compliant satvik cooking, pure ghee traditional delicacies, and ceremonial sweet boxes.",
     guests: "100 to 800 Guests",
     icon: "Sparkles",
+    image: upanayanamImg,
   },
   {
     id: "annadanam",
@@ -188,6 +199,7 @@ export const occasionsList = [
     desc: "High-capacity continuous cooking with unblemished cleanliness for temple festivals, trusts, and community seva gatherings.",
     guests: "500 to 25,000+ Guests",
     icon: "Utensils",
+    image: annadanamImg,
   },
   {
     id: "corporate",
@@ -196,6 +208,7 @@ export const occasionsList = [
     desc: "Discipline, lightning-speed mass service, VIP buffet spreads, and boxed meals delivered right on time.",
     guests: "100 to 15,000+ Guests",
     icon: "Briefcase",
+    image: corporateImg,
   },
 ];
 
@@ -215,7 +228,7 @@ interface OccasionI18n {
   guests: string;
 }
 
-const categoryTitleI18n: Record<'te' | 'hi', Record<string, string>> = {
+const categoryTitleI18n: Record<Exclude<Language, 'en'>, Record<string, string>> = {
   te: {
     "palavs-biryani": "ప్రత్యేక పలావ్‌లు & దమ్ బిర్యానీలు",
     "sweets-desserts": "సంప్రదాయ స్వీట్లు & జున్ను",
@@ -226,9 +239,19 @@ const categoryTitleI18n: Record<'te' | 'hi', Record<string, string>> = {
     "sweets-desserts": "पारंपरिक मिठाइयां और जुन्नू",
     "pelli-bhojanam": "विवाह भोजन और सिलबट्टे की चटनी",
   },
+  ta: {
+    "palavs-biryani": "சிறப்பு புலாவ்கள் & தம் பிரியாணிகள்",
+    "sweets-desserts": "பாரம்பரிய இனிப்புகள் & ஜுன்னு",
+    "pelli-bhojanam": "திருமண விருந்து & அம்மி துவையல்கள்",
+  },
+  ml: {
+    "palavs-biryani": "പ്രത്യേക പുലാവുകളും ദം ബിരിയാണികളും",
+    "sweets-desserts": "പരമ്പരാഗത മധുരപലഹാരങ്ങളും ജുന്നുവും",
+    "pelli-bhojanam": "വിവാഹ സദ്യയും അമ്മി ചമ്മന്തികളും",
+  },
 };
 
-const dishI18n: Record<'te' | 'hi', Record<string, DishI18n>> = {
+const dishI18n: Record<Exclude<Language, 'en'>, Record<string, DishI18n>> = {
   te: {
     "panasakaya-palav": {
       name: "పనసకాయ పలావ్",
@@ -377,9 +400,157 @@ const dishI18n: Record<'te' | 'hi', Record<string, DishI18n>> = {
       description: "मिट्टी के बर्तनों में जमाई गई शुद्ध फुल-फैट दही—बिना खटास के गाढ़ी व मलाईदार, जो शाही भोज को मधुर समापन देती है।",
     },
   },
+  ta: {
+    "panasakaya-palav": {
+      name: "பனசகாயா புலாவ் (பலாக்காய்)",
+      badge: "புகழ்பெற்ற சிறப்பு",
+      tag: "சிறப்பு குண்டூர் செய்முறை",
+      description: "இளம்பலாக்காய் துண்டுகளை வீட்டு மசாலாக்களில் ஊறவைத்து பழைய பாசுமதி அரிசியுடன் தம் செய்து சமைக்கப்பட்ட தெலுங்கு சைவத் திருமண விருந்தின் மகுடம்.",
+    },
+    "avakaya-usirikaya-palav": {
+      name: "ஆவக்காய் & நெல்லிக்காய் புலாவ்",
+      badge: "ஆந்திர பாரம்பரியம்",
+      tag: "புளிப்பும் நறுமணமும்",
+      description: "பாரம்பரிய மாங்காய் ஆவக்காய் எண்ணெய் மற்றும் நறுமண மசாலா சாதத்துடன் காட்டு நெல்லிக்காய் புலாவை இணைக்கும் தனித்துவமான உணவு.",
+    },
+    "guntur-mutton-biryani": {
+      name: "குண்டூர் தம் மட்டன் பிரியாணி",
+      badge: "பெருவிருந்து நாயகன்",
+      tag: "சீரக சம்பா / பாசுமதி",
+      description: "புதிய புதினா, தயிர் மற்றும் கை இடித்த மசாலாக்களில் இரவு முழுவதும் ஊறவைத்த இளம் ஆட்டிறைச்சியுடன் குங்குமப்பூ சேர்த்து தம் செய்யப்பட்ட பிரியாணி.",
+    },
+    "coastal-prawns-biryani": {
+      name: "கடலோர இறால் பிரியாணி",
+      badge: "கடலோரச் சிறப்பு",
+      tag: "புதிய கடல் இறால் தயாரிப்பு",
+      description: "புதிய கடல் இறால்களைச் சின்ன வெங்காயம், பச்சை மிளகாய் மற்றும் தேங்காய்-மிளகு மசாலாவில் வதக்கி நீள அரிசி புலாவுடன் சமைத்தது.",
+    },
+    "traditional-chicken-dum-biryani": {
+      name: "பாரம்பரிய சிக்கன் தம் பிரியாணி",
+      badge: "என்றும் விருப்பம்",
+      tag: "மிர்ச்சி கா சாலன் & ரைதாவுடன்",
+      description: "அசல் குண்டூர் மசாலாக்கள், பொரித்த வெங்காயம் மற்றும் தூய தேசி நெய்யுடன் கரித் தணலில் மெதுவாக தம் செய்யப்பட்ட சிக்கன் பிரியாணி.",
+    },
+    "chinthapandu-pulihora": {
+      name: "புளியோதரை & தயிர் சாதம்",
+      badge: "தெய்வீகப் பிரசாதம்",
+      tag: "சுப பூஜைகள் & திருமணங்கள்",
+      description: "நல்லெண்ணெய், பச்சை மிளகாய் மற்றும் வறுத்த வேர்க்கடலையுடன் சமைத்த கெட்டிப் புளியோதரையும், கோவில் சுவை தாளித்த தயிர் சாதமும்.",
+    },
+    "colostrum-junnu": {
+      name: "சுத்தமான சீம்பால் ஜுன்னு",
+      badge: "விருந்தினர் விருப்பம்",
+      tag: "புதிய பசு சீம்பால் & மிளகு",
+      description: "தூய பசு சீம்பால், இடித்த கருமிளகு மற்றும் சுத்தமான வெல்லத்துடன் தயாரிக்கப்படும் வாயில் கரையும் பாரம்பரிய இனிப்பு.",
+    },
+    "kaju-bobbattu": {
+      name: "காஜு பொப்பற்று (நேரடி தவா)",
+      badge: "தவாவில் சூடாக",
+      tag: "இயற்கை வெல்லம் & முந்திரி",
+      description: "முந்திரி மற்றும் வெல்லப் பூரணத்தை மெல்லிய மாவில் வைத்து விருந்தினர்கள் முன் தூய நெய்யில் சுடச்சுடத் தவாவில் சுட்டுப் பரிமாறப்படுவது.",
+    },
+    "poornam-boorelu": {
+      name: "பூர்ணம் பூரெலு & வெல்லம் ஜிலேபி",
+      badge: "பாரம்பரியம்",
+      tag: "நேரடி கவுண்டர் சூடான சேவை",
+      description: "கடலைப்பருப்பு-வெல்லப் பூரணம் கொண்ட பொன்னிற பூரெலுடன் நேரடி கவுண்டரில் தயாராகும் மொறுமொறுப்பான வெல்லம் ஜிலேபி.",
+    },
+    "palleturu-bhojanam": {
+      name: "கிராமிய & திருமண விருந்து",
+      badge: "வாழை இலை விருந்து",
+      tag: "முழுமையான பாரம்பரிய உணவு",
+      description: "சூடான சோனா மசூரி சாதம், முருங்கைக்காய் குண்டூர் சாம்பார், வெண்டைக்காய் வறுவல் மற்றும் புதிய ஆவக்காய் அடங்கிய நிறைவான விருந்து.",
+    },
+    "stone-ground-pachallu": {
+      name: "அம்மியில் அரைத்த துவையல்கள் & பொடிகள்",
+      badge: "அசல் சுவை",
+      tag: "கோங்குரா & கந்தி பொடி",
+      description: "கோங்குரா துவையல், தக்காளி-மிளகாய் துவையல், பீர்க்கங்காய் தொக்குடன் கந்தி பொடி, நல்ல காரம் மற்றும் கறிவேப்பிலைப் பொடி.",
+    },
+    "konda-perugu": {
+      name: "மண்பானை கெட்டித் தயிர்",
+      badge: "மண்பானையில் உறைந்தது",
+      tag: "புளிப்பில்லாத எருமைத் தயிர்",
+      description: "மண் பானைகளில் உறைவைத்த புளிப்பில்லாத, கிரீமி சுவையுடைய கெட்டித் தயிர் உங்கள் விருந்துக்கு இனிய நிறைவைத் தருகிறது.",
+    },
+  },
+  ml: {
+    "panasakaya-palav": {
+      name: "പനസകായ പുലാവ് (ചക്ക പുലാവ്)",
+      badge: "പ്രശസ്ത സ്പെഷ്യൽ",
+      tag: "പ്രത്യേക ഗുണ്ടൂർ പാചകരീതി",
+      description: "ഇളം ചക്കക്കഷണങ്ങൾ വീട്ടിലുണ്ടാക്കിയ മസാലകളിൽ പുരട്ടി പഴകിയ ബസുമതി അരിക്കൊപ്പം ദം ചെയ്തെടുത്ത തെലുങ്ക് സസ്യ വിവാഹ സദ്യയിലെ രാജാവ്.",
+    },
+    "avakaya-usirikaya-palav": {
+      name: "ആവക്കായ & നെല്ലിക്ക പുലാവ്",
+      badge: "ആന്ധ്ര പാരമ്പര്യം",
+      tag: "പുളിയും സുഗന്ധവും",
+      description: "പരമ്പരാഗത മാങ്ങാ ആവക്കായ എണ്ണയും സുഗന്ധവ്യഞ്ജനങ്ങളും നെല്ലിക്ക പുലാവുമായി ചേരുന്ന അതുല്യ വിഭവം.",
+    },
+    "guntur-mutton-biryani": {
+      name: "ഗുണ്ടൂർ ദം മട്ടൺ ബിരിയാണി",
+      badge: "മഹാസദ്യയിലെ താരം",
+      tag: "ജീരകസാല / ബസുമതി",
+      description: "പുതിനയും തൈരും കൈകൊണ്ട് ഇടിച്ച മസാലകളും പുരട്ടി രാത്രി മുഴുവൻ വെച്ച ഇളം ആട്ടിറച്ചി കുങ്കുമപ്പൂവ് ചേർത്ത് ദം ചെയ്തത്.",
+    },
+    "coastal-prawns-biryani": {
+      name: "തീരദേശ ചെമ്മീൻ ബിരിയാണി",
+      badge: "തീരദേശ വിഭവം",
+      tag: "ഫ്രഷ് കടൽ ചെമ്മീൻ",
+      description: "ചെറിയ ഉള്ളിയും പച്ചമുളകും തേങ്ങ-കുരുമുളക് മസാലയും ചേർത്ത് വഴറ്റിയ ചെമ്മീൻ നീളൻ ബസുമതി ചോറിനൊപ്പം പാകം ചെയ്തത്.",
+    },
+    "traditional-chicken-dum-biryani": {
+      name: "പരമ്പരാഗത ചിക്കൻ ദം ബിരിയാണി",
+      badge: "എക്കാലത്തെയും പ്രിയപ്പെട്ടത്",
+      tag: "മിർച്ചി കാ സാലൻ & റൈത്തയോടൊപ്പം",
+      description: "തനി ഗുണ്ടൂർ മസാലകളും വറുത്ത ഉള്ളിയും ശുദ്ധമായ നാടൻ നെയ്യും ചേർത്ത് കനലിൽ സാവധാനം ദം ചെയ്ത ചിക്കൻ ബിരിയാണി.",
+    },
+    "chinthapandu-pulihora": {
+      name: "പുളിഹോര & തൈര് സാദം (ദദ്ദോജനം)",
+      badge: "ദിവ്യ പ്രസാദം",
+      tag: "ശുഭ പൂജകൾക്കും വിവാഹങ്ങൾക്കും",
+      description: "എള്ളെണ്ണയും പച്ചമുളകും വറുത്ത നിലക്കടലയും ചേർത്ത് വരട്ടിയ പുളിഹോരയും ക്ഷേത്ര ശൈലിയിലുള്ള ക്രീമി തൈര് സാദവും.",
+    },
+    "colostrum-junnu": {
+      name: "ശുദ്ധമായ കൊളസ്ട്രം ജുന്നു",
+      badge: "അതിഥികളുടെ പ്രിയപ്പെട്ടത്",
+      tag: "പശുവിൻ കന്നിപ്പാലും കുരുമുളകും",
+      description: "ശുദ്ധമായ പശുവിൻ കന്നിപ്പാലും ചതച്ച കുരുമുളകും നാടൻ ശർക്കരയും ചേർത്ത് തയ്യാറാക്കിയ വായിൽ അലിഞ്ഞുപോകുന്ന മധുര പലഹാരം.",
+    },
+    "kaju-bobbattu": {
+      name: "കാജു ബൊബ്ബട്ടു (ലൈവ് തവ)",
+      badge: "തവയിൽ ചൂടോടെ",
+      tag: "ഓർഗാനിക് ശർക്കരയും കശുവണ്ടിയും",
+      description: "കശുവണ്ടിയും ശർക്കരയും നിറച്ച നേർത്ത മധുര റൊട്ടികൾ അതിഥികൾക്ക് മുന്നിൽ ശുദ്ധമായ നെയ്യൊഴിച്ച് ചുട്ടെടുക്കുന്നു.",
+    },
+    "poornam-boorelu": {
+      name: "പൂർണം ബൂരെലു & ശർക്കര ജിലേബി",
+      badge: "പാരമ്പര്യം",
+      tag: "ലൈവ് കൗണ്ടർ ചൂടോടെ വിളമ്പൽ",
+      description: "കടലപ്പരിപ്പും ശർക്കരയും നിറച്ച് പൊരിച്ച ബൂരെലുവും ലൈവ് കൗണ്ടറിൽ തയ്യാറാക്കുന്ന മൊരിഞ്ഞ ശർക്കര ജിലേബിയും.",
+    },
+    "palleturu-bhojanam": {
+      name: "നാടൻ & വിവാഹ സദ്യ (പെല്ലി ഭോജനം)",
+      badge: "വാഴയില സദ്യ",
+      tag: "സമ്പൂർണ്ണ പരമ്പരാഗത സദ്യ",
+      description: "ചൂടുള്ള സോന മസൂരി ചോറും മുരിങ്ങക്കായ ഗുണ്ടൂർ സാമ്പാറും വെണ്ടയ്ക്ക മെഴുക്കുപുരട്ടിയും ഫ്രഷ് ആവക്കായും ചേർന്ന സദ്യ.",
+    },
+    "stone-ground-pachallu": {
+      name: "അമ്മിയിലരച്ച ചമ്മന്തികളും പൊടികളും",
+      badge: "തനത് രുചി",
+      tag: "ഗോംഗൂര & കന്ദി പൊടി",
+      description: "ഗോംഗൂര ചമ്മന്തി, തക്കാളി-മുളക് ചമ്മന്തി, പീച്ചിങ്ങ ചമ്മന്തി എന്നിവയ്ക്കൊപ്പം കന്ദി പൊടി, നല്ല കാരം, കറിവേപ്പില പൊടി.",
+    },
+    "konda-perugu": {
+      name: "മൺകലത്തിലെ കട്ടത്തൈര് (കൊണ്ട പെരുഗു)",
+      badge: "മൺകലത്തിൽ ഉറയൊഴിച്ചത്",
+      tag: "പുളിയില്ലാത്ത എരുമത്തൈര്",
+      description: "മൺകലങ്ങളിൽ ഉറയൊഴിച്ച പുളിയില്ലാത്ത കട്ടിയുള്ള എരുമത്തൈര് നിങ്ങളുടെ സദ്യയ്ക്ക് ഏറ്റവും മനോഹരമായ സമാപനം നൽകുന്നു.",
+    },
+  },
 };
 
-const occasionI18n: Record<'te' | 'hi', Record<string, OccasionI18n>> = {
+const occasionI18n: Record<Exclude<Language, 'en'>, Record<string, OccasionI18n>> = {
   te: {
     marriages: {
       title: "భవ్యమైన వివాహాలు & రిసెప్షన్ విందులు",
@@ -442,6 +613,70 @@ const occasionI18n: Record<'te' | 'hi', Record<string, OccasionI18n>> = {
       title: "कॉर्पोरेट सम्मेलन और विशाल जनसभाएं",
       desc: "पूर्ण अनुशासन, तेज़ गति से विशाल सेवा, वीआईपी बुफे और समय पर मील-बॉक्स वितरण।",
       guests: "100 से 15,000+ अतिथि",
+    },
+  },
+  ta: {
+    marriages: {
+      title: "பிரம்மாண்ட திருமணங்கள் & வரவேற்பு விருந்துகள்",
+      desc: "முகூர்த்தக் காலை உணவு, வாழை இலை மதிய விருந்து, மாலை நேரடி கவுண்டர் சிற்றுண்டிகள் மற்றும் வரவேற்பு விருந்து.",
+      guests: "200 முதல் 10,000+ விருந்தினர்கள்",
+    },
+    gruhapravesam: {
+      title: "கிரகப்பிரவேசம் & வாஸ்து பூஜைகள்",
+      desc: "சுப காலை சிற்றுண்டி, சத்யநாராயண விரத பிரசாதம் மற்றும் தூய நெய்யுடன் கூடிய பாரம்பரிய பந்தி விருந்து.",
+      guests: "50 முதல் 1,000 விருந்தினர்கள்",
+    },
+    sreemantham: {
+      title: "வளைகாப்பு & தொட்டில் விழாக்கள்",
+      desc: "பிரத்யேக சத்தான உணவுகள், 5 வகை பாரம்பரிய சித்ரான்னங்கள் மற்றும் சுத்தமான சீம்பால் ஜுன்னு.",
+      guests: "50 முதல் 500 விருந்தினர்கள்",
+    },
+    upanayanam: {
+      title: "உபநயனம் & வேட்டி / தாவணி விழாக்கள்",
+      desc: "வேத முறைப்படி சமைத்த சாத்வீக உணவுகள், தூய நெய் பலகாரங்கள் மற்றும் இனிப்புப் பெட்டிகள்.",
+      guests: "100 முதல் 800 விருந்தினர்கள்",
+    },
+    annadanam: {
+      title: "அன்னதானம் & ஆலய மகோத்ஸவங்கள்",
+      desc: "ஆலயத் திருவிழாக்கள், அறக்கட்டளைகள் மற்றும் சமூக சேவை நிகழ்வுகளுக்கான மிக உயர்ந்த தூய்மையுடன் கூடிய தொடர் சமையல்.",
+      guests: "500 முதல் 25,000+ விருந்தினர்கள்",
+    },
+    corporate: {
+      title: "கார்ப்பரேட் மாநாடுகள் & பொதுக்கூட்டங்கள்",
+      desc: "நேர்த்தியான சேவை, விரைவான பெருவிருந்து பரிமாற்றம், VIP பஃபே மற்றும் சரியான நேரத்தில் உணவுப் பெட்டிகள்.",
+      guests: "100 முதல் 15,000+ விருந்தினர்கள்",
+    },
+  },
+  ml: {
+    marriages: {
+      title: "മഹാ വിവാഹങ്ങളും റിസപ്ഷൻ സദ്യകളും",
+      desc: "മുഹൂർത്ത പ്രഭാതഭക്ഷണം, വാഴയിലയിൽ ഉച്ചഭക്ഷണം, വൈകുന്നേരത്തെ ലൈവ് കൗണ്ടർ ലഘുഭക്ഷണങ്ങൾ, വിഭവസമൃദ്ധമായ റിസപ്ഷൻ സദ്യ.",
+      guests: "200 മുതൽ 10,000+ അതിഥികൾ",
+    },
+    gruhapravesam: {
+      title: "ഗൃഹപ്രവേശം & വാസ്തു പൂജകൾ",
+      desc: "ശുഭകരമായ പ്രഭാതഭക്ഷണം, സത്യനാരായണ വ്രത പ്രസാദം, ശുദ്ധമായ നെയ്യ് ചേർത്ത പരമ്പരാഗത പന്തി സദ്യ.",
+      guests: "50 മുതൽ 1,000 അതിഥികൾ",
+    },
+    sreemantham: {
+      title: "സീമന്തം & പേരിടൽ ചടങ്ങുകൾ",
+      desc: "പ്രത്യേക ശ്രദ്ധയോടെ തയ്യാറാക്കിയ പോഷകസമൃദ്ധമായ വിഭവങ്ങൾ, 5 തരം പരമ്പരാഗത ചോറുകൾ, ശുദ്ധമായ ജുന്നു.",
+      guests: "50 മുതൽ 500 അതിഥികൾ",
+    },
+    upanayanam: {
+      title: "ഉപനയനം & മുണ്ട് / ദാവണി ചടങ്ങുകൾ",
+      desc: "വൈദിക ആചാരപ്രകാരമുള്ള സാത്വിക പാചകം, ശുദ്ധമായ നെയ്യ് പലഹാരങ്ങൾ, മധുരപലഹാര പെട്ടികൾ.",
+      guests: "100 മുതൽ 800 അതിഥികൾ",
+    },
+    annadanam: {
+      title: "അന്നദാനം & ക്ഷേത്ര മഹോത്സവങ്ങൾ",
+      desc: "ക്ഷേത്രോത്സവങ്ങൾ, ട്രസ്റ്റുകൾ, സാമൂഹിക സേവന ചടങ്ങുകൾ എന്നിവയ്ക്കായി തികഞ്ഞ ശുചിത്വത്തോടെയുള്ള തുടർച്ചയായ പാചകം.",
+      guests: "500 മുതൽ 25,000+ അതിഥികൾ",
+    },
+    corporate: {
+      title: "കോർപ്പറേറ്റ് സമ്മേളനങ്ങളും പൊതുസമ്മേളനങ്ങളും",
+      desc: "അച്ചടക്കം, അതിവേഗ സേവനം, വിഐപി ബുഫെ, കൃത്യസമയത്തുള്ള മീൽ-ബോക്സ് വിതരണം.",
+      guests: "100 മുതൽ 15,000+ അതിഥികൾ",
     },
   },
 };

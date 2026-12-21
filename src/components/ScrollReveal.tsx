@@ -48,8 +48,8 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
         });
       },
       {
-        threshold: 0.02,
-        rootMargin: '-10px 0px -10px 0px',
+        threshold: 0.04,
+        rootMargin: '-12px 0px -12px 0px',
       }
     );
 
@@ -59,15 +59,15 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
   const hiddenTransform =
     entryDirection === 'down'
-      ? 'opacity-0 translate-y-8 scale-[0.985]'
-      : 'opacity-0 -translate-y-8 scale-[0.985]';
+      ? 'opacity-0 translate-y-10 scale-[0.98] blur-[3px]'
+      : 'opacity-0 -translate-y-10 scale-[0.98] blur-[3px]';
 
   return (
     <RevealContext.Provider value={isVisible}>
       <div ref={outerRef} data-reveal-root="true" className={className}>
         <div
-          className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none motion-reduce:transform-none motion-reduce:opacity-100 ${
-            isVisible ? 'opacity-100 translate-y-0 scale-100' : hiddenTransform
+          className={`transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform motion-reduce:transition-none motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:blur-0 ${
+            isVisible ? 'opacity-100 translate-y-0 scale-100 blur-0' : hiddenTransform
           }`}
         >
           {children}

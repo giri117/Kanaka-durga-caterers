@@ -6,23 +6,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { OurEthos } from './components/OurEthos';
 import { FounderStory } from './components/FounderStory';
-import { SignatureSpecialities } from './components/SignatureSpecialities';
 import { FullMenuList } from './components/FullMenuList';
 import { AllOccasions } from './components/AllOccasions';
 import { WorldwideExport } from './components/WorldwideExport';
 import { MenuAdvisory } from './components/MenuAdvisory';
 import { Testimonials } from './components/Testimonials';
 import { QuoteForm, QuoteFormData } from './components/QuoteForm';
+import { FAQSection } from './components/FAQSection';
 import { ReserveDatesBanner } from './components/ReserveDatesBanner';
 import { Footer } from './components/Footer';
 import { FloatingActions } from './components/FloatingActions';
 import { QuoteSuccessModal } from './components/QuoteSuccessModal';
 import { ScrollReveal } from './components/ScrollReveal';
+import { CookingLoader } from './components/CookingLoader';
+import { WorldwideExportMenuPage } from './components/WorldwideExportMenuPage';
 import { Language } from './data/translations';
-import { CONTACTS } from './data/constants';
 
 export default function App() {
+  const [isWorldwideMenuPage] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('page') === 'worldwide-menu' ||
+      window.location.pathname === '/worldwide-menu'
+    );
+  });
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [activeMenuCategoryId, setActiveMenuCategoryId] = useState<string>('beverages');
@@ -70,13 +80,14 @@ export default function App() {
       // Ordered from bottom to top of the page
       const sections = [
         { id: 'founder-story', navId: 'founder-story' },
+        { id: 'faq-section', navId: 'faq-section' },
         { id: 'quote-section', navId: 'quote-section' },
         { id: 'menu-help', navId: 'quote-section' },
         { id: 'occasions', navId: 'occasions' },
         { id: 'testimonials', navId: 'testimonials' },
         { id: 'worldwide-export', navId: 'worldwide-export' },
+        { id: 'our-ethos', navId: 'our-ethos' },
         { id: 'menu-list', navId: 'menu-list' },
-        { id: 'specialities', navId: 'specialities' },
         { id: 'hero', navId: 'hero' },
       ];
 
@@ -132,15 +143,6 @@ export default function App() {
     );
   };
 
-  const handleInquireDish = (dishName: string) => {
-    window.open(
-      CONTACTS.whatsappPrimary(
-        `Hello Kanaka Durga Caterers, I would like to inquire about including "${dishName}" in our menu.`
-      ),
-      '_blank'
-    );
-  };
-
   const handleSelectOccasion = (occasionTitle: string) => {
     setSelectedOccasion(occasionTitle);
     scrollToSection('quote-section');
@@ -150,8 +152,20 @@ export default function App() {
     setSubmittedQuote({ data, quoteId });
   };
 
+  if (isWorldwideMenuPage) {
+    return (
+      <WorldwideExportMenuPage
+        currentLang={currentLang}
+        onLanguageChange={setCurrentLang}
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#11100E] text-[#F7F1E5] flex flex-col relative selection:bg-[#D4AF37]/30 selection:text-[#F7DF94]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#11100E] text-[#F7F1E5] flex flex-col relative selection:bg-[#D4AF37]/30 selection:text-[#F7DF94]">
+      {/* Initial frosted-veil cooking reveal loader */}
+      <CookingLoader />
+
       {/* Navigation Header with active tab tracking and cursor pointer */}
       <Navbar
         currentLang={currentLang}
@@ -161,22 +175,12 @@ export default function App() {
       />
 
       {/* Main Single Page Sections in requested order with bi-directional ScrollReveal */}
-      <main className="flex-1 overflow-x-clip">
+      <main className="flex-1 w-full max-w-full overflow-x-clip">
         {/* 1. Home / Hero Section */}
         <ScrollReveal immediate>
           <HeroSection
             currentLang={currentLang}
             onPlanBudgetClick={() => scrollToSection('quote-section')}
-          />
-        </ScrollReveal>
-
-        {/* 2. Signature Specialities */}
-        <ScrollReveal>
-          <SignatureSpecialities
-            currentLang={currentLang}
-            selectedDishes={selectedDishes}
-            onToggleDish={handleToggleDish}
-            onInquireDish={handleInquireDish}
           />
         </ScrollReveal>
 
@@ -189,6 +193,11 @@ export default function App() {
           onSelectCategoryId={setActiveMenuCategoryId}
           onExitMenu={() => scrollToSection('worldwide-export')}
         />
+
+        {/* Sacred Culinary Philosophy: Our Ethos */}
+        <ScrollReveal>
+          <OurEthos currentLang={currentLang} />
+        </ScrollReveal>
 
         {/* 3. Worldwide Exports */}
         <ScrollReveal>
@@ -218,12 +227,21 @@ export default function App() {
           <QuoteForm
             currentLang={currentLang}
             selectedDishes={selectedDishes}
+            onRemoveDish={handleToggleDish}
             initialOccasion={selectedOccasion}
             onSubmitSuccess={handleQuoteSubmitSuccess}
           />
         </ScrollReveal>
 
-        {/* 7. Founder Story (shifted after Get Quote) */}
+        {/* 7. Frequently Asked Questions */}
+        <ScrollReveal>
+          <FAQSection
+            currentLang={currentLang}
+            onNavigateToQuote={() => scrollToSection('quote-section')}
+          />
+        </ScrollReveal>
+
+        {/* 8. Founder Story (shifted after FAQ) */}
         <ScrollReveal>
           <FounderStory currentLang={currentLang} />
         </ScrollReveal>
@@ -234,17 +252,9 @@ export default function App() {
         </ScrollReveal>
       </main>
 
-      {/* Rich 4-Column Footer */}
+      {/* Compact Bottom Footer Bar */}
       <ScrollReveal>
-        <Footer
-          currentLang={currentLang}
-          onNavigateDish={(dish) => {
-            if (!selectedDishes.includes(dish)) {
-              setSelectedDishes(prev => [...prev, dish]);
-            }
-          }}
-          onNavigateSection={scrollToSection}
-        />
+        <Footer currentLang={currentLang} />
       </ScrollReveal>
 
       {/* Floating Action Buttons (Quote button always available everywhere) */}

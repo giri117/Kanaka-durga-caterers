@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MenuDishImage } from './MenuDishImage';
+import { CookingPotAnimation } from './CookingPotAnimation';
 import {
   ArrowRight,
   ChefHat,
   Check,
+  ChevronDown,
+  ChevronUp,
   Cookie,
   Crown,
   CupSoda,
@@ -74,6 +78,8 @@ interface ActivePreviewModal {
 function getLocalizedAddonLabel(addon: MenuAddon, lang: Language): string {
   if (lang === 'te') return addon.teluguName;
   if (lang === 'hi') return addon.hindiName;
+  if (lang === 'ta') return addon.tamilName;
+  if (lang === 'ml') return addon.malayalamName;
   return addon.name;
 }
 
@@ -90,6 +96,9 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
   const [dietFilter, setDietFilter] = useState<DietFilter>('all');
   const [bevTempFilter, setBevTempFilter] = useState<BevTempFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sidebarSearch, setSidebarSearch] = useState<string>('');
+  const [highlightedSubId, setHighlightedSubId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
 
   // Track hovered & most-recently-toggled add-on per dish card for crisp live photo swaps
   const [hoveredAddonBySub, setHoveredAddonBySub] = useState<Record<string, string | null>>({});
@@ -97,10 +106,18 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
   const [activeModal, setActiveModal] = useState<ActivePreviewModal | null>(null);
   const [modalHoveredAddonId, setModalHoveredAddonId] = useState<string | null>(null);
 
+  // Fixed in-menu category switcher state
+  const [showFixedCategoryBar, setShowFixedCategoryBar] = useState(false);
+  const [isFixedBarExpanded, setIsFixedBarExpanded] = useState(false);
+  const [fixedBarTop, setFixedBarTop] = useState(112);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const asideRef = useRef<HTMLElement | null>(null);
   const modalPanelRef = useRef<HTMLDivElement | null>(null);
   const rightContentRef = useRef<HTMLDivElement | null>(null);
   const sidebarNavRef = useRef<HTMLElement | null>(null);
   const preloadedUrlsRef = useRef<Set<string>>(new Set());
+  const wasScrolledDeepRef = useRef(false);
 
 
 
@@ -135,6 +152,108 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
   );
 
   const selectedSet = useMemo(() => new Set(selectedDishes), [selectedDishes]);
+
+  // Search matches for the left sidebar "All Categories" search box (matches category names & dish/item names)
+  const sidebarSearchResults = useMemo(() => {
+    const q = sidebarSearch.trim().toLowerCase();
+    if (!q) return { categories: [], items: [] };
+
+    const categories: { id: string; title: string; count: number; iconKey: MenuCategory['iconKey'] }[] = [];
+    const items: {
+      catId: string;
+      catTitle: string;
+      groupId: string;
+      groupName: string;
+      subId: string;
+      subName: string;
+      canonicalName: string;
+      isVeg: boolean;
+      image: string;
+    }[] = [];
+
+    for (const cat of localizedCatalog) {
+      const catCanonical = canonicalLookups.categoryTextMap.get(cat.id) || '';
+      const catMatches =
+        cat.title.toLowerCase().includes(q) ||
+        cat.teluguTitle.toLowerCase().includes(q) ||
+        cat.subtitle.toLowerCase().includes(q) ||
+        catCanonical.includes(q);
+      if (catMatches) {
+        categories.push({
+          id: cat.id,
+          title: cat.title,
+          iconKey: cat.iconKey,
+          count: cat.items.reduce((sum, g) => sum + g.subItems.length, 0),
+        });
+      }
+
+      for (const grp of cat.items) {
+        for (const sub of grp.subItems) {
+          const canonicalName = canonicalLookups.subNameMap.get(sub.id) || sub.name;
+          const matchesItem =
+            sub.name.toLowerCase().includes(q) ||
+            sub.teluguName.toLowerCase().includes(q) ||
+            canonicalName.toLowerCase().includes(q);
+          if (matchesItem && items.length < 18) {
+            items.push({
+              catId: cat.id,
+              catTitle: cat.title,
+              groupId: grp.id,
+              groupName: grp.name,
+              subId: sub.id,
+              subName: sub.name,
+              canonicalName,
+              isVeg: sub.isVeg,
+              image: sub.image,
+            });
+          }
+        }
+      }
+    }
+
+    return { categories, items };
+  }, [sidebarSearch, localizedCatalog, canonicalLookups]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const handleSelectSidebarSearchCategory = (catId: string) => {
+    setSearchQuery('');
+    setDietFilter('all');
+    setBevTempFilter('all');
+    setSidebarSearch('');
+    handleSelectSidebarCategory(catId);
+  };
+
+  const handleSelectSidebarSearchItem = (catId: string, subId: string, canonicalName: string) => {
+    setSearchQuery('');
+    setDietFilter('all');
+    setBevTempFilter('all');
+    setSidebarSearch('');
+    setIsFixedBarExpanded(false);
+    onSelectCategoryId(catId);
+
+    if (!selectedSet.has(canonicalName)) {
+      onToggleDish(canonicalName);
+    }
+
+    setHighlightedSubId(subId);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedSubId(prev => (prev === subId ? null : prev));
+    }, 3500);
+
+    // Wait for category switch render then scroll directly to the chosen item
+    window.setTimeout(() => {
+      const target = document.querySelector(`[data-sub-id="${subId}"]`) as HTMLElement | null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 120);
+  };
 
   // Helper: resolve which image + active add-ons should represent a dish card or modal (supports multi-addon combinations)
   const resolveSubPreview = useCallback(
@@ -560,19 +679,68 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
     };
   }, [displayedActiveCategory]);
 
+  // Track scroll inside #menu-list: auto-collapse directory on scroll down and show fixed bar until user crosses #menu-list
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const updateMenuScrollChrome = () => {
+      const sectionEl = sectionRef.current;
+      const rightEl = rightContentRef.current;
+      const asideEl = asideRef.current;
+      if (!sectionEl || !rightEl) return;
+
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 96;
+      setFixedBarTop(Math.round(headerHeight + 8));
+
+      const sectionRect = sectionEl.getBoundingClientRect();
+      const asideRect = asideEl?.getBoundingClientRect();
+
+      const stillInsideMenuSection =
+        sectionRect.bottom > headerHeight + 130 && sectionRect.top < window.innerHeight;
+
+      const isMobileOrTablet = window.innerWidth < 1024;
+      const scrolledPastCategoryTop = isMobileOrTablet && asideRect
+        ? asideRect.bottom <= headerHeight + 12
+        : false;
+
+      const shouldShowFixed = isMobileOrTablet && stillInsideMenuSection && scrolledPastCategoryTop;
+      setShowFixedCategoryBar(shouldShowFixed);
+
+      if (shouldShowFixed && !wasScrolledDeepRef.current) {
+        wasScrolledDeepRef.current = true;
+        setIsFixedBarExpanded(false);
+      } else if (!scrolledPastCategoryTop && wasScrolledDeepRef.current) {
+        wasScrolledDeepRef.current = false;
+        setIsFixedBarExpanded(false);
+      } else if (!stillInsideMenuSection && isFixedBarExpanded) {
+        setIsFixedBarExpanded(false);
+      }
+    };
+
+    updateMenuScrollChrome();
+    window.addEventListener('scroll', updateMenuScrollChrome, { passive: true });
+    window.addEventListener('resize', updateMenuScrollChrome);
+    return () => {
+      window.removeEventListener('scroll', updateMenuScrollChrome);
+      window.removeEventListener('resize', updateMenuScrollChrome);
+    };
+  }, [isFixedBarExpanded, searchMatchedCategories.length, activeCategoryId]);
+
   const handleDietChange = (nextDiet: DietFilter) => {
     setDietFilter(nextDiet);
   };
 
   const handleSelectSidebarCategory = (categoryId: string) => {
     onSelectCategoryId(categoryId);
+    setIsFixedBarExpanded(false);
     // Scroll the right panel to the top so the first category & first item of the selected list appear cleanly
     if (typeof window !== 'undefined') {
       window.requestAnimationFrame(() => {
         const targetEl = rightContentRef.current;
         if (!targetEl) return;
         const headerEl = document.querySelector('header');
-        const offset = (headerEl ? headerEl.getBoundingClientRect().height : 120) + 12;
+        const offset = (headerEl ? headerEl.getBoundingClientRect().height : 120) + 64;
         const rectTop = targetEl.getBoundingClientRect().top;
         if (rectTop < offset - 6 || rectTop > offset + 120) {
           const top = rectTop + window.scrollY - offset;
@@ -583,6 +751,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
   };
 
   const handleExitMenu = () => {
+    setIsFixedBarExpanded(false);
     onExitMenu();
   };
 
@@ -690,9 +859,232 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
   return (
     <section
+      ref={sectionRef}
       id="menu-list"
-      className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-36 border-t border-[#2B2419]"
+      className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-36 border-t border-[#2B2419] relative"
     >
+      {/* Fixed Collapsible Category Switcher Bar (Active only while scrolled inside #menu-list) */}
+      {showFixedCategoryBar && activeCategory && displayedActiveCategory && (
+        <div
+          style={{ top: `${fixedBarTop}px` }}
+          className="lg:hidden fixed inset-x-0 z-40 px-3 sm:px-6 pointer-events-none"
+        >
+          <div className="max-w-7xl mx-auto pointer-events-auto">
+            <div className="bg-[#181613]/95 backdrop-blur-md border border-[#D4AF37]/50 rounded-xl shadow-[0_12px_30px_rgba(0,0,0,0.65)] overflow-hidden">
+              <div className="px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsFixedBarExpanded(prev => !prev)}
+                  className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer outline-none"
+                  aria-expanded={isFixedBarExpanded}
+                >
+                  {(() => {
+                    const ActiveIcon = CATEGORY_ICONS[displayedActiveCategory.iconKey];
+                    return (
+                      <span className="w-7 h-7 rounded-lg bg-[#241F17] border border-[#D4AF37]/40 flex items-center justify-center shrink-0">
+                        <ActiveIcon className="w-4 h-4 text-[#E5C158]" />
+                      </span>
+                    );
+                  })()}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#E5C158] leading-tight">
+                      {t.menuList.allCategoriesShort}
+                    </span>
+                    <span className="block text-xs sm:text-sm font-bold text-[#F7F1E5] truncate">
+                      {displayedActiveCategory.title}
+                    </span>
+                  </span>
+                </button>
+
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsFixedBarExpanded(prev => !prev)}
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-[11px] sm:text-xs font-bold transition-colors cursor-pointer outline-none"
+                    aria-expanded={isFixedBarExpanded}
+                  >
+                    <span>
+                      {isFixedBarExpanded
+                        ? t.menuList.collapseBtn
+                        : t.menuList.changeCategoryBtn}
+                    </span>
+                    {isFixedBarExpanded ? (
+                      <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExitMenu}
+                    title={t.menuList.exitMenuBtn}
+                    aria-label={t.menuList.exitMenuBtn}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#241F17] hover:bg-[#332B1E] text-[#E5C158] border border-[#D4AF37]/35 text-[11px] font-semibold transition-colors cursor-pointer outline-none"
+                  >
+                    <span className="hidden sm:inline">{t.menuList.exitMenuBtn}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
+                </div>
+              </div>
+
+              {isFixedBarExpanded && (
+                <div className="border-t border-[#2B2419] bg-[#141210] p-2.5 max-h-[62vh] overflow-y-auto overscroll-contain space-y-2.5 [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-[#11100E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D4AF37]/60">
+                  {/* Mobile & Tablet Search Bar inside the Collapse Switcher */}
+                  <div className="relative">
+                    <div className="relative flex items-center">
+                      <Search className="w-3.5 h-3.5 text-[#D4AF37] absolute left-2.5 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={sidebarSearch}
+                        onChange={e => setSidebarSearch(e.target.value)}
+                        placeholder="Search category or item..."
+                        aria-label="Search category or item"
+                        className="w-full pl-8 pr-8 py-2 rounded-lg bg-[#1E1A15] border border-[#3A3022] focus:border-[#D4AF37] text-xs text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none transition-colors"
+                      />
+                      {sidebarSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setSidebarSearch('')}
+                          aria-label="Clear category search"
+                          className="absolute right-2 text-[#A89984] hover:text-[#E5C158] cursor-pointer outline-none"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {sidebarSearch.trim().length > 0 && (
+                      <div className="mt-2 max-h-56 overflow-y-auto rounded-lg bg-[#11100E] border border-[#3A3022] divide-y divide-[#241F17] [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E]">
+                        {sidebarSearchResults.categories.length === 0 &&
+                        sidebarSearchResults.items.length === 0 ? (
+                          <p className="px-3 py-3 text-[11px] text-[#A89984] text-center">
+                            No matching category or item found.
+                          </p>
+                        ) : (
+                          <>
+                            {sidebarSearchResults.categories.length > 0 && (
+                              <div className="p-1.5">
+                                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                                  Categories
+                                </div>
+                                {sidebarSearchResults.categories.map(cat => {
+                                  const CatIcon = CATEGORY_ICONS[cat.iconKey];
+                                  return (
+                                    <button
+                                      key={`m-cat-${cat.id}`}
+                                      type="button"
+                                      onClick={() => handleSelectSidebarSearchCategory(cat.id)}
+                                      className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left hover:bg-[#241F17] text-[#F7F1E5] transition-colors cursor-pointer outline-none"
+                                    >
+                                      <span className="flex items-center gap-2 min-w-0">
+                                        <CatIcon className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                                        <span className="text-xs font-semibold truncate">{cat.title}</span>
+                                      </span>
+                                      <span className="text-[10px] text-[#A89984] tabular-nums shrink-0">
+                                        {cat.count}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {sidebarSearchResults.items.length > 0 && (
+                              <div className="p-1.5">
+                                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                                  Items
+                                </div>
+                                {sidebarSearchResults.items.map(item => {
+                                  const isPicked = selectedSet.has(item.canonicalName);
+                                  return (
+                                    <button
+                                      key={`m-item-${item.subId}`}
+                                      type="button"
+                                      onClick={() =>
+                                        handleSelectSidebarSearchItem(
+                                          item.catId,
+                                          item.subId,
+                                          item.canonicalName
+                                        )
+                                      }
+                                      className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left hover:bg-[#241F17] transition-colors cursor-pointer outline-none"
+                                    >
+                                      <span className="flex items-center gap-2 min-w-0">
+                                        <span
+                                          className={`w-2 h-2 rounded-full shrink-0 ${
+                                            item.isVeg ? 'bg-[#34D399]' : 'bg-[#E06C4D]'
+                                          }`}
+                                        />
+                                        <span className="min-w-0">
+                                          <span className="block text-xs font-medium text-[#F7F1E5] truncate">
+                                            {item.subName}
+                                          </span>
+                                          <span className="block text-[10px] text-[#A89984] truncate">
+                                            {item.catTitle} · {item.groupName}
+                                          </span>
+                                        </span>
+                                      </span>
+                                      {isPicked && (
+                                        <Check className="w-3.5 h-3.5 text-[#34D399] shrink-0" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5">
+                    {searchMatchedCategories.map(cat => {
+                      const IconComp = CATEGORY_ICONS[cat.iconKey];
+                      const isActive = cat.id === activeCategory.id;
+                      const dishCount = cat.items.reduce(
+                        (sum, grp) => sum + grp.subItems.length,
+                        0
+                      );
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => handleSelectSidebarCategory(cat.id)}
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer outline-none min-w-0 ${
+                            isActive
+                              ? 'bg-[#D4AF37] text-[#141210] font-bold'
+                              : 'bg-[#181613] text-[#F7F1E5] hover:bg-[#241F17] border border-[#2B2419]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <IconComp
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                isActive ? 'text-[#141210]' : 'text-[#D4AF37]'
+                              }`}
+                            />
+                            <span className="text-xs font-semibold truncate">
+                              {cat.title}
+                            </span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-semibold tabular-nums shrink-0 ${
+                              isActive ? 'text-[#141210]/80' : 'text-[#A89984]'
+                            }`}
+                          >
+                            {dishCount}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {/* Centered Single-Language Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-10">
         <div className="flex items-center justify-center gap-3 mb-2">
@@ -700,7 +1092,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
             className="h-[1px] w-8 sm:w-14 bg-gradient-to-r from-transparent to-[#D4AF37]"
             aria-hidden="true"
           />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#E5C158]">
+          <span className="font-small-label inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#E5C158]">
             <Utensils className="w-3.5 h-3.5 text-[#D4AF37]" />
             <span>{t.menuList.badge}</span>
           </span>
@@ -710,7 +1102,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
           />
         </div>
 
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#F7F1E5] leading-tight text-balance">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-semibold text-[#F7F1E5] leading-tight text-balance">
           {t.menuList.title}
         </h2>
         <p className="mt-3 text-sm sm:text-base text-[#D4C8B6] leading-relaxed">
@@ -749,7 +1141,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
           {/* Diet Filter Segmented Controls */}
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[#11100E] border border-[#2B2419] self-start lg:self-auto shrink-0"
+            className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#11100E] border border-[#2B2419] self-start lg:self-auto shrink-0 max-w-full"
             role="group"
             aria-label="Dietary filter"
           >
@@ -843,91 +1235,201 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT COLUMN: Complete Vertical Menu Category Directory */}
+          {/* LEFT COLUMN: Vertical Menu Category Directory */}
           <aside
-            className="lg:col-span-3 lg:sticky lg:top-32 bg-[#181613] rounded-2xl border border-[#332B1E] overflow-hidden"
+            ref={asideRef}
+            className="lg:col-span-3 lg:sticky lg:top-24 bg-[#181613] rounded-2xl border border-[#332B1E] overflow-hidden min-w-0"
             aria-label={t.menuList.allCategories}
           >
             <div className="px-4 py-3.5 bg-[#141210] border-b border-[#2B2419] flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#E5C158]">
+              <span className="font-small-label text-xs uppercase tracking-widest text-[#E5C158] truncate">
                 {t.menuList.allCategoriesShort}
               </span>
-              <span className="text-[11px] font-semibold text-[#A89984] tabular-nums">
+              <span className="font-small-label text-[11px] text-[#A89984] tabular-nums shrink-0">
                 {searchMatchedCategories.length}
               </span>
             </div>
 
+            {/* Sidebar Search Box: Desktop only (mobile/tablet uses the search inside the collapsed switcher bar) */}
+            <div className="hidden lg:block p-2.5 bg-[#141210]/90 border-b border-[#2B2419] relative">
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-[#D4AF37] absolute left-2.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={sidebarSearch}
+                  onChange={e => setSidebarSearch(e.target.value)}
+                  placeholder="Search category or item..."
+                  aria-label="Search category or item"
+                  className="w-full pl-8 pr-7 py-2 rounded-lg bg-[#1E1A15] border border-[#3A3022] focus:border-[#D4AF37] text-xs text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none transition-colors"
+                />
+                {sidebarSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setSidebarSearch('')}
+                    aria-label="Clear sidebar search"
+                    className="absolute right-2 text-[#A89984] hover:text-[#E5C158] cursor-pointer outline-none"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {sidebarSearch.trim().length > 0 && (
+                <div className="mt-2 max-h-64 overflow-y-auto rounded-lg bg-[#11100E] border border-[#3A3022] divide-y divide-[#241F17] [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E]">
+                  {sidebarSearchResults.categories.length === 0 &&
+                  sidebarSearchResults.items.length === 0 ? (
+                    <p className="px-3 py-3 text-[11px] text-[#A89984] text-center">
+                      No matching category or item found.
+                    </p>
+                  ) : (
+                    <>
+                      {sidebarSearchResults.categories.length > 0 && (
+                        <div className="p-1.5">
+                          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                            Categories
+                          </div>
+                          {sidebarSearchResults.categories.map(cat => {
+                            const CatIcon = CATEGORY_ICONS[cat.iconKey];
+                            return (
+                              <button
+                                key={`s-cat-${cat.id}`}
+                                type="button"
+                                onClick={() => handleSelectSidebarSearchCategory(cat.id)}
+                                className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left hover:bg-[#241F17] text-[#F7F1E5] transition-colors cursor-pointer outline-none"
+                              >
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <CatIcon className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+                                  <span className="text-xs font-semibold truncate">{cat.title}</span>
+                                </span>
+                                <span className="text-[10px] text-[#A89984] tabular-nums shrink-0">
+                                  {cat.count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {sidebarSearchResults.items.length > 0 && (
+                        <div className="p-1.5">
+                          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37]">
+                            Items
+                          </div>
+                          {sidebarSearchResults.items.map(item => {
+                            const isPicked = selectedSet.has(item.canonicalName);
+                            return (
+                              <button
+                                key={`s-item-${item.subId}`}
+                                type="button"
+                                onClick={() =>
+                                  handleSelectSidebarSearchItem(
+                                    item.catId,
+                                    item.subId,
+                                    item.canonicalName
+                                  )
+                                }
+                                className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left hover:bg-[#241F17] transition-colors cursor-pointer outline-none"
+                              >
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`w-2 h-2 rounded-full shrink-0 ${
+                                      item.isVeg ? 'bg-[#34D399]' : 'bg-[#E06C4D]'
+                                    }`}
+                                  />
+                                  <span className="min-w-0">
+                                    <span className="block text-xs font-medium text-[#F7F1E5] truncate">
+                                      {item.subName}
+                                    </span>
+                                    <span className="block text-[10px] text-[#A89984] truncate">
+                                      {item.catTitle} · {item.groupName}
+                                    </span>
+                                  </span>
+                                </span>
+                                {isPicked && (
+                                  <Check className="w-3.5 h-3.5 text-[#34D399] shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
             <nav
               ref={sidebarNavRef}
-              className="p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 max-h-[260px] sm:max-h-[300px] lg:max-h-[calc(100vh-14.5rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-[#11100E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D4AF37]/55 hover:[&::-webkit-scrollbar-thumb]:bg-[#E5C158]"
+              className="p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 max-h-[260px] sm:max-h-[300px] lg:max-h-[calc(100vh-11rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] [scrollbar-color:#D4AF37_#11100E] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-[#11100E] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D4AF37]/55 hover:[&::-webkit-scrollbar-thumb]:bg-[#E5C158]"
             >
-              {searchMatchedCategories.map(cat => {
-                const IconComp = CATEGORY_ICONS[cat.iconKey];
-                const isActive = cat.id === activeCategory.id;
-                const displayCat = isActive ? displayedActiveCategory : cat;
-                const totalInCategory = displayCat.items.reduce(
-                  (sum, grp) => sum + grp.subItems.length,
-                  0
-                );
-                const selectedInCat = cat.items.reduce(
-                  (sum, grp) =>
-                    sum +
-                    grp.subItems.filter(sub => {
-                      const cName = canonicalLookups.subNameMap.get(sub.id);
-                      return cName ? selectedSet.has(cName) : false;
-                    }).length,
-                  0
-                );
+                {searchMatchedCategories.map(cat => {
+                  const IconComp = CATEGORY_ICONS[cat.iconKey];
+                  const isActive = cat.id === activeCategory.id;
+                  const displayCat = isActive ? displayedActiveCategory : cat;
+                  const totalInCategory = displayCat.items.reduce(
+                    (sum, grp) => sum + grp.subItems.length,
+                    0
+                  );
+                  const selectedInCat = cat.items.reduce(
+                    (sum, grp) =>
+                      sum +
+                      grp.subItems.filter(sub => {
+                        const cName = canonicalLookups.subNameMap.get(sub.id);
+                        return cName ? selectedSet.has(cName) : false;
+                      }).length,
+                    0
+                  );
 
-                return (
-                  <div key={cat.id} className="col-span-1">
-                    <button
-                      type="button"
-                      data-cat-id={cat.id}
-                      onClick={() => handleSelectSidebarCategory(cat.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer outline-none ${
-                        isActive
-                          ? 'bg-[#D4AF37] text-[#141210] shadow-md'
-                          : 'bg-[#141210]/70 text-[#F7F1E5] hover:bg-[#241F17] border border-transparent hover:border-[#D4AF37]/30'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <IconComp
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-[#141210]' : 'text-[#D4AF37]'
-                          }`}
-                        />
-                        <span className="text-xs sm:text-sm font-semibold truncate">
-                          {cat.title}
+                  return (
+                    <div key={cat.id} className="col-span-1 min-w-0">
+                      <button
+                        type="button"
+                        data-cat-id={cat.id}
+                        onClick={() => handleSelectSidebarCategory(cat.id)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 sm:px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer outline-none min-w-0 ${
+                          isActive
+                            ? 'bg-[#D4AF37] text-[#141210] shadow-md'
+                            : 'bg-[#141210]/70 text-[#F7F1E5] hover:bg-[#241F17] border border-transparent hover:border-[#D4AF37]/30'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <IconComp
+                            className={`w-4 h-4 shrink-0 ${
+                              isActive ? 'text-[#141210]' : 'text-[#D4AF37]'
+                            }`}
+                          />
+                          <span className="text-xs sm:text-sm font-semibold truncate">
+                            {cat.title}
+                          </span>
                         </span>
-                      </span>
 
-                      <span className="flex items-center gap-1.5 shrink-0 tabular-nums">
-                        {selectedInCat > 0 && (
+                        <span className="flex items-center gap-1 shrink-0 tabular-nums">
+                          {selectedInCat > 0 && (
+                            <span
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                                isActive
+                                  ? 'bg-[#141210] text-[#E5C158]'
+                                  : 'bg-[#256D47] text-white'
+                              }`}
+                            >
+                              {selectedInCat}
+                            </span>
+                          )}
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                              isActive
-                                ? 'bg-[#141210] text-[#E5C158]'
-                                : 'bg-[#256D47] text-white'
+                            className={`text-[11px] font-semibold ${
+                              isActive ? 'text-[#141210]/80' : 'text-[#A89984]'
                             }`}
                           >
-                            {selectedInCat}
+                            {totalInCategory}
                           </span>
-                        )}
-                        <span
-                          className={`text-[11px] font-semibold ${
-                            isActive ? 'text-[#141210]/80' : 'text-[#A89984]'
-                          }`}
-                        >
-                          {totalInCategory}
                         </span>
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-            </nav>
+                      </button>
+                    </div>
+                  );
+                })}
+              </nav>
 
             {/* Quick Exit Menu Button in Sticky Sidebar Footer */}
             <div className="p-2.5 bg-[#141210] border-t border-[#2B2419]">
@@ -945,36 +1447,36 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
           {/* RIGHT COLUMN: Selected Menu's Items Rendered in Distinct Enlarge-on-Hover Cards */}
           <div ref={rightContentRef} className="lg:col-span-9 min-w-0 space-y-6">
             {/* Active Category Banner */}
-            <div className="bg-[#181613] rounded-2xl border border-[#D4AF37]/30 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5 min-w-0">
+            <div className="bg-[#181613] rounded-2xl border border-[#D4AF37]/30 px-4 sm:px-5 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 min-w-0">
+              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                 <div className="w-11 h-11 rounded-xl bg-[#241F17] border border-[#D4AF37]/40 flex items-center justify-center shrink-0">
                   {(() => {
                     const ActiveIcon = CATEGORY_ICONS[displayedActiveCategory.iconKey];
                     return <ActiveIcon className="w-5 h-5 text-[#E5C158]" />;
                   })()}
                 </div>
-                <div className="min-w-0">
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#F7F1E5] leading-snug">
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F7F1E5] leading-snug break-words">
                     {displayedActiveCategory.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#A89984] mt-0.5 truncate">
+                  <p className="text-xs sm:text-sm text-[#A89984] mt-0.5 break-words">
                     {displayedActiveCategory.subtitle}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 max-w-full">
                 {/* Hot / Cold / All Filter Segmented Control inside Beverages */}
                 {displayedActiveCategory.id === 'beverages' && (
                   <div
-                    className="inline-flex items-center p-1 rounded-lg bg-[#11100E] border border-[#2B2419]"
+                    className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#11100E] border border-[#2B2419] max-w-full"
                     role="group"
                     aria-label={t.menuList.beveragesTempAria}
                   >
                     <button
                       type="button"
                       onClick={() => setBevTempFilter('all')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
                         bevTempFilter === 'all'
                           ? 'bg-[#D4AF37] text-[#141210]'
                           : 'text-[#D4C8B6] hover:text-[#F7DF94]'
@@ -986,7 +1488,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                     <button
                       type="button"
                       onClick={() => setBevTempFilter('hot')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
                         bevTempFilter === 'hot'
                           ? 'bg-[#C26A27] text-white'
                           : 'text-[#D4C8B6] hover:text-[#F5B076]'
@@ -998,7 +1500,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                     <button
                       type="button"
                       onClick={() => setBevTempFilter('cold')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
                         bevTempFilter === 'cold'
                           ? 'bg-[#2C7A94] text-white'
                           : 'text-[#D4C8B6] hover:text-[#7ED0EA]'
@@ -1062,19 +1564,17 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#2B2419]">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-9 rounded-lg overflow-hidden border border-[#D4AF37]/30 bg-[#0E0D0B] shrink-0">
-                        {group.image ? (
-                          <img
-                            src={group.image}
-                            alt={group.name}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                            loading="eager"
-                            decoding="async"
-                          />
-                        ) : null}
+                        <MenuDishImage
+                          src={group.image}
+                          alt={group.name}
+                          loaderSize="xs"
+                          className="w-full h-full object-cover"
+                          loading="eager"
+                          decoding="async"
+                        />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-serif text-base sm:text-lg font-bold text-[#F7F1E5] leading-snug">
+                        <h4 className="font-serif text-base sm:text-lg font-semibold text-[#F7F1E5] leading-snug">
                           {group.name}
                         </h4>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#A89984] mt-0.5 tabular-nums">
@@ -1175,8 +1675,11 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                       return (
                         <div
                           key={sub.id}
+                          data-sub-id={sub.id}
                           className={`relative rounded-xl border flex flex-col overflow-hidden transform-gpu transition-all duration-200 ease-out hover:scale-[1.035] hover:-translate-y-1.5 hover:z-10 hover:shadow-[0_16px_32px_rgba(0,0,0,0.7)] ${
-                            isSelected
+                            highlightedSubId === sub.id
+                              ? 'bg-[#2B2417] border-[#E5C158] ring-2 ring-[#E5C158] ring-offset-2 ring-offset-[#181613] shadow-[0_0_24px_rgba(229,193,88,0.45)] z-10'
+                              : isSelected
                               ? 'bg-[#241F17] border-[#D4AF37]/80 shadow-md'
                               : 'bg-[#141210] border-[#2E261B] hover:border-[#D4AF37]/75'
                           }`}
@@ -1206,14 +1709,14 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                             className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E0D0B] border-b border-[#241F17] cursor-pointer select-none group/photo outline-none"
                           >
                             {imageUrl ? (
-                              <img
+                              <MenuDishImage
                                 src={imageUrl}
                                 alt={
                                   previewedAddonText
                                     ? `${sub.name} (${previewedAddonText})`
                                     : sub.name
                                 }
-                                referrerPolicy="no-referrer"
+                                loaderSize="md"
                                 draggable={false}
                                 className="w-full h-full object-cover pointer-events-none"
                                 loading="eager"
@@ -1221,10 +1724,9 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                                 fetchPriority={subIdx < 6 ? 'high' : 'auto'}
                               />
                             ) : (
-                              <div
-                                className="w-full h-full bg-[#0E0D0B]"
-                                aria-hidden="true"
-                              />
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1A150E] via-[#13100C] to-[#0E0C09]">
+                                <CookingPotAnimation size="md" />
+                              </div>
                             )}
 
                             {/* FSSAI Veg / Non-Veg Mark */}
@@ -1296,7 +1798,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                           <div className="p-3.5 flex items-center justify-between gap-2.5">
                             <div className="min-w-0">
                               <h5
-                                className={`text-sm font-semibold leading-snug line-clamp-2 ${
+                                className={`font-serif text-base font-semibold leading-snug line-clamp-2 ${
                                   isSelected ? 'text-[#F7DF94]' : 'text-[#F7F1E5]'
                                 }`}
                               >
@@ -1383,7 +1885,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                                             addon
                                           )
                                         }
-                                        className={`inline-flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none ${
+                                        className={`inline-flex items-center gap-1.5 pr-2 pl-1 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer max-w-full min-w-0 text-left leading-tight outline-none ${
                                           isAddonSelected
                                             ? 'bg-[#256D47] text-white'
                                             : 'bg-[#1C1915] text-[#D4C8B6] border border-[#332B1E] hover:border-[#D4AF37]/70 hover:text-[#F7DF94]'
@@ -1399,7 +1901,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                                             decoding="async"
                                           />
                                         ) : null}
-                                        <span>{addonLabel}</span>
+                                        <span className="break-words min-w-0">{addonLabel}</span>
                                         {isAddonSelected ? (
                                           <Check className="w-3 h-3 shrink-0" />
                                         ) : (
@@ -1426,8 +1928,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
               className="bg-[#181613] rounded-2xl border border-[#D4AF37]/30 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
             >
               {nextCategory ? (
-                <div className="flex flex-wrap items-center gap-3 min-w-0">
-                  <span className="text-xs sm:text-sm text-[#D4C8B6]">
+                <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
+                  <span className="text-xs sm:text-sm text-[#D4C8B6] break-words">
                     {t.menuList.autoAdvanceHint}{' '}
                     <span className="font-semibold text-[#F7DF94]">
                       {nextCategory.title}
@@ -1436,16 +1938,16 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectSidebarCategory(nextCategory.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#241F17] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#D4AF37]/40 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap outline-none"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#241F17] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#D4AF37]/40 text-xs font-bold transition-colors cursor-pointer max-w-full text-left outline-none"
                   >
-                    <span>
+                    <span className="break-words">
                       {t.menuList.nextCategoryPrefix} {nextCategory.title}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </div>
               ) : (
-                <span className="text-xs sm:text-sm text-[#D4C8B6]">
+                <span className="text-xs sm:text-sm text-[#D4C8B6] break-words">
                   {displayedActiveCategory.title}
                 </span>
               )}
@@ -1453,9 +1955,9 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
               <button
                 type="button"
                 onClick={handleExitMenu}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 outline-none"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer max-w-full shrink-0 outline-none"
               >
-                <span>{t.menuList.exitMenuBtn}</span>
+                <span className="break-words">{t.menuList.exitMenuBtn}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
@@ -1485,7 +1987,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                 </p>
                 <h3
                   id="dish-preview-modal-title"
-                  className="font-serif text-lg sm:text-xl font-bold text-[#F7F1E5] truncate mt-0.5"
+                  className="font-serif text-lg sm:text-xl font-semibold text-[#F7F1E5] truncate mt-0.5"
                 >
                   {activeModalData.sub.name}
                 </h3>
@@ -1507,7 +2009,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
               <div className="md:col-span-7 space-y-3.5">
                 <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-[#D4AF37]/30 bg-[#0E0D0B]">
                   {modalPreview.imageUrl ? (
-                    <img
+                    <MenuDishImage
                       src={modalPreview.imageUrl}
                       alt={
                         modalPreview.previewedAddons.length > 0
@@ -1516,13 +2018,15 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                               .join(' + ')}`
                           : activeModalData.sub.name
                       }
-                      referrerPolicy="no-referrer"
+                      loaderSize="lg"
                       className="w-full h-full object-cover"
                       loading="eager"
                       decoding="async"
                     />
                   ) : (
-                    <div className="w-full h-full bg-[#0E0D0B]" aria-hidden="true" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1A150E] via-[#13100C] to-[#0E0C09]">
+                      <CookingPotAnimation size="lg" />
+                    </div>
                   )}
 
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#11100E]/85 border border-[#332B1E] text-xs font-semibold text-[#F7F1E5]">
@@ -1582,7 +2086,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
 
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#11100E] border border-[#2B2419]">
                   <div className="min-w-0">
-                    <h4 className="font-serif text-lg font-bold text-[#F7F1E5]">
+                    <h4 className="font-serif text-lg font-semibold text-[#F7F1E5]">
                       {activeModalData.sub.name}
                     </h4>
                     <p className="text-xs text-[#A89984] mt-0.5">
@@ -1723,14 +2227,12 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                             className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer outline-none"
                           >
                             <div className="w-10 h-8 rounded border border-[#332B1E] bg-[#0E0D0B] overflow-hidden shrink-0">
-                              {itemThumb ? (
-                                <img
-                                  src={itemThumb}
-                                  alt={item.name}
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : null}
+                              <MenuDishImage
+                                src={itemThumb}
+                                alt={item.name}
+                                loaderSize="xs"
+                                className="w-full h-full object-cover"
+                              />
                             </div>
                             <span className="min-w-0">
                               <span
