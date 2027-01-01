@@ -758,7 +758,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       'బందరు సంప్రదాయ శనగపిండి, జీడిపప్పు, యాలకులు & స్వచ్ఛమైన నెయ్యితో చేసిన ప్రసిద్ధ బందరు లడ్డూ.'
     ),
     highlights: hl(['Coastal Andhra Speciality', 'Rich Ghee Aroma', 'Secure Packaging']),
-    pricePerKg: 900,
+    pricePerKg: 400,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_sanna_boondi_laddu.webp',
     isVeg: true,
@@ -773,7 +773,7 @@ export const exportProductsCatalog: ExportProduct[] = [
       'సన్నని బూందీ ముత్యాలు, కుంకుమపువ్వు, యాలకులు & జీడిపప్పుతో చేసిన మృదువైన మోతీచూర్ లడ్డూ.'
     ),
     highlights: hl(['Delicate Boondi Pearls', 'Melon Seeds & Cashews', 'Protective Packaging']),
-    pricePerKg: 900,
+    pricePerKg: 600,
     packSizes: ALL_PACKS,
     image: '/assets/menu/sweet_laddu.webp',
     isVeg: true,
@@ -848,11 +848,26 @@ export const exportProductsCatalog: ExportProduct[] = [
       'పొరలుగా ఉండి యాలకులు, కుంకుమపువ్వు పాకంలో ముంచిన రుచికరమైన బాదుషా.'
     ),
     highlights: hl(['Flaky Layers', 'Cardamom-Saffron Syrup', 'Sealed Packaging']),
-    pricePerKg: 700,
+    pricePerKg: 300,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_badusha.webp',
     isVeg: true,
     shelfLife: shelf('15 Days', '15 రోజులు', '15 दिन', '15 நாட்கள்', '15 ദിവസം', '15 ದಿನಗಳು'),
+  },
+  {
+    id: 'exp-boondi-mithai',
+    category: 'sweets',
+    name: label('Boondi Mithai', 'బూందీ మిఠాయి', 'बूंदी मिठाई', 'பூந்தி மிட்டாய்', 'ബൂന്തി മിഠായി', 'ಬೂಂದಿ ಮಿಠಾಯಿ'),
+    description: label(
+      'Crisp golden gram flour boondi pearls bound lightly in fragrant cardamom and jaggery or sugar syrup — a beloved Andhra festival sweet.',
+      'యాలకుల సువాసనతో కూడిన పాకంలో కరకరలాడే శనగపిండి బూందీతో చేసిన సంప్రదాయ ఆంధ్ర బూందీ మిఠాయి.'
+    ),
+    highlights: hl(['Golden Crisp Boondi', 'Cardamom Scented Syrup', 'Fresh Batch Prepared']),
+    pricePerKg: 300,
+    packSizes: ALL_PACKS,
+    image: '/assets/menu/des_sanna_boondi_laddu.webp',
+    isVeg: true,
+    shelfLife: shelf('30 Days', '30 రోజులు', '30 दिन', '30 நாட்கள்', '30 ദിവസം', '30 ದಿನಗಳು'),
   },
   {
     id: 'exp-jeedi-pappu-paakam',
