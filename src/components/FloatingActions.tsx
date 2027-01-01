@@ -52,10 +52,10 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, o
   };
 
   const positionClass = footerVisible
-    ? 'bottom-[124px] sm:bottom-[88px] right-4 sm:right-6 flex-row items-center gap-2'
+    ? 'bottom-[144px] sm:bottom-[112px] right-4 sm:right-6 flex-row items-center gap-2'
     : bannerVisible
-      ? 'bottom-6 sm:bottom-8 right-4 sm:right-6 flex-row items-center gap-2'
-      : 'bottom-6 sm:bottom-8 right-4 sm:right-6 flex-col items-end gap-2.5 sm:gap-3';
+      ? 'bottom-[76px] sm:bottom-[80px] right-4 sm:right-6 flex-row items-center gap-2'
+      : 'bottom-[76px] sm:bottom-[80px] right-4 sm:right-6 flex-col items-end gap-2.5 sm:gap-3';
 
   return (
     <div
