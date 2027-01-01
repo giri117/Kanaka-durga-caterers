@@ -3,7 +3,7 @@
  * Authentic Guntur Catering & Worldwide Export by Mr. Parvateesam Viswanadhuni
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { OurEthos } from './components/OurEthos';
@@ -21,6 +21,7 @@ import { FloatingActions } from './components/FloatingActions';
 import { QuoteSuccessModal } from './components/QuoteSuccessModal';
 import { ScrollReveal } from './components/ScrollReveal';
 import { CookingLoader } from './components/CookingLoader';
+import { NewYearWishesModal } from './components/NewYearWishesModal';
 import { WorldwideExportMenuPage } from './components/WorldwideExportMenuPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Language } from './data/translations';
@@ -50,6 +51,17 @@ export default function App() {
     data: QuoteFormData;
     quoteId: string;
   } | null>(null);
+
+  // New Year wishes modal shown for 10s right after loading finishes
+  const [showNewYearWishes, setShowNewYearWishes] = useState<boolean>(false);
+
+  const handleLoaderComplete = useCallback(() => {
+    setShowNewYearWishes(true);
+  }, []);
+
+  const handleCloseNewYearWishes = useCallback(() => {
+    setShowNewYearWishes(false);
+  }, []);
 
   const manualScrollUntilRef = useRef<number>(0);
 
@@ -174,7 +186,14 @@ export default function App() {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#11100E] text-[#F7F1E5] flex flex-col relative selection:bg-[#D4AF37]/30 selection:text-[#F7DF94]">
       {/* Initial frosted-veil cooking reveal loader */}
-      <CookingLoader />
+      <CookingLoader onComplete={handleLoaderComplete} />
+
+      {/* Centered New Year 2027 wishes modal with firecrackers for 10 seconds after load */}
+      <NewYearWishesModal
+        isOpen={showNewYearWishes}
+        onClose={handleCloseNewYearWishes}
+        durationMs={10000}
+      />
 
       {/* Navigation Header with active tab tracking and cursor pointer */}
       <Navbar

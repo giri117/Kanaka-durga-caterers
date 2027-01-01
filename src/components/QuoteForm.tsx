@@ -100,7 +100,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   useEffect(() => {
     if (initialOccasion) {
       let matched = initialOccasion;
-      if (initialOccasion.includes('Marriage')) matched = 'Marriages & Reception Banquets';
+      if (initialOccasion.includes('Marriage') || initialOccasion.includes('Wedding')) matched = 'Marriages & Reception Banquets';
       else if (initialOccasion.includes('Gruhapravesam')) matched = 'Gruhapravesam & Housewarming';
       else if (initialOccasion.includes('Sreemantham')) matched = 'Sreemantham & Cradle Ceremony';
       else if (initialOccasion.includes('Upanayanam')) matched = 'Upanayanam & Dhoti / Half-Saree';

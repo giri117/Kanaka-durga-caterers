@@ -2,9 +2,13 @@ import {
   ALLOWED_CHANNELS,
   ALLOWED_SOURCES,
   ALLOWED_STATUSES,
-  Enquiry,
+  CateringEnquiry,
+  ExportEnquiry,
   connectMongo,
   escapeRegExp,
+  getEnquiryModel,
+  getEnquiryModelByQuoteId,
+  getTableStats,
   sanitizeQuoteId,
 } from '../../server/mongo.mjs';
 import {
@@ -91,6 +95,17 @@ export default async (request) => {
     }
 
     if (path === '/enquiries' && method === 'GET') {
+      const rawTable = (
+        url.searchParams.get('table') ||
+        url.searchParams.get('source') ||
+        'catering'
+      )
+        .trim()
+        .toLowerCase();
+      const table =
+        ALLOWED_SOURCES.includes(rawTable) && rawTable === 'export' ? 'export' : 'catering';
+      const Model = getEnquiryModel(table);
+
       const filter = {};
       const statusParam = (url.searchParams.get('status') || 'all').trim().toLowerCase();
       if (statusParam !== 'all' && ALLOWED_STATUSES.includes(statusParam)) {
@@ -102,41 +117,49 @@ export default async (request) => {
         filter.channelsUsed = channelParam;
       }
 
-      const sourceParam = (url.searchParams.get('source') || 'all').trim().toLowerCase();
-      if (sourceParam !== 'all' && ALLOWED_SOURCES.includes(sourceParam)) {
-        filter.source = sourceParam;
+      const paymentParam = (url.searchParams.get('payment') || 'all').trim().toLowerCase();
+      if (paymentParam === 'paid') {
+        filter.paymentMade = true;
+      } else if (paymentParam === 'unpaid') {
+        filter.paymentMade = { $ne: true };
       }
 
       const searchParam = (url.searchParams.get('q') || '').trim().slice(0, 80);
       if (searchParam) {
         const rx = new RegExp(escapeRegExp(searchParam), 'i');
-        filter.$or = [
-          { quoteId: rx },
-          { fullName: rx },
-          { mobileNumber: rx },
-          { email: rx },
-          { location: rx },
-          { occasion: rx },
-          { selectedDishes: rx },
-        ];
+        filter.$or =
+          table === 'export'
+            ? [
+                { quoteId: rx },
+                { fullName: rx },
+                { mobileNumber: rx },
+                { email: rx },
+                { destination: rx },
+                { exportItems: rx },
+              ]
+            : [
+                { quoteId: rx },
+                { fullName: rx },
+                { mobileNumber: rx },
+                { email: rx },
+                { location: rx },
+                { occasion: rx },
+                { selectedDishes: rx },
+              ];
       }
 
-      const [enquiries, totalAll, convertedCount, newCount] = await Promise.all([
-        Enquiry.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
-        Enquiry.countDocuments({}),
-        Enquiry.countDocuments({ isConverted: true }),
-        Enquiry.countDocuments({ orderStatus: 'new' }),
+      const [enquiries, cateringStats, exportStats] = await Promise.all([
+        Model.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
+        getTableStats(CateringEnquiry),
+        getTableStats(ExportEnquiry),
       ]);
 
       return jsonResponse({
         success: true,
-        stats: {
-          total: totalAll,
-          converted: convertedCount,
-          pending: totalAll - convertedCount,
-          newCount,
-          conversionRate: totalAll > 0 ? Math.round((convertedCount / totalAll) * 100) : 0,
-        },
+        table,
+        stats: table === 'export' ? exportStats : cateringStats,
+        cateringStats,
+        exportStats,
         enquiries,
       });
     }
@@ -147,6 +170,11 @@ export default async (request) => {
       if (!safeQuoteId) {
         return jsonResponse({ success: false, error: 'Invalid quote ID.' }, 400);
       }
+
+      const rawTable = (url.searchParams.get('table') || '').trim().toLowerCase();
+      const Model = ALLOWED_SOURCES.includes(rawTable)
+        ? getEnquiryModel(rawTable)
+        : getEnquiryModelByQuoteId(safeQuoteId);
 
       if (method === 'PATCH') {
         const body = await request.json().catch(() => ({}));
@@ -176,11 +204,16 @@ export default async (request) => {
           update.adminNotes = body.adminNotes.trim().slice(0, 2000);
         }
 
+        if (typeof body?.paymentMade === 'boolean') {
+          update.paymentMade = body.paymentMade;
+          update.paidAt = body.paymentMade ? new Date() : null;
+        }
+
         if (Object.keys(update).length === 0) {
           return jsonResponse({ success: false, error: 'No valid fields to update.' }, 400);
         }
 
-        const updated = await Enquiry.findOneAndUpdate(
+        const updated = await Model.findOneAndUpdate(
           { quoteId: safeQuoteId },
           { $set: update },
           { new: true, runValidators: true }
@@ -194,7 +227,7 @@ export default async (request) => {
       }
 
       if (method === 'DELETE') {
-        const deleted = await Enquiry.findOneAndDelete({ quoteId: safeQuoteId }).lean();
+        const deleted = await Model.findOneAndDelete({ quoteId: safeQuoteId }).lean();
         if (!deleted) {
           return jsonResponse({ success: false, error: 'Enquiry not found.' }, 404);
         }

@@ -939,8 +939,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                         type="text"
                         value={sidebarSearch}
                         onChange={e => setSidebarSearch(e.target.value)}
-                        placeholder="Search category or item..."
-                        aria-label="Search category or item"
+                        placeholder="Search categories or menu items..."
+                        aria-label="Search categories or menu items"
                         className="w-full pl-8 pr-8 py-2 rounded-lg bg-[#1E1A15] border border-[#3A3022] focus:border-[#D4AF37] text-xs text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none transition-colors"
                       />
                       {sidebarSearch && (
@@ -1093,7 +1093,7 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
             className="h-[1px] w-8 sm:w-14 bg-gradient-to-r from-transparent to-[#D4AF37]"
             aria-hidden="true"
           />
-          <span className="font-small-label inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#E5C158]">
+          <span className="font-small-label inline-flex items-center gap-1.5 text-[11px] tracking-widest text-[#E5C158]">
             <Utensils className="w-3.5 h-3.5 text-[#D4AF37]" />
             <span>{t.menuList.badge}</span>
           </span>
@@ -1259,8 +1259,8 @@ export const FullMenuList: React.FC<FullMenuListProps> = ({
                   type="text"
                   value={sidebarSearch}
                   onChange={e => setSidebarSearch(e.target.value)}
-                  placeholder="Search category or item..."
-                  aria-label="Search category or item"
+                  placeholder="Search categories or menu items..."
+                  aria-label="Search categories or menu items"
                   className="w-full pl-8 pr-7 py-2 rounded-lg bg-[#1E1A15] border border-[#3A3022] focus:border-[#D4AF37] text-xs text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none transition-colors"
                 />
                 {sidebarSearch && (

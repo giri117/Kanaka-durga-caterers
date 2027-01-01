@@ -5,48 +5,92 @@ export const ALLOWED_CHANNELS = ['form', 'whatsapp', 'email'];
 export const ALLOWED_SOURCES = ['catering', 'export'];
 export const ALLOWED_STATUSES = ['new', 'contacted', 'converted', 'cancelled'];
 
-const EnquirySchema = new mongoose.Schema(
+const sharedEnquiryFields = {
+  quoteId: {
+    type: String,
+    required: true,
+    unique: true,
+    index: true,
+    trim: true,
+    maxlength: 32,
+  },
+  channel: {
+    type: String,
+    enum: ALLOWED_CHANNELS,
+    default: 'form',
+  },
+  channelsUsed: {
+    type: [String],
+    default: ['form'],
+  },
+  fullName: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 120,
+  },
+  mobileNumber: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 20,
+  },
+  email: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 160,
+  },
+  specialNotes: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 1500,
+  },
+  isConverted: {
+    type: Boolean,
+    default: false,
+    index: true,
+  },
+  orderStatus: {
+    type: String,
+    enum: ALLOWED_STATUSES,
+    default: 'new',
+    index: true,
+  },
+  convertedAt: {
+    type: Date,
+    default: null,
+  },
+  paymentMade: {
+    type: Boolean,
+    default: false,
+    index: true,
+  },
+  paidAt: {
+    type: Date,
+    default: null,
+  },
+  adminNotes: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 2000,
+  },
+  emailDispatched: {
+    type: Boolean,
+    default: false,
+  },
+};
+
+// Dedicated MongoDB collection (table): catering_enquiries
+const CateringEnquirySchema = new mongoose.Schema(
   {
-    quoteId: {
-      type: String,
-      required: true,
-      unique: true,
-      index: true,
-      trim: true,
-      maxlength: 32,
-    },
+    ...sharedEnquiryFields,
     source: {
       type: String,
-      enum: ALLOWED_SOURCES,
       default: 'catering',
-      index: true,
-    },
-    channel: {
-      type: String,
-      enum: ALLOWED_CHANNELS,
-      default: 'form',
-    },
-    channelsUsed: {
-      type: [String],
-      default: ['form'],
-    },
-    fullName: {
-      type: String,
-      required: true,
-      trim: true,
-      maxlength: 120,
-    },
-    mobileNumber: {
-      type: String,
-      default: '',
-      trim: true,
-      maxlength: 20,
-    },
-    email: {
-      type: String,
-      default: '',
-      trim: true,
-      maxlength: 160,
+      enum: ['catering'],
     },
     occasion: {
       type: String,
@@ -67,10 +111,10 @@ const EnquirySchema = new mongoose.Schema(
       maxlength: 80,
     },
     guestCount: {
-      type: String,
-      default: '100',
-      trim: true,
-      maxlength: 20,
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100000,
     },
     location: {
       type: String,
@@ -90,45 +134,58 @@ const EnquirySchema = new mongoose.Schema(
       trim: true,
       maxlength: 80,
     },
-    specialNotes: {
-      type: String,
-      default: '',
-      trim: true,
-      maxlength: 1500,
-    },
     selectedDishes: {
       type: [String],
       default: [],
     },
-    isConverted: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-    orderStatus: {
+  },
+  {
+    timestamps: true,
+    collection: 'catering_enquiries',
+  }
+);
+
+// Dedicated MongoDB collection (table): export_enquiries
+const ExportEnquirySchema = new mongoose.Schema(
+  {
+    ...sharedEnquiryFields,
+    source: {
       type: String,
-      enum: ALLOWED_STATUSES,
-      default: 'new',
-      index: true,
+      default: 'export',
+      enum: ['export'],
     },
-    convertedAt: {
-      type: Date,
-      default: null,
-    },
-    adminNotes: {
+    inquiryDate: {
       type: String,
       default: '',
       trim: true,
-      maxlength: 2000,
+      maxlength: 30,
     },
-    emailDispatched: {
-      type: Boolean,
-      default: false,
+    destination: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 260,
+    },
+    itemCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 1000,
+    },
+    exportItems: {
+      type: [String],
+      default: [],
+    },
+    preferredContactTime: {
+      type: String,
+      default: 'Immediate / Export Desk',
+      trim: true,
+      maxlength: 80,
     },
   },
   {
     timestamps: true,
-    collection: 'enquiries',
+    collection: 'export_enquiries',
   }
 );
 
@@ -144,11 +201,26 @@ const AdminConfigSchema = new mongoose.Schema(
   }
 );
 
-export const Enquiry =
-  mongoose.models.Enquiry || mongoose.model('Enquiry', EnquirySchema);
+export const CateringEnquiry =
+  mongoose.models.CateringEnquiry ||
+  mongoose.model('CateringEnquiry', CateringEnquirySchema);
+
+export const ExportEnquiry =
+  mongoose.models.ExportEnquiry ||
+  mongoose.model('ExportEnquiry', ExportEnquirySchema);
 
 export const AdminConfig =
   mongoose.models.AdminConfig || mongoose.model('AdminConfig', AdminConfigSchema);
+
+export function getEnquiryModel(source) {
+  return source === 'export' ? ExportEnquiry : CateringEnquiry;
+}
+
+export function getEnquiryModelByQuoteId(quoteId) {
+  return String(quoteId || '').startsWith('KDC-EXP-')
+    ? ExportEnquiry
+    : CateringEnquiry;
+}
 
 export function isMongoConfigured() {
   const uri = process.env.MONGODB_URI?.trim();
@@ -193,6 +265,12 @@ export function sanitizeString(value, maxLen = 200, fallback = '') {
   return trimmed ? trimmed.slice(0, maxLen) : fallback;
 }
 
+export function sanitizeCount(value, max = 100000) {
+  const parsed = Number.parseInt(String(value ?? '0'), 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.min(max, parsed);
+}
+
 export function sanitizeChannel(value) {
   if (typeof value !== 'string') return 'form';
   const lower = value.trim().toLowerCase();
@@ -220,57 +298,118 @@ export function escapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+export async function getTableStats(Model) {
+  const [total, converted, paid, newCount] = await Promise.all([
+    Model.countDocuments({}),
+    Model.countDocuments({ isConverted: true }),
+    Model.countDocuments({ paymentMade: true }),
+    Model.countDocuments({ orderStatus: 'new' }),
+  ]);
+  return {
+    total,
+    converted,
+    pending: total - converted,
+    paid,
+    unpaid: total - paid,
+    newCount,
+    conversionRate: total > 0 ? Math.round((converted / total) * 100) : 0,
+  };
+}
+
 export async function upsertEnquiryInDb(record) {
   const conn = await connectMongo();
   if (!conn) {
-    return { saved: false, reason: 'not_configured', doc: null };
+    return { saved: false, reason: 'not_configured', doc: null, collection: null };
   }
 
   const safeQuoteId = sanitizeQuoteId(record.quoteId || record.id);
   if (!safeQuoteId) {
-    return { saved: false, reason: 'invalid_quote_id', doc: null };
+    return { saved: false, reason: 'invalid_quote_id', doc: null, collection: null };
   }
 
   const channel = sanitizeChannel(record.channel);
   const source = sanitizeSource(record.source, safeQuoteId);
-  const dishes = sanitizeDishes(record.selectedDishes);
+  const items = sanitizeDishes(record.selectedDishes ?? record.exportItems);
 
-  const setFields = {
+  const sharedSet = {
     source,
     channel,
     fullName: sanitizeString(record.fullName, 120, 'Website Guest'),
     mobileNumber: sanitizeString(record.mobileNumber, 20, ''),
     email: sanitizeString(record.email, 160, ''),
-    occasion: sanitizeString(record.occasion, 140, 'Not specified'),
-    eventDate: sanitizeString(record.eventDate, 30, ''),
-    cateringStyle: sanitizeString(record.cateringStyle, 80, 'Pure Vegetarian'),
-    guestCount: sanitizeString(String(record.guestCount ?? '100'), 20, '100'),
-    location: sanitizeString(record.location, 260, ''),
-    callbackDate: sanitizeString(record.callbackDate, 30, ''),
-    callbackTime: sanitizeString(record.callbackTime, 80, 'Immediate / Any Time'),
     specialNotes: sanitizeString(record.specialNotes, 1500, ''),
-    selectedDishes: dishes,
   };
 
   if (record.emailDispatched === true) {
-    setFields.emailDispatched = true;
+    sharedSet.emailDispatched = true;
   }
 
-  const doc = await Enquiry.findOneAndUpdate(
+  const onInsert = {
+    quoteId: safeQuoteId,
+    isConverted: false,
+    orderStatus: 'new',
+    convertedAt: null,
+    paymentMade: false,
+    paidAt: null,
+    adminNotes: '',
+  };
+
+  if (source === 'export') {
+    const exportSet = {
+      ...sharedSet,
+      inquiryDate: sanitizeString(
+        record.inquiryDate || record.eventDate,
+        30,
+        new Date().toISOString().slice(0, 10)
+      ),
+      destination: sanitizeString(
+        record.destination || record.location,
+        260,
+        'Worldwide Parcel'
+      ),
+      itemCount: sanitizeCount(record.itemCount ?? items.length ?? record.guestCount, 1000),
+      exportItems: items,
+      preferredContactTime: sanitizeString(
+        record.preferredContactTime || record.callbackTime,
+        80,
+        'Immediate / Export Desk'
+      ),
+    };
+
+    const doc = await ExportEnquiry.findOneAndUpdate(
+      { quoteId: safeQuoteId },
+      {
+        $set: exportSet,
+        $addToSet: { channelsUsed: channel },
+        $setOnInsert: onInsert,
+      },
+      { upsert: true, new: true, runValidators: true }
+    ).lean();
+
+    return { saved: true, reason: 'ok', doc, collection: 'export_enquiries' };
+  }
+
+  const cateringSet = {
+    ...sharedSet,
+    occasion: sanitizeString(record.occasion, 140, 'Not specified'),
+    eventDate: sanitizeString(record.eventDate, 30, ''),
+    cateringStyle: sanitizeString(record.cateringStyle, 80, 'Pure Vegetarian'),
+    guestCount: sanitizeCount(record.guestCount, 100000),
+    location: sanitizeString(record.location, 260, ''),
+    callbackDate: sanitizeString(record.callbackDate, 30, ''),
+    callbackTime: sanitizeString(record.callbackTime, 80, 'Immediate / Any Time'),
+    selectedDishes: items,
+  };
+
+  const doc = await CateringEnquiry.findOneAndUpdate(
     { quoteId: safeQuoteId },
     {
-      $set: setFields,
+      $set: cateringSet,
       $addToSet: { channelsUsed: channel },
-      $setOnInsert: {
-        quoteId: safeQuoteId,
-        isConverted: false,
-        orderStatus: 'new',
-        convertedAt: null,
-        adminNotes: '',
-      },
+      $setOnInsert: onInsert,
     },
     { upsert: true, new: true, runValidators: true }
   ).lean();
 
-  return { saved: true, reason: 'ok', doc };
+  return { saved: true, reason: 'ok', doc, collection: 'catering_enquiries' };
 }

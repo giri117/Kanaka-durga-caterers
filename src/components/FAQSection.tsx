@@ -130,10 +130,19 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
 
       {/* Bottom 24x7 Callout */}
       <div className="mt-8 bg-[#181511] rounded-2xl border border-[#D4AF37]/40 px-6 py-5 sm:px-8 sm:py-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
-        <div className="text-center md:text-left">
-          <p className="font-serif text-base sm:text-lg font-bold text-[#F7F1E5] leading-snug">
-            {t.bottomPrompt}
-          </p>
+        <div className="text-center md:text-left space-y-1">
+          {t.bottomPrompt.split(/\n\s*\n/).map((line, i) => (
+            <p
+              key={i}
+              className={
+                i === 0
+                  ? 'font-serif text-base sm:text-lg font-bold text-[#F7F1E5] leading-snug'
+                  : 'text-xs sm:text-sm text-[#D4C8B6] leading-relaxed'
+              }
+            >
+              {line}
+            </p>
+          ))}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3 shrink-0 max-w-full">

@@ -13,7 +13,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang }) => {
   const f = translations[currentLang].footer;
 
   return (
-    <footer className="bg-[#0B0A09] text-[#D4C8B6] py-6 border-t border-[#D4AF37]/25">
+    <footer id="site-footer" className="bg-[#0B0A09] text-[#D4C8B6] py-7 border-t border-[#D4AF37]/25">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-[#A89984]">
           <p className="text-center sm:text-left break-words">{f.copyright}</p>
@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang }) => {
               title="Follow @kanakadurgafoods on Instagram"
             >
               <InstagramIcon className="w-3.5 h-3.5" />
-              <span>{CONTACTS.instagramHandle}</span>
+              <span>Instagram: {CONTACTS.instagramHandle}</span>
             </a>
             <span>•</span>
             <a

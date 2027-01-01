@@ -6,12 +6,14 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  CreditCard,
   Database,
   Globe,
   Lock,
   LogOut,
   Mail,
   MapPin,
+  Package,
   Phone,
   RefreshCw,
   Save,
@@ -26,7 +28,8 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 type OrderStatus = 'new' | 'contacted' | 'converted' | 'cancelled';
 type ChannelType = 'form' | 'whatsapp' | 'email';
-type SourceType = 'catering' | 'export';
+type TableType = 'catering' | 'export';
+type PaymentFilter = 'all' | 'paid' | 'unpaid';
 
 interface AdminStatus {
   mongoConfigured: boolean;
@@ -36,43 +39,68 @@ interface AdminStatus {
   authenticated: boolean;
 }
 
-interface EnquiryRecord {
+interface BaseEnquiryRecord {
   quoteId: string;
-  source: SourceType;
+  source: TableType;
   channelsUsed: ChannelType[];
-  lastChannel: ChannelType;
   fullName: string;
   mobileNumber: string;
   email: string;
-  occasion: string;
-  eventDate: string;
-  cateringStyle: string;
-  guestCount: number;
-  location: string;
-  callbackDate: string;
-  callbackTime: string;
   specialNotes: string;
-  selectedDishes: string[];
   isConverted: boolean;
   orderStatus: OrderStatus;
   convertedAt: string | null;
+  paymentMade: boolean;
+  paidAt: string | null;
   adminNotes: string;
   createdAt: string;
   updatedAt: string;
 }
 
+interface CateringEnquiryRecord extends BaseEnquiryRecord {
+  source: 'catering';
+  occasion?: string;
+  eventDate?: string;
+  cateringStyle?: string;
+  guestCount?: number;
+  location?: string;
+  callbackDate?: string;
+  callbackTime?: string;
+  selectedDishes?: string[];
+}
+
+interface ExportEnquiryRecord extends BaseEnquiryRecord {
+  source: 'export';
+  inquiryDate?: string;
+  destination?: string;
+  itemCount?: number;
+  exportItems?: string[];
+  preferredContactTime?: string;
+}
+
+type EnquiryRecord = CateringEnquiryRecord | ExportEnquiryRecord;
+
 interface EnquiryStats {
   total: number;
   converted: number;
   pending: number;
+  paid: number;
+  unpaid: number;
   newCount: number;
   conversionRate: number;
 }
 
-const STATUS_META: Record<
-  OrderStatus,
-  { label: string; badgeClass: string }
-> = {
+const EMPTY_STATS: EnquiryStats = {
+  total: 0,
+  converted: 0,
+  pending: 0,
+  paid: 0,
+  unpaid: 0,
+  newCount: 0,
+  conversionRate: 0,
+};
+
+const STATUS_META: Record<OrderStatus, { label: string; badgeClass: string }> = {
   new: {
     label: 'New',
     badgeClass: 'bg-amber-950/60 text-amber-300 border-amber-500/40',
@@ -130,6 +158,13 @@ function formatDateTime(iso: string): string {
   });
 }
 
+function getEnquiryItems(item: EnquiryRecord): string[] {
+  if (item.source === 'export') {
+    return Array.isArray(item.exportItems) ? item.exportItems : [];
+  }
+  return Array.isArray(item.selectedDishes) ? item.selectedDishes : [];
+}
+
 export const AdminDashboard: React.FC = () => {
   const [statusLoading, setStatusLoading] = useState(true);
   const [status, setStatus] = useState<AdminStatus | null>(null);
@@ -144,15 +179,14 @@ export const AdminDashboard: React.FC = () => {
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  // Separate table tab state (catering_enquiries vs export_enquiries)
+  const [activeTable, setActiveTable] = useState<TableType>('catering');
+
   // Dashboard data state
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
-  const [stats, setStats] = useState<EnquiryStats>({
-    total: 0,
-    converted: 0,
-    pending: 0,
-    newCount: 0,
-    conversionRate: 0,
-  });
+  const [stats, setStats] = useState<EnquiryStats>(EMPTY_STATS);
+  const [cateringStats, setCateringStats] = useState<EnquiryStats>(EMPTY_STATS);
+  const [exportStats, setExportStats] = useState<EnquiryStats>(EMPTY_STATS);
   const [loadingList, setLoadingList] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
 
@@ -160,7 +194,7 @@ export const AdminDashboard: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | OrderStatus>('all');
   const [filterChannel, setFilterChannel] = useState<'all' | ChannelType>('all');
-  const [filterSource, setFilterSource] = useState<'all' | SourceType>('all');
+  const [filterPayment, setFilterPayment] = useState<PaymentFilter>('all');
 
   // Row interactions
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -169,33 +203,36 @@ export const AdminDashboard: React.FC = () => {
   const [savedNoticeId, setSavedNoticeId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
-  const checkStatus = useCallback(async (tokenOverride?: string | null) => {
-    setStatusLoading(true);
-    setStatusError(null);
-    try {
-      const headers: Record<string, string> = {};
-      const activeToken = tokenOverride !== undefined ? tokenOverride : authToken;
-      if (activeToken) {
-        headers.Authorization = `Bearer ${activeToken}`;
+  const checkStatus = useCallback(
+    async (tokenOverride?: string | null) => {
+      setStatusLoading(true);
+      setStatusError(null);
+      try {
+        const headers: Record<string, string> = {};
+        const activeToken = tokenOverride !== undefined ? tokenOverride : authToken;
+        if (activeToken) {
+          headers.Authorization = `Bearer ${activeToken}`;
+        }
+        const res = await fetch('/api/admin/status', { headers });
+        const isJson = res.headers.get('content-type')?.includes('application/json');
+        if (!res.ok || !isJson) {
+          throw new Error('Could not reach the admin service.');
+        }
+        const data: AdminStatus = await res.json();
+        setStatus(data);
+        if (activeToken && !data.authenticated) {
+          setAuthToken(null);
+        }
+      } catch (err) {
+        setStatusError(
+          err instanceof Error ? err.message : 'Unable to connect to the server.'
+        );
+      } finally {
+        setStatusLoading(false);
       }
-      const res = await fetch('/api/admin/status', { headers });
-      const isJson = res.headers.get('content-type')?.includes('application/json');
-      if (!res.ok || !isJson) {
-        throw new Error('Could not reach the admin service.');
-      }
-      const data: AdminStatus = await res.json();
-      setStatus(data);
-      if (activeToken && !data.authenticated) {
-        setAuthToken(null);
-      }
-    } catch (err) {
-      setStatusError(
-        err instanceof Error ? err.message : 'Unable to connect to the server.'
-      );
-    } finally {
-      setStatusLoading(false);
-    }
-  }, [authToken]);
+    },
+    [authToken]
+  );
 
   useEffect(() => {
     void checkStatus(null);
@@ -204,14 +241,15 @@ export const AdminDashboard: React.FC = () => {
   }, []);
 
   const fetchEnquiries = useCallback(
-    async (token: string) => {
+    async (token: string, tableToLoad: TableType = activeTable) => {
       setLoadingList(true);
       setListError(null);
       try {
         const params = new URLSearchParams();
+        params.set('table', tableToLoad);
         if (filterStatus !== 'all') params.set('status', filterStatus);
         if (filterChannel !== 'all') params.set('channel', filterChannel);
-        if (filterSource !== 'all') params.set('source', filterSource);
+        if (filterPayment !== 'all') params.set('payment', filterPayment);
         if (searchTerm.trim()) params.set('q', searchTerm.trim());
 
         const res = await fetch(`/api/admin/enquiries?${params.toString()}`, {
@@ -233,7 +271,10 @@ export const AdminDashboard: React.FC = () => {
           ? data.enquiries
           : [];
         setEnquiries(records);
-        if (data.stats) setStats(data.stats);
+        if (data.stats) setStats({ ...EMPTY_STATS, ...data.stats });
+        if (data.cateringStats)
+          setCateringStats({ ...EMPTY_STATS, ...data.cateringStats });
+        if (data.exportStats) setExportStats({ ...EMPTY_STATS, ...data.exportStats });
         setNotesDraftById(prev => {
           const next = { ...prev };
           for (const rec of records) {
@@ -251,16 +292,25 @@ export const AdminDashboard: React.FC = () => {
         setLoadingList(false);
       }
     },
-    [filterStatus, filterChannel, filterSource, searchTerm]
+    [activeTable, filterStatus, filterChannel, filterPayment, searchTerm]
   );
 
   useEffect(() => {
     if (!authToken) return;
     const timer = window.setTimeout(() => {
-      void fetchEnquiries(authToken);
-    }, 180);
+      void fetchEnquiries(authToken, activeTable);
+    }, 150);
     return () => window.clearTimeout(timer);
-  }, [authToken, fetchEnquiries]);
+  }, [authToken, activeTable, fetchEnquiries]);
+
+  const handleSwitchTable = (nextTable: TableType) => {
+    if (nextTable === activeTable) return;
+    setActiveTable(nextTable);
+    setExpandedId(null);
+    setConfirmDeleteId(null);
+    setEnquiries([]);
+    setStats(nextTable === 'export' ? exportStats : cateringStats);
+  };
 
   const handleSetupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -339,14 +389,21 @@ export const AdminDashboard: React.FC = () => {
 
   const handleUpdateEnquiry = async (
     quoteId: string,
-    patch: { isConverted?: boolean; orderStatus?: OrderStatus; adminNotes?: string }
+    patch: {
+      isConverted?: boolean;
+      paymentMade?: boolean;
+      orderStatus?: OrderStatus;
+      adminNotes?: string;
+    }
   ) => {
     if (!authToken) return;
     setBusyId(quoteId);
     setListError(null);
     try {
       const res = await fetch(
-        `/api/admin/enquiries/${encodeURIComponent(quoteId)}`,
+        `/api/admin/enquiries/${encodeURIComponent(quoteId)}?table=${encodeURIComponent(
+          activeTable
+        )}`,
         {
           method: 'PATCH',
           headers: {
@@ -376,8 +433,7 @@ export const AdminDashboard: React.FC = () => {
       window.setTimeout(() => {
         setSavedNoticeId(curr => (curr === quoteId ? null : curr));
       }, 1800);
-      // Refresh KPI counts
-      void fetchEnquiries(authToken);
+      void fetchEnquiries(authToken, activeTable);
     } catch (err) {
       setListError(
         err instanceof Error ? err.message : 'Unable to save changes.'
@@ -393,7 +449,9 @@ export const AdminDashboard: React.FC = () => {
     setListError(null);
     try {
       const res = await fetch(
-        `/api/admin/enquiries/${encodeURIComponent(quoteId)}`,
+        `/api/admin/enquiries/${encodeURIComponent(quoteId)}?table=${encodeURIComponent(
+          activeTable
+        )}`,
         {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${authToken}` },
@@ -410,7 +468,7 @@ export const AdminDashboard: React.FC = () => {
       setConfirmDeleteId(null);
       setExpandedId(curr => (curr === quoteId ? null : curr));
       setEnquiries(prev => prev.filter(item => item.quoteId !== quoteId));
-      void fetchEnquiries(authToken);
+      void fetchEnquiries(authToken, activeTable);
     } catch (err) {
       setListError(
         err instanceof Error ? err.message : 'Unable to delete enquiry.'
@@ -418,6 +476,269 @@ export const AdminDashboard: React.FC = () => {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const renderExpandedPanel = (item: EnquiryRecord) => {
+    const isBusy = busyId === item.quoteId;
+    const digits = safeDigits(item.mobileNumber);
+    const mailHref = safeMailto(item.email, item.quoteId);
+    const notesVal =
+      notesDraftById[item.quoteId] !== undefined
+        ? notesDraftById[item.quoteId]
+        : item.adminNotes || '';
+    const orderItems = getEnquiryItems(item);
+    const cateringItem =
+      item.source === 'catering' ? (item as CateringEnquiryRecord) : null;
+    const exportItem =
+      item.source === 'export' ? (item as ExportEnquiryRecord) : null;
+    const statusMeta = STATUS_META[item.orderStatus] || STATUS_META.new;
+
+    return (
+      <div className="bg-[#141210]/90 p-4 sm:p-5 space-y-5 border-t border-[#2B2419]">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Order Items */}
+          <div className="space-y-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#E5C158] flex items-center gap-1.5">
+              {exportItem ? (
+                <Package className="w-3.5 h-3.5 text-[#6EE7B7]" />
+              ) : (
+                <Utensils className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {exportItem
+                  ? `Export Packaging Items (${orderItems.length})`
+                  : `Selected Menu Items (${orderItems.length})`}
+              </span>
+            </h3>
+            {orderItems.length === 0 ? (
+              <p className="text-xs text-[#A89984] bg-[#181613] border border-[#2B2419] rounded-xl p-3">
+                No specific items were selected yet.
+              </p>
+            ) : (
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
+                {orderItems.map((entry, idx) => (
+                  <li
+                    key={`${item.quoteId}-item-${idx}`}
+                    className="px-2.5 py-1.5 rounded-lg bg-[#181613] border border-[#2B2419] text-xs text-[#F7F1E5]"
+                  >
+                    <span className="text-[#E5C158] font-bold mr-1.5 tabular-nums">
+                      {idx + 1}.
+                    </span>
+                    {entry}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {item.specialNotes && (
+              <div className="mt-3 p-3 rounded-xl bg-[#181613] border border-[#2B2419] space-y-1">
+                <span className="text-[10.5px] uppercase tracking-wider text-[#A89984]">
+                  Customer Notes
+                </span>
+                <p className="text-xs text-[#F7F1E5] whitespace-pre-wrap break-words">
+                  {item.specialNotes}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Metadata, Status & Owner Notes */}
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs bg-[#181613] border border-[#2B2419] rounded-xl p-3">
+              <div>
+                <span className="block text-[10.5px] text-[#A89984]">
+                  Enquiry Date
+                </span>
+                <span className="text-[#F7F1E5]">
+                  {formatDateTime(item.createdAt)}
+                </span>
+              </div>
+              {exportItem ? (
+                <div>
+                  <span className="block text-[10.5px] text-[#A89984]">
+                    Preferred Contact
+                  </span>
+                  <span className="text-[#F7F1E5]">
+                    {exportItem.preferredContactTime || 'Export Desk'}
+                  </span>
+                </div>
+              ) : (
+                <div>
+                  <span className="block text-[10.5px] text-[#A89984]">
+                    Menu Style
+                  </span>
+                  <span className="text-[#F7F1E5]">
+                    {cateringItem?.cateringStyle || '—'}
+                  </span>
+                </div>
+              )}
+              <div>
+                <span className="block text-[10.5px] text-[#A89984]">
+                  {exportItem ? 'Order Made On' : 'Converted On'}
+                </span>
+                <span className="text-[#F7F1E5]">
+                  {item.convertedAt ? formatDateTime(item.convertedAt) : 'Not yet'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10.5px] text-[#A89984]">
+                  Payment Made On
+                </span>
+                <span className={item.paymentMade ? 'text-emerald-300' : 'text-[#F7F1E5]'}>
+                  {item.paymentMade && item.paidAt
+                    ? formatDateTime(item.paidAt)
+                    : item.paymentMade
+                    ? 'Paid'
+                    : 'Not paid'}
+                </span>
+              </div>
+              {cateringItem && (
+                <div>
+                  <span className="block text-[10.5px] text-[#A89984]">
+                    Callback Slot
+                  </span>
+                  <span className="text-[#F7F1E5]">
+                    {cateringItem.callbackDate || 'Any'}{' '}
+                    {cateringItem.callbackTime ? `• ${cateringItem.callbackTime}` : ''}
+                  </span>
+                </div>
+              )}
+              <div>
+                <span className="block text-[10.5px] text-[#A89984]">
+                  Order Stage
+                </span>
+                <select
+                  value={item.orderStatus}
+                  disabled={isBusy}
+                  onChange={e =>
+                    void handleUpdateEnquiry(item.quoteId, {
+                      orderStatus: e.target.value as OrderStatus,
+                    })
+                  }
+                  aria-label={`Order status for ${item.quoteId}`}
+                  className={`mt-0.5 px-2 py-1 rounded-md border text-[11px] font-semibold bg-[#141210] outline-none cursor-pointer ${statusMeta.badgeClass}`}
+                >
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="converted">
+                    {exportItem ? 'Order Made' : 'Converted'}
+                  </option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Owner Private Notes */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#E5C158]">
+                Owner Follow-Up Notes
+              </label>
+              <textarea
+                rows={3}
+                value={notesVal}
+                onChange={e =>
+                  setNotesDraftById(prev => ({
+                    ...prev,
+                    [item.quoteId]: e.target.value,
+                  }))
+                }
+                placeholder={
+                  exportItem
+                    ? 'Add shipping fee, dispatch date, tracking ID, or payment notes...'
+                    : 'Add quoted amount, advance received, or follow-up reminder...'
+                }
+                className="w-full px-3 py-2 rounded-xl bg-[#181613] border border-[#3B3224] focus:border-[#D4AF37] text-xs text-[#F7F1E5] outline-none resize-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() =>
+                    void handleUpdateEnquiry(item.quoteId, {
+                      adminNotes: notesVal,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-xs font-bold cursor-pointer disabled:opacity-60"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{savedNoticeId === item.quoteId ? 'Saved!' : 'Save Notes'}</span>
+                </button>
+
+                {/* Inline Delete Confirmation (no window.confirm) */}
+                {confirmDeleteId === item.quoteId ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-red-300">
+                      Delete permanently?
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void handleDeleteEnquiry(item.quoteId)}
+                      className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2.5 py-1 rounded-lg bg-[#24201A] text-[#D4C8B6] text-xs cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(item.quoteId)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-red-300 hover:bg-red-950/50 border border-transparent hover:border-red-500/30 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Contact Actions */}
+        <div className="pt-3 border-t border-[#2B2419] flex flex-wrap items-center gap-2">
+          {digits && (
+            <>
+              <a
+                href={`tel:+91${digits}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E14] border border-[#D4AF37]/40 text-xs text-[#E5C158] hover:bg-[#2F271A]"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call +91 {digits}</span>
+              </a>
+              <a
+                href={`https://wa.me/91${digits}?text=${encodeURIComponent(
+                  `Namaskaram ${item.fullName || ''}, thank you for contacting Kanaka Durga Caterers regarding your ${
+                    exportItem ? 'worldwide export packaging' : 'catering'
+                  } quote reference ${item.quoteId}.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162C21] border border-[#2E7D52]/50 text-xs text-[#6EE7B7] hover:bg-[#1D3B2C]"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+                <span>Reply on WhatsApp</span>
+              </a>
+            </>
+          )}
+          {mailHref && (
+            <a
+              href={mailHref}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A2230] border border-[#3B82F6]/40 text-xs text-[#93C5FD] hover:bg-[#232D40]"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Email Customer</span>
+            </a>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const renderTopBar = () => (
@@ -443,11 +764,13 @@ export const AdminDashboard: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => void fetchEnquiries(authToken)}
+              onClick={() => void fetchEnquiries(authToken, activeTable)}
               disabled={loadingList}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1C1915] hover:bg-[#262118] border border-[#332B1E] text-xs text-[#F7F1E5] cursor-pointer disabled:opacity-60"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#D4AF37] ${loadingList ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-[#D4AF37] ${loadingList ? 'animate-spin' : ''}`}
+              />
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
@@ -520,7 +843,7 @@ export const AdminDashboard: React.FC = () => {
                   Connect Your MongoDB Database
                 </h1>
                 <p className="text-xs text-[#A89984]">
-                  One-time setup to store enquiries privately
+                  One-time setup for Catering & Packaging Foods enquiry tables
                 </p>
               </div>
             </div>
@@ -536,7 +859,10 @@ export const AdminDashboard: React.FC = () => {
                 <div>ADMIN_PASSWORD=your-strong-private-password</div>
               </div>
               <p className="text-[#A89984]">
-                Once saved, restart/redeploy the app. Every Form, WhatsApp, and Email quote submission will be stored securely in MongoDB and visible only here.
+                Once connected, Catering quotes are stored in{' '}
+                <strong className="text-[#F7F1E5]">catering_enquiries</strong> and
+                Packaging Foods / Export quotes in{' '}
+                <strong className="text-[#F7F1E5]">export_enquiries</strong>.
               </p>
             </div>
 
@@ -565,7 +891,9 @@ export const AdminDashboard: React.FC = () => {
               Database Connection Issue
             </h1>
             <p className="text-xs text-[#D4C8B6] leading-relaxed">
-              Your <span className="font-mono text-[#E5C158]">MONGODB_URI</span> is set, but the server could not connect. Verify the username, password, and MongoDB Atlas Network Access IP allowlist.
+              Your <span className="font-mono text-[#E5C158]">MONGODB_URI</span> is set,
+              but the server could not connect. Verify the username, password, and MongoDB
+              Atlas Network Access IP allowlist.
             </p>
             <button
               type="button"
@@ -597,8 +925,8 @@ export const AdminDashboard: React.FC = () => {
               </h1>
               <p className="text-xs text-[#A89984]">
                 {isSetup
-                  ? 'One-time setup to lock customer enquiries exclusively to you.'
-                  : 'Private access to customer enquiries, menu items, and order conversion status.'}
+                  ? 'One-time setup to lock Catering & Packaging Foods enquiry tables exclusively to you.'
+                  : 'Private access to Catering and Worldwide Export Packaging enquiry tables.'}
               </p>
             </div>
 
@@ -665,42 +993,137 @@ export const AdminDashboard: React.FC = () => {
   }
 
   // Authenticated Owner Dashboard
+  const isExportTab = activeTable === 'export';
+
   return (
     <div className="min-h-screen bg-[#11100E] text-[#F7F1E5] flex flex-col">
       {renderTopBar()}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        {/* KPI Cards */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#181613] border border-[#332B1E] rounded-2xl p-4 sm:p-5">
-            <span className="text-[11px] uppercase tracking-wider text-[#A89984]">
-              Total Enquiries
+        {/* Separate Table Switcher Tabs */}
+        <section
+          aria-label="Enquiry tables"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        >
+          <button
+            type="button"
+            onClick={() => handleSwitchTable('catering')}
+            className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+              !isExportTab
+                ? 'bg-[#241E14] border-[#D4AF37] shadow-lg'
+                : 'bg-[#181613] border-[#332B1E] hover:border-[#D4AF37]/45'
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                  !isExportTab
+                    ? 'bg-[#D4AF37]/20 border-[#D4AF37]/50 text-[#E5C158]'
+                    : 'bg-[#141210] border-[#332B1E] text-[#A89984]'
+                }`}
+              >
+                <Utensils className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-serif text-base sm:text-lg font-semibold text-[#F7F1E5] truncate">
+                  Catering Enquiries
+                </p>
+                <p className="text-[11px] font-mono text-[#A89984] truncate">
+                  Table: catering_enquiries
+                </p>
+              </div>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${
+                !isExportTab
+                  ? 'bg-[#D4AF37] text-[#141210]'
+                  : 'bg-[#141210] text-[#D4C8B6] border border-[#332B1E]'
+              }`}
+            >
+              {cateringStats.total}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSwitchTable('export')}
+            className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+              isExportTab
+                ? 'bg-[#14241C] border-[#6EE7B7]/80 shadow-lg'
+                : 'bg-[#181613] border-[#332B1E] hover:border-[#6EE7B7]/40'
+            }`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+                  isExportTab
+                    ? 'bg-[#6EE7B7]/15 border-[#6EE7B7]/45 text-[#6EE7B7]'
+                    : 'bg-[#141210] border-[#332B1E] text-[#A89984]'
+                }`}
+              >
+                <Globe className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-serif text-base sm:text-lg font-semibold text-[#F7F1E5] truncate">
+                  Packaging Foods (Export)
+                </p>
+                <p className="text-[11px] font-mono text-[#A89984] truncate">
+                  Table: export_enquiries
+                </p>
+              </div>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${
+                isExportTab
+                  ? 'bg-[#6EE7B7] text-[#11100E]'
+                  : 'bg-[#141210] text-[#D4C8B6] border border-[#332B1E]'
+              }`}
+            >
+              {exportStats.total}
+            </span>
+          </button>
+        </section>
+
+        {/* Active Table KPI Cards */}
+        <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="bg-[#181613] border border-[#332B1E] rounded-2xl p-4">
+            <span className="text-[10.5px] uppercase tracking-wider text-[#A89984]">
+              {isExportTab ? 'Total Export' : 'Total Catering'}
             </span>
             <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#F7F1E5] mt-1 tabular-nums">
               {stats.total}
             </p>
           </div>
 
-          <div className="bg-[#181613] border border-emerald-500/30 rounded-2xl p-4 sm:p-5">
-            <span className="text-[11px] uppercase tracking-wider text-emerald-300/80">
-              Converted Orders
+          <div className="bg-[#181613] border border-emerald-500/30 rounded-2xl p-4">
+            <span className="text-[10.5px] uppercase tracking-wider text-emerald-300/80">
+              {isExportTab ? 'Orders Made' : 'Converted Orders'}
             </span>
             <p className="font-serif text-2xl sm:text-3xl font-semibold text-emerald-300 mt-1 tabular-nums">
               {stats.converted}
             </p>
           </div>
 
-          <div className="bg-[#181613] border border-amber-500/30 rounded-2xl p-4 sm:p-5">
-            <span className="text-[11px] uppercase tracking-wider text-amber-300/80">
-              Pending Follow-Up
+          <div className="bg-[#181613] border border-amber-500/30 rounded-2xl p-4">
+            <span className="text-[10.5px] uppercase tracking-wider text-amber-300/80">
+              Pending
             </span>
             <p className="font-serif text-2xl sm:text-3xl font-semibold text-amber-300 mt-1 tabular-nums">
               {stats.pending}
             </p>
           </div>
 
-          <div className="bg-[#181613] border border-[#D4AF37]/35 rounded-2xl p-4 sm:p-5">
-            <span className="text-[11px] uppercase tracking-wider text-[#E5C158]">
+          <div className="bg-[#181613] border border-sky-500/30 rounded-2xl p-4">
+            <span className="text-[10.5px] uppercase tracking-wider text-sky-300/80">
+              Payment Made
+            </span>
+            <p className="font-serif text-2xl sm:text-3xl font-semibold text-sky-300 mt-1 tabular-nums">
+              {stats.paid}
+            </p>
+          </div>
+
+          <div className="bg-[#181613] border border-[#D4AF37]/35 rounded-2xl p-4 col-span-2 lg:col-span-1">
+            <span className="text-[10.5px] uppercase tracking-wider text-[#E5C158]">
               Conversion Rate
             </span>
             <p className="font-serif text-2xl sm:text-3xl font-semibold text-[#E5C158] mt-1 tabular-nums">
@@ -710,14 +1133,18 @@ export const AdminDashboard: React.FC = () => {
         </section>
 
         {/* Search & Filters */}
-        <section className="bg-[#181613] border border-[#332B1E] rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+        <section className="bg-[#181613] border border-[#332B1E] rounded-2xl p-4 flex flex-col lg:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#A89984] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Search name, phone, ref ID, dish, or venue..."
+              placeholder={
+                isExportTab
+                  ? 'Search name, phone, ref ID, area, or packaging item...'
+                  : 'Search name, phone, ref ID, occasion, area, or dish...'
+              }
               className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#141210] border border-[#3B3224] focus:border-[#D4AF37] text-xs sm:text-sm text-[#F7F1E5] outline-none"
             />
           </div>
@@ -726,14 +1153,27 @@ export const AdminDashboard: React.FC = () => {
             <select
               value={filterStatus}
               onChange={e => setFilterStatus(e.target.value as 'all' | OrderStatus)}
-              aria-label="Filter by status"
+              aria-label="Filter by order status"
               className="px-2.5 py-2 rounded-xl bg-[#141210] border border-[#3B3224] text-xs text-[#F7F1E5] outline-none cursor-pointer"
             >
-              <option value="all">All Status</option>
+              <option value="all">All Orders</option>
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
-              <option value="converted">Converted</option>
+              <option value="converted">
+                {isExportTab ? 'Order Made' : 'Converted'}
+              </option>
               <option value="cancelled">Cancelled</option>
+            </select>
+
+            <select
+              value={filterPayment}
+              onChange={e => setFilterPayment(e.target.value as PaymentFilter)}
+              aria-label="Filter by payment status"
+              className="px-2.5 py-2 rounded-xl bg-[#141210] border border-[#3B3224] text-xs text-[#F7F1E5] outline-none cursor-pointer"
+            >
+              <option value="all">All Payments</option>
+              <option value="paid">Payment Made</option>
+              <option value="unpaid">Not Paid</option>
             </select>
 
             <select
@@ -747,17 +1187,6 @@ export const AdminDashboard: React.FC = () => {
               <option value="whatsapp">WhatsApp</option>
               <option value="email">Email</option>
             </select>
-
-            <select
-              value={filterSource}
-              onChange={e => setFilterSource(e.target.value as 'all' | SourceType)}
-              aria-label="Filter by source"
-              className="px-2.5 py-2 rounded-xl bg-[#141210] border border-[#3B3224] text-xs text-[#F7F1E5] outline-none cursor-pointer"
-            >
-              <option value="all">All Sources</option>
-              <option value="catering">Catering</option>
-              <option value="export">Export</option>
-            </select>
           </div>
         </section>
 
@@ -767,62 +1196,265 @@ export const AdminDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* Enquiries List */}
+        {/* Active Table Records */}
         {loadingList && enquiries.length === 0 ? (
           <div className="bg-[#181613] border border-[#332B1E] rounded-2xl p-10 text-center text-xs text-[#A89984]">
-            Loading customer enquiries...
+            Loading {isExportTab ? 'packaging foods' : 'catering'} enquiries...
           </div>
         ) : enquiries.length === 0 ? (
           <div className="bg-[#181613] border border-[#332B1E] rounded-2xl p-10 text-center space-y-2">
-            <p className="font-serif text-lg text-[#F7F1E5]">No enquiries found</p>
+            <p className="font-serif text-lg text-[#F7F1E5]">
+              No {isExportTab ? 'packaging foods' : 'catering'} enquiries yet
+            </p>
             <p className="text-xs text-[#A89984]">
-              New quote submissions via Form, WhatsApp, or Email will appear here automatically.
+              {isExportTab
+                ? 'Worldwide Export packaging inquiries submitted via Form, WhatsApp, or Email will appear in this table.'
+                : 'Catering quote requests submitted via Form, WhatsApp, or Email will appear in this table.'}
             </p>
           </div>
         ) : (
-          <section className="space-y-3">
-            {enquiries.map(item => {
-              const isExpanded = expandedId === item.quoteId;
-              const isBusy = busyId === item.quoteId;
-              const digits = safeDigits(item.mobileNumber);
-              const mailHref = safeMailto(item.email, item.quoteId);
-              const notesVal =
-                notesDraftById[item.quoteId] !== undefined
-                  ? notesDraftById[item.quoteId]
-                  : item.adminNotes || '';
-              const statusMeta = STATUS_META[item.orderStatus] || STATUS_META.new;
-              const channels = Array.isArray(item.channelsUsed)
-                ? item.channelsUsed
-                : [];
+          <>
+            {/* Desktop Clean Column Table */}
+            <section className="hidden lg:block bg-[#181613] border border-[#332B1E] rounded-2xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#141210] border-b border-[#2E271C] text-[11px] uppercase tracking-wider text-[#E5C158]">
+                      <th className="py-3.5 px-4 font-semibold">Person Name</th>
+                      <th className="py-3.5 px-4 font-semibold">Contact Details</th>
+                      {!isExportTab && (
+                        <th className="py-3.5 px-4 font-semibold">Occasion Name</th>
+                      )}
+                      <th className="py-3.5 px-4 font-semibold">
+                        {isExportTab ? 'Area / Destination' : 'Area Name'}
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold text-center">
+                        {isExportTab ? 'Order Made' : 'Order Converted'}
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold text-center">
+                        Payment Made
+                      </th>
+                      <th className="py-3.5 px-4 font-semibold text-right">
+                        Details
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#2B2419]">
+                    {enquiries.map(item => {
+                      const isExpanded = expandedId === item.quoteId;
+                      const isBusy = busyId === item.quoteId;
+                      const digits = safeDigits(item.mobileNumber);
+                      const channels = Array.isArray(item.channelsUsed)
+                        ? item.channelsUsed
+                        : [];
+                      const orderItems = getEnquiryItems(item);
+                      const cateringItem =
+                        item.source === 'catering'
+                          ? (item as CateringEnquiryRecord)
+                          : null;
+                      const exportItem =
+                        item.source === 'export'
+                          ? (item as ExportEnquiryRecord)
+                          : null;
 
-              return (
-                <article
-                  key={item.quoteId}
-                  className={`bg-[#181613] rounded-2xl border transition-colors ${
-                    item.isConverted
-                      ? 'border-emerald-500/40'
-                      : 'border-[#332B1E] hover:border-[#D4AF37]/40'
-                  }`}
-                >
-                  {/* Summary Row */}
-                  <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="space-y-1.5 min-w-0 flex-1">
+                      return (
+                        <React.Fragment key={item.quoteId}>
+                          <tr
+                            className={`transition-colors ${
+                              isExpanded
+                                ? 'bg-[#1E1A14]'
+                                : 'hover:bg-[#1C1915]/80'
+                            }`}
+                          >
+                            <td className="py-3.5 px-4 align-top">
+                              <div className="font-serif text-sm font-semibold text-[#F7F1E5]">
+                                {item.fullName || 'Guest'}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span className="font-mono text-[10.5px] text-[#E5C158]">
+                                  {item.quoteId}
+                                </span>
+                                {channels.map(ch => {
+                                  const meta = CHANNEL_META[ch];
+                                  if (!meta) return null;
+                                  return (
+                                    <span
+                                      key={ch}
+                                      className={`text-[9.5px] font-medium px-1.5 py-0.5 rounded border ${meta.badgeClass}`}
+                                    >
+                                      {meta.label}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-4 align-top text-xs">
+                              {digits ? (
+                                <div className="font-mono text-[#F7F1E5] tabular-nums">
+                                  +91 {digits}
+                                </div>
+                              ) : (
+                                <div className="text-[#8C7F6B]">No phone</div>
+                              )}
+                              {item.email && (
+                                <div className="text-[11px] text-[#A89984] break-all mt-0.5">
+                                  {item.email}
+                                </div>
+                              )}
+                            </td>
+
+                            {!isExportTab && (
+                              <td className="py-3.5 px-4 align-top text-xs">
+                                <div className="text-[#F7F1E5] font-medium">
+                                  {cateringItem?.occasion || '—'}
+                                </div>
+                                <div className="text-[11px] text-[#A89984] mt-0.5 flex flex-wrap items-center gap-2">
+                                  {cateringItem?.eventDate && (
+                                    <span>{cateringItem.eventDate}</span>
+                                  )}
+                                  {(cateringItem?.guestCount ?? 0) > 0 && (
+                                    <span className="tabular-nums">
+                                      • {cateringItem?.guestCount} guests
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                            )}
+
+                            <td className="py-3.5 px-4 align-top text-xs">
+                              <div className="text-[#F7F1E5]">
+                                {exportItem
+                                  ? exportItem.destination || '—'
+                                  : cateringItem?.location || '—'}
+                              </div>
+                              <div className="text-[11px] text-[#A89984] mt-0.5 tabular-nums">
+                                {exportItem
+                                  ? `${exportItem.itemCount || orderItems.length} pack(s)`
+                                  : orderItems.length > 0
+                                  ? `${orderItems.length} dish(es)`
+                                  : ''}
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-4 align-top text-center">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  void handleUpdateEnquiry(item.quoteId, {
+                                    isConverted: !item.isConverted,
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer disabled:opacity-60 ${
+                                  item.isConverted
+                                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/60'
+                                    : 'bg-[#141210] text-[#D4C8B6] border-[#3B3224] hover:border-[#D4AF37]'
+                                }`}
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                                <span>
+                                  {item.isConverted
+                                    ? isExportTab
+                                      ? 'Order Made'
+                                      : 'Converted'
+                                    : isExportTab
+                                    ? 'Not Made'
+                                    : 'Not Converted'}
+                                </span>
+                              </button>
+                            </td>
+
+                            <td className="py-3.5 px-4 align-top text-center">
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  void handleUpdateEnquiry(item.quoteId, {
+                                    paymentMade: !item.paymentMade,
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer disabled:opacity-60 ${
+                                  item.paymentMade
+                                    ? 'bg-sky-950/70 text-sky-300 border-sky-500/50 hover:bg-sky-900/60'
+                                    : 'bg-[#141210] text-[#D4C8B6] border-[#3B3224] hover:border-sky-400/60'
+                                }`}
+                              >
+                                <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                                <span>{item.paymentMade ? 'Paid' : 'Not Paid'}</span>
+                              </button>
+                            </td>
+
+                            <td className="py-3.5 px-4 align-top text-right">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedId(isExpanded ? null : item.quoteId)
+                                }
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#241F17] hover:bg-[#30291E] text-[#E5C158] text-[11px] font-semibold cursor-pointer"
+                              >
+                                <span>{isExpanded ? 'Hide' : 'View'}</span>
+                                {isExpanded ? (
+                                  <ChevronUp className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+                          {isExpanded && (
+                            <tr>
+                              <td colSpan={isExportTab ? 6 : 7} className="p-0">
+                                {renderExpandedPanel(item)}
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Mobile & Tablet Card View */}
+            <section className="lg:hidden space-y-3">
+              {enquiries.map(item => {
+                const isExpanded = expandedId === item.quoteId;
+                const isBusy = busyId === item.quoteId;
+                const digits = safeDigits(item.mobileNumber);
+                const channels = Array.isArray(item.channelsUsed)
+                  ? item.channelsUsed
+                  : [];
+                const orderItems = getEnquiryItems(item);
+                const cateringItem =
+                  item.source === 'catering'
+                    ? (item as CateringEnquiryRecord)
+                    : null;
+                const exportItem =
+                  item.source === 'export'
+                    ? (item as ExportEnquiryRecord)
+                    : null;
+                const locationDisplay = exportItem
+                  ? exportItem.destination
+                  : cateringItem?.location;
+                const dateDisplay = exportItem
+                  ? exportItem.inquiryDate
+                  : cateringItem?.eventDate;
+
+                return (
+                  <article
+                    key={item.quoteId}
+                    className={`bg-[#181613] rounded-2xl border overflow-hidden ${
+                      item.isConverted
+                        ? 'border-emerald-500/40'
+                        : 'border-[#332B1E]'
+                    }`}
+                  >
+                    <div className="p-4 space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold text-[#E5C158]">
                           {item.quoteId}
-                        </span>
-                        <span
-                          className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-md border ${statusMeta.badgeClass}`}
-                        >
-                          {statusMeta.label}
-                        </span>
-                        <span className="text-[10.5px] font-medium px-2 py-0.5 rounded-md border border-[#3B3224] bg-[#141210] text-[#D4C8B6] inline-flex items-center gap-1">
-                          {item.source === 'export' ? (
-                            <Globe className="w-3 h-3 text-[#6EE7B7]" />
-                          ) : (
-                            <Utensils className="w-3 h-3 text-[#D4AF37]" />
-                          )}
-                          <span>{item.source === 'export' ? 'Export' : 'Catering'}</span>
                         </span>
                         {channels.map(ch => {
                           const meta = CHANNEL_META[ch];
@@ -830,7 +1462,7 @@ export const AdminDashboard: React.FC = () => {
                           return (
                             <span
                               key={ch}
-                              className={`text-[10.5px] font-medium px-2 py-0.5 rounded-md border ${meta.badgeClass}`}
+                              className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${meta.badgeClass}`}
                             >
                               {meta.label}
                             </span>
@@ -838,308 +1470,128 @@ export const AdminDashboard: React.FC = () => {
                         })}
                       </div>
 
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <div>
                         <h2 className="font-serif text-lg font-semibold text-[#F7F1E5]">
                           {item.fullName || 'Guest'}
                         </h2>
-                        {digits && (
-                          <span className="text-xs font-mono text-[#D4C8B6] tabular-nums">
-                            +91 {digits}
-                          </span>
-                        )}
-                        <span className="text-xs text-[#A89984]">
-                          {item.occasion}
-                        </span>
+                        <div className="text-xs text-[#D4C8B6] mt-0.5 space-y-0.5">
+                          {digits && (
+                            <div className="font-mono tabular-nums">+91 {digits}</div>
+                          )}
+                          {item.email && (
+                            <div className="text-[11px] text-[#A89984] break-all">
+                              {item.email}
+                            </div>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#A89984]">
-                        {item.eventDate && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-[#A89984]">
+                        {cateringItem?.occasion && (
+                          <span className="text-[#F7F1E5]">
+                            {cateringItem.occasion}
+                          </span>
+                        )}
+                        {dateDisplay && (
                           <span className="inline-flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            {item.eventDate}
+                            {dateDisplay}
                           </span>
                         )}
-                        {item.guestCount > 0 && (
+                        {exportItem ? (
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Users className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            {item.source === 'export'
-                              ? `${item.guestCount} item(s)`
-                              : `${item.guestCount} guests`}
+                            <Package className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                            {exportItem.itemCount || orderItems.length} pack(s)
                           </span>
+                        ) : (
+                          cateringItem &&
+                          (cateringItem.guestCount ?? 0) > 0 && (
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Users className="w-3.5 h-3.5 text-[#D4AF37]" />
+                              {cateringItem.guestCount} guests
+                            </span>
+                          )
                         )}
-                        {item.location && (
-                          <span className="inline-flex items-center gap-1 truncate max-w-[240px]">
+                        {locationDisplay && (
+                          <span className="inline-flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
-                            <span className="truncate">{item.location}</span>
+                            <span>{locationDisplay}</span>
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-[#A89984]" />
                           {formatDateTime(item.createdAt)}
                         </span>
-                        {item.selectedDishes?.length > 0 && (
-                          <span className="text-[#E5C158] font-semibold tabular-nums">
-                            {item.selectedDishes.length} selected item(s)
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleUpdateEnquiry(item.quoteId, {
+                              isConverted: !item.isConverted,
+                            })
+                          }
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer disabled:opacity-60 ${
+                            item.isConverted
+                              ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/50'
+                              : 'bg-[#141210] text-[#D4C8B6] border-[#3B3224]'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>
+                            {item.isConverted
+                              ? isExportTab
+                                ? 'Order Made'
+                                : 'Converted'
+                              : isExportTab
+                              ? 'Not Made'
+                              : 'Not Converted'}
                           </span>
-                        )}
-                      </div>
-                    </div>
+                        </button>
 
-                    {/* Quick Controls */}
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          void handleUpdateEnquiry(item.quoteId, {
-                            isConverted: !item.isConverted,
-                          })
-                        }
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer disabled:opacity-60 ${
-                          item.isConverted
-                            ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/50 hover:bg-emerald-900/60'
-                            : 'bg-[#141210] text-[#D4C8B6] border-[#3B3224] hover:border-[#D4AF37]'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>
-                          {item.isConverted ? 'Converted' : 'Mark Converted'}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleUpdateEnquiry(item.quoteId, {
+                              paymentMade: !item.paymentMade,
+                            })
+                          }
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer disabled:opacity-60 ${
+                            item.paymentMade
+                              ? 'bg-sky-950/70 text-sky-300 border-sky-500/50'
+                              : 'bg-[#141210] text-[#D4C8B6] border-[#3B3224]'
+                          }`}
+                        >
+                          <CreditCard className="w-3.5 h-3.5" />
+                          <span>{item.paymentMade ? 'Paid' : 'Not Paid'}</span>
+                        </button>
 
-                      <select
-                        value={item.orderStatus}
-                        disabled={isBusy}
-                        onChange={e =>
-                          void handleUpdateEnquiry(item.quoteId, {
-                            orderStatus: e.target.value as OrderStatus,
-                          })
-                        }
-                        aria-label={`Order status for ${item.quoteId}`}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#141210] border border-[#3B3224] text-xs text-[#F7F1E5] outline-none cursor-pointer"
-                      >
-                        <option value="new">New</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="converted">Converted</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedId(isExpanded ? null : item.quoteId)
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#241F17] hover:bg-[#30291E] text-[#E5C158] text-xs font-semibold cursor-pointer"
-                      >
-                        <span>{isExpanded ? 'Hide' : 'Details'}</span>
-                        {isExpanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Expanded Details */}
-                  {isExpanded && (
-                    <div className="border-t border-[#2B2419] p-4 sm:p-5 bg-[#141210]/70 rounded-b-2xl space-y-5">
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        {/* Order Items */}
-                        <div className="space-y-2">
-                          <h3 className="text-xs font-bold uppercase tracking-wider text-[#E5C158] flex items-center gap-1.5">
-                            <Utensils className="w-3.5 h-3.5" />
-                            <span>
-                              Requested Order Items ({item.selectedDishes?.length || 0})
-                            </span>
-                          </h3>
-                          {!item.selectedDishes || item.selectedDishes.length === 0 ? (
-                            <p className="text-xs text-[#A89984] bg-[#181613] border border-[#2B2419] rounded-xl p-3">
-                              No specific dishes or packs were selected yet.
-                            </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedId(isExpanded ? null : item.quoteId)
+                          }
+                          className="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#241F17] text-[#E5C158] text-[11px] font-semibold cursor-pointer"
+                        >
+                          <span>{isExpanded ? 'Hide' : 'Details'}</span>
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
                           ) : (
-                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
-                              {item.selectedDishes.map((dish, idx) => (
-                                <li
-                                  key={`${item.quoteId}-dish-${idx}`}
-                                  className="px-2.5 py-1.5 rounded-lg bg-[#181613] border border-[#2B2419] text-xs text-[#F7F1E5]"
-                                >
-                                  <span className="text-[#E5C158] font-bold mr-1.5 tabular-nums">
-                                    {idx + 1}.
-                                  </span>
-                                  {dish}
-                                </li>
-                              ))}
-                            </ul>
+                            <ChevronDown className="w-3.5 h-3.5" />
                           )}
-
-                          {item.specialNotes && (
-                            <div className="mt-3 p-3 rounded-xl bg-[#181613] border border-[#2B2419] space-y-1">
-                              <span className="text-[10.5px] uppercase tracking-wider text-[#A89984]">
-                                Customer Notes
-                              </span>
-                              <p className="text-xs text-[#F7F1E5] whitespace-pre-wrap break-words">
-                                {item.specialNotes}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Metadata & Owner Notes */}
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-2 gap-2 text-xs bg-[#181613] border border-[#2B2419] rounded-xl p-3">
-                            <div>
-                              <span className="block text-[10.5px] text-[#A89984]">
-                                Menu Style
-                              </span>
-                              <span className="text-[#F7F1E5]">
-                                {item.cateringStyle || '—'}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block text-[10.5px] text-[#A89984]">
-                                Callback Slot
-                              </span>
-                              <span className="text-[#F7F1E5]">
-                                {item.callbackDate || 'Any'}{' '}
-                                {item.callbackTime ? `• ${item.callbackTime}` : ''}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block text-[10.5px] text-[#A89984]">
-                                Customer Email
-                              </span>
-                              <span className="text-[#F7F1E5] break-all">
-                                {item.email || '—'}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block text-[10.5px] text-[#A89984]">
-                                Converted On
-                              </span>
-                              <span className="text-[#F7F1E5]">
-                                {item.convertedAt
-                                  ? formatDateTime(item.convertedAt)
-                                  : 'Not yet converted'}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Owner Private Notes */}
-                          <div className="space-y-2">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-[#E5C158]">
-                              Owner Follow-Up Notes
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={notesVal}
-                              onChange={e =>
-                                setNotesDraftById(prev => ({
-                                  ...prev,
-                                  [item.quoteId]: e.target.value,
-                                }))
-                              }
-                              placeholder="Add quoted amount, advance received, or follow-up reminder..."
-                              className="w-full px-3 py-2 rounded-xl bg-[#181613] border border-[#3B3224] focus:border-[#D4AF37] text-xs text-[#F7F1E5] outline-none resize-none"
-                            />
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() =>
-                                  void handleUpdateEnquiry(item.quoteId, {
-                                    adminNotes: notesVal,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] text-xs font-bold cursor-pointer disabled:opacity-60"
-                              >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>
-                                  {savedNoticeId === item.quoteId
-                                    ? 'Saved!'
-                                    : 'Save Notes'}
-                                </span>
-                              </button>
-
-                              {/* Inline Delete Confirmation (no window.confirm) */}
-                              {confirmDeleteId === item.quoteId ? (
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[11px] text-red-300">
-                                    Delete permanently?
-                                  </span>
-                                  <button
-                                    type="button"
-                                    disabled={isBusy}
-                                    onClick={() =>
-                                      void handleDeleteEnquiry(item.quoteId)
-                                    }
-                                    className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
-                                  >
-                                    Confirm
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteId(null)}
-                                    className="px-2.5 py-1 rounded-lg bg-[#24201A] text-[#D4C8B6] text-xs cursor-pointer"
-                                  >
-                                    Cancel
-                                  </button>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(item.quoteId)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs text-red-300 hover:bg-red-950/50 border border-transparent hover:border-red-500/30 cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  <span>Delete</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Quick Contact Actions */}
-                      <div className="pt-3 border-t border-[#2B2419] flex flex-wrap items-center gap-2">
-                        {digits && (
-                          <>
-                            <a
-                              href={`tel:+91${digits}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#241E14] border border-[#D4AF37]/40 text-xs text-[#E5C158] hover:bg-[#2F271A]"
-                            >
-                              <Phone className="w-3.5 h-3.5" />
-                              <span>Call +91 {digits}</span>
-                            </a>
-                            <a
-                              href={`https://wa.me/91${digits}?text=${encodeURIComponent(
-                                `Namaskaram ${item.fullName || ''}, thank you for contacting Kanaka Durga Caterers regarding your quote reference ${item.quoteId}.`
-                              )}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#162C21] border border-[#2E7D52]/50 text-xs text-[#6EE7B7] hover:bg-[#1D3B2C]"
-                            >
-                              <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
-                              <span>Reply on WhatsApp</span>
-                            </a>
-                          </>
-                        )}
-                        {mailHref && (
-                          <a
-                            href={mailHref}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1A2230] border border-[#3B82F6]/40 text-xs text-[#93C5FD] hover:bg-[#232D40]"
-                          >
-                            <Mail className="w-3.5 h-3.5" />
-                            <span>Email Customer</span>
-                          </a>
-                        )}
+                        </button>
                       </div>
                     </div>
-                  )}
-                </article>
-              );
-            })}
-          </section>
+
+                    {isExpanded && renderExpandedPanel(item)}
+                  </article>
+                );
+              })}
+            </section>
+          </>
         )}
       </main>
     </div>

@@ -81,7 +81,7 @@ export const fullMenuCatalog: MenuCategory[] = [
     id: 'beverages',
     title: 'Beverages',
     teluguTitle: 'పానీయాలు',
-    subtitle: 'Hot Chais with Biscuits, Pure Milk, Cold Coffee, Fruit & Vegetable Juices',
+    subtitle: 'Hot Chais with Biscuits, Fresh Milk, Cold Coffee, Fruit & Vegetable Juices',
     iconKey: 'CupSoda',
     items: [
       {
@@ -92,7 +92,7 @@ export const fullMenuCatalog: MenuCategory[] = [
         image: '/assets/menu/prem_irani_chai_biscuits.webp',
         isVeg: true,
         subItems: [
-          { id: 'bev-hot-milk', name: 'Hot Pure Milk', teluguName: 'వేడి స్వచ్ఛమైన పాలు', image: '/assets/menu/prem_hot_milk.webp', isVeg: true, temperature: 'hot' },
+          { id: 'bev-hot-milk', name: 'Hot Fresh Milk', teluguName: 'వేడి తాజా పాలు', image: '/assets/menu/prem_hot_milk.webp', isVeg: true, temperature: 'hot' },
           {
             id: 'bev-irani-chai',
             name: 'Irani Chai',
@@ -2127,7 +2127,7 @@ const itemGroupI18n: Record<Exclude<Language, 'en'>, Record<string, { name: stri
 };
 
 const teSubItems: Record<string, string> = {
-  'bev-hot-milk': 'వేడి స్వచ్ఛమైన పాలు',
+  'bev-hot-milk': 'వేడి తాజా పాలు',
   'bev-irani-chai': 'ఇరానీ ఛాయ్',
   'bev-masala-chai': 'మసాలా ఛాయ్',
   'bev-ginger-chai': 'అల్లం ఛాయ్',
@@ -2527,7 +2527,7 @@ const teSubItems: Record<string, string> = {
 };
 
 const hiSubItems: Record<string, string> = {
-  'bev-hot-milk': 'गर्म शुद्ध दूध',
+  'bev-hot-milk': 'गर्म ताज़ा दूध',
   'bev-irani-chai': 'ईरानी चाय',
   'bev-masala-chai': 'मसाला चाय',
   'bev-ginger-chai': 'अदरक चाय',
@@ -2927,7 +2927,7 @@ const hiSubItems: Record<string, string> = {
 };
 
 const taSubItems: Record<string, string> = {
-  'bev-hot-milk': 'சூடான சுத்தமான பால்',
+  'bev-hot-milk': 'சூடான புதிய பால்',
   'bev-irani-chai': 'ஈரானி சாய்',
   'bev-masala-chai': 'மசாலா சாய்',
   'bev-ginger-chai': 'இஞ்சி சாய்',
@@ -3327,7 +3327,7 @@ const taSubItems: Record<string, string> = {
 };
 
 const mlSubItems: Record<string, string> = {
-  'bev-hot-milk': 'ചൂടുള്ള ശുദ്ധമായ പാൽ',
+  'bev-hot-milk': 'ചൂടുള്ള പുതിയ പാൽ',
   'bev-irani-chai': 'ഇറാനി ചായ',
   'bev-masala-chai': 'മസാല ചായ',
   'bev-ginger-chai': 'ഇഞ്ചി ചായ',
@@ -3727,7 +3727,7 @@ const mlSubItems: Record<string, string> = {
 };
 
 const knSubItems: Record<string, string> = {
-  'bev-hot-milk': 'ಬಿಸಿ ಶುದ್ಧ ಹಾಲು',
+  'bev-hot-milk': 'ಬಿಸಿ ತಾಜಾ ಹಾಲು',
   'bev-irani-chai': 'ಇರಾನಿ ಚಹಾ',
   'bev-masala-chai': 'ಮಸಾಲೆ ಚಹಾ',
   'bev-ginger-chai': 'ಶುಂಠಿ ಚಹಾ',

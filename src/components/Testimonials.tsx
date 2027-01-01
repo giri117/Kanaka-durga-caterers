@@ -118,7 +118,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ currentLang }) => {
           rel="noopener noreferrer"
           className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 sm:gap-4 bg-[#1C1915] border border-[#332B1E] hover:border-[#D4AF37]/70 px-4 sm:px-5 py-3 rounded-2xl shadow-sm transition-colors max-w-full"
         >
-          <div className="flex items-center gap-1.5" title="4.8 out of 5 Stars Average Rating from 67 Reviews">
+          <div className="flex items-center gap-1.5" title="4.8 out of 5 Stars Average Rating from 68 Reviews">
             <span className="font-serif text-2xl font-bold text-[#E5C158] tabular-nums">4.8</span>
             <div className="flex items-center text-[#E5C158]">
               {[...Array(5)].map((_, i) => (
@@ -130,7 +130,7 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ currentLang }) => {
           <span className="text-[#4A3E2C] hidden sm:inline">•</span>
 
           <span className="text-xs font-semibold text-[#D4C8B6] hover:text-[#E5C158] transition-colors">
-            67 Google Reviews · {t.testimonials.servedBanner}
+            68 Google Reviews · {t.testimonials.servedBanner}
           </span>
         </a>
       </div>

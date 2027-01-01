@@ -185,9 +185,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBud
             </h1>
 
             {/* Description */}
-            <p className="animate-hero-fade-3 text-base sm:text-lg text-[#EDE4D3] leading-relaxed">
-              {t.hero.desc}
-            </p>
+            <div className="animate-hero-fade-3 space-y-3 text-base sm:text-lg text-[#EDE4D3] leading-relaxed">
+              {t.hero.desc
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(Boolean)
+                .map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+            </div>
 
             {/* CTA Action Buttons */}
             <div className="animate-hero-fade-4 flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
@@ -232,20 +238,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBud
                 title={`${t.hero.statYears}: ${t.hero.statYearsSub}`}
               >
                 <span className="block font-serif text-lg sm:text-xl lg:text-[22px] font-semibold text-[#E5C158] leading-tight tabular-nums">
-                  {currentLang === 'en' ? <AnimatedCounter target={26} suffix="+" /> : t.hero.statYears}
+                  {currentLang === 'en' ? <AnimatedCounter target={27} suffix="+" /> : t.hero.statYears}
                 </span>
                 <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
                   {t.hero.statYearsSub}
                 </span>
               </div>
 
-              {/* Stat 2: 10,000+ Occasions */}
+              {/* Stat 2: 15,000+ Occasions */}
               <div
                 className="bg-[#181511]/90 border border-[#D4AF37]/25 rounded-lg p-2.5 sm:p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-[0_10px_24px_-10px_rgba(212,175,55,0.28)] flex flex-col justify-center min-w-0"
                 title={`${t.hero.statOccasions}: ${t.hero.statOccasionsSub}`}
               >
                 <span className="block font-serif text-lg sm:text-xl lg:text-[22px] font-semibold text-[#E5C158] leading-tight tabular-nums">
-                  {currentLang === 'en' ? <AnimatedCounter target={10000} suffix="+" formatLocale /> : t.hero.statOccasions}
+                  {currentLang === 'en' ? <AnimatedCounter target={15000} suffix="+" formatLocale /> : t.hero.statOccasions}
                 </span>
                 <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
                   {t.hero.statOccasionsSub}

@@ -12,21 +12,55 @@ interface FloatingActionsProps {
 export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, onQuoteClick }) => {
   const t = translations[currentLang].floating;
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [bannerVisible, setBannerVisible] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 400);
+
+      const bannerEl = document.getElementById('reserve-dates-banner');
+      if (bannerEl) {
+        const rect = bannerEl.getBoundingClientRect();
+        // Banner occupies the bottom region: collapse duplicate Call/WhatsApp pills so banner buttons stay unobstructed
+        setBannerVisible(rect.top < window.innerHeight - 60 && rect.bottom > 0);
+      } else {
+        setBannerVisible(false);
+      }
+
+      const footerEl = document.getElementById('site-footer');
+      if (footerEl) {
+        const fRect = footerEl.getBoundingClientRect();
+        // Lift the compact floating bar neatly above the footer bar
+        setFooterVisible(fRect.top < window.innerHeight);
+      } else {
+        setFooterVisible(false);
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const positionClass = footerVisible
+    ? 'bottom-[124px] sm:bottom-[88px] right-4 sm:right-6 flex-row items-center gap-2'
+    : bannerVisible
+      ? 'bottom-6 sm:bottom-8 right-4 sm:right-6 flex-row items-center gap-2'
+      : 'bottom-6 sm:bottom-8 right-4 sm:right-6 flex-col items-end gap-2.5 sm:gap-3';
+
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2 sm:gap-2.5">
+    <div
+      className={`fixed z-40 flex transition-all duration-300 ${positionClass}`}
+    >
       {/* Scroll to Top Button */}
       {showScrollTop && (
         <button
@@ -42,29 +76,32 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ currentLang, o
         </button>
       )}
 
-      {/* Quick Direct Call Button */}
-      <a
-        href={CONTACTS.primaryTelLink}
-        className="font-btn hidden sm:flex items-center gap-2 py-2 px-3.5 rounded-full bg-[#1C1915] hover:bg-[#26211A] text-[#E5C158] border border-[#D4AF37]/50 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
-        title="Direct Hotline: 7416122442"
-      >
-        <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
-        <span>7416122442</span>
-      </a>
+      {/* Quick Direct Call & WhatsApp Buttons (hidden while ReserveDatesBanner displays full CTAs so nothing overlaps) */}
+      {!bannerVisible && (
+        <>
+          <a
+            href={CONTACTS.primaryTelLink}
+            className="font-btn hidden sm:flex items-center gap-2 py-2 px-3.5 rounded-full bg-[#1C1915] hover:bg-[#26211A] text-[#E5C158] border border-[#D4AF37]/50 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
+            title="Direct Hotline: 7416122442"
+          >
+            <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <span>7416122442</span>
+          </a>
 
-      {/* Floating Official WhatsApp Action Button */}
-      <a
-        href={CONTACTS.whatsappPrimary("Hello Kanaka Durga Caterers, I would like to inquire about event catering.")}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="font-btn flex items-center gap-2 p-2 sm:py-2 sm:px-3.5 rounded-full bg-[#256D47] hover:bg-[#1E5838] text-white border border-[#34D399]/30 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
-        title="Chat on WhatsApp"
-      >
-        <WhatsAppIcon className="w-4 h-4 text-white" />
-        <span className="hidden sm:inline">{t.whatsapp}</span>
-      </a>
+          <a
+            href={CONTACTS.whatsappPrimary("Hello Kanaka Durga Caterers, I would like to inquire about event catering.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-btn flex items-center gap-2 p-2 sm:py-2 sm:px-3.5 rounded-full bg-[#256D47] hover:bg-[#1E5838] text-white border border-[#34D399]/30 shadow-lg text-xs transition-transform hover:scale-105 active:scale-95 outline-none focus:outline-none focus-visible:outline-none"
+            title="Chat on WhatsApp"
+          >
+            <WhatsAppIcon className="w-4 h-4 text-white" />
+            <span className="hidden sm:inline">{t.whatsapp}</span>
+          </a>
+        </>
+      )}
 
-      {/* Live Persistent Get Event Quote Button (slightly smaller on mobile) */}
+      {/* Live Persistent Get Event Quote Button */}
       <button
         onClick={e => {
           e.currentTarget.blur();

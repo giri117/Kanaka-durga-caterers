@@ -8,9 +8,13 @@ import {
   ALLOWED_CHANNELS,
   ALLOWED_SOURCES,
   ALLOWED_STATUSES,
-  Enquiry,
+  CateringEnquiry,
+  ExportEnquiry,
   connectMongo,
   escapeRegExp,
+  getEnquiryModel,
+  getEnquiryModelByQuoteId,
+  getTableStats,
   isMongoConfigured,
   sanitizeChannel,
   sanitizeQuoteId,
@@ -991,6 +995,16 @@ app.get('/api/admin/enquiries', async (req: Request, res: Response) => {
       return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
     }
 
+    const rawTable =
+      typeof req.query.table === 'string'
+        ? req.query.table.trim().toLowerCase()
+        : typeof req.query.source === 'string'
+        ? req.query.source.trim().toLowerCase()
+        : 'catering';
+    const table: 'catering' | 'export' =
+      ALLOWED_SOURCES.includes(rawTable) && rawTable === 'export' ? 'export' : 'catering';
+    const Model = getEnquiryModel(table);
+
     const filter: Record<string, unknown> = {};
     const statusParam = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'all';
     if (statusParam !== 'all' && ALLOWED_STATUSES.includes(statusParam)) {
@@ -1002,41 +1016,49 @@ app.get('/api/admin/enquiries', async (req: Request, res: Response) => {
       filter.channelsUsed = channelParam;
     }
 
-    const sourceParam = typeof req.query.source === 'string' ? req.query.source.trim().toLowerCase() : 'all';
-    if (sourceParam !== 'all' && ALLOWED_SOURCES.includes(sourceParam)) {
-      filter.source = sourceParam;
+    const paymentParam = typeof req.query.payment === 'string' ? req.query.payment.trim().toLowerCase() : 'all';
+    if (paymentParam === 'paid') {
+      filter.paymentMade = true;
+    } else if (paymentParam === 'unpaid') {
+      filter.paymentMade = { $ne: true };
     }
 
     const searchParam = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
     if (searchParam) {
       const rx = new RegExp(escapeRegExp(searchParam), 'i');
-      filter.$or = [
-        { quoteId: rx },
-        { fullName: rx },
-        { mobileNumber: rx },
-        { email: rx },
-        { location: rx },
-        { occasion: rx },
-        { selectedDishes: rx },
-      ];
+      filter.$or =
+        table === 'export'
+          ? [
+              { quoteId: rx },
+              { fullName: rx },
+              { mobileNumber: rx },
+              { email: rx },
+              { destination: rx },
+              { exportItems: rx },
+            ]
+          : [
+              { quoteId: rx },
+              { fullName: rx },
+              { mobileNumber: rx },
+              { email: rx },
+              { location: rx },
+              { occasion: rx },
+              { selectedDishes: rx },
+            ];
     }
 
-    const [enquiries, totalAll, convertedCount, newCount] = await Promise.all([
-      Enquiry.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
-      Enquiry.countDocuments({}),
-      Enquiry.countDocuments({ isConverted: true }),
-      Enquiry.countDocuments({ orderStatus: 'new' }),
+    const [enquiries, cateringStats, exportStats] = await Promise.all([
+      Model.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
+      getTableStats(CateringEnquiry),
+      getTableStats(ExportEnquiry),
     ]);
 
     return res.json({
       success: true,
-      stats: {
-        total: totalAll,
-        converted: convertedCount,
-        pending: totalAll - convertedCount,
-        newCount,
-        conversionRate: totalAll > 0 ? Math.round((convertedCount / totalAll) * 100) : 0,
-      },
+      table,
+      stats: table === 'export' ? exportStats : cateringStats,
+      cateringStats,
+      exportStats,
       enquiries,
     });
   } catch (err) {
@@ -1057,6 +1079,11 @@ app.patch('/api/admin/enquiries/:quoteId', async (req: Request, res: Response) =
     if (!conn) {
       return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
     }
+
+    const rawTable = typeof req.query.table === 'string' ? req.query.table.trim().toLowerCase() : '';
+    const Model = ALLOWED_SOURCES.includes(rawTable)
+      ? getEnquiryModel(rawTable)
+      : getEnquiryModelByQuoteId(safeQuoteId);
 
     const update: Record<string, unknown> = {};
     if (typeof req.body?.isConverted === 'boolean') {
@@ -1083,11 +1110,16 @@ app.patch('/api/admin/enquiries/:quoteId', async (req: Request, res: Response) =
       update.adminNotes = req.body.adminNotes.trim().slice(0, 2000);
     }
 
+    if (typeof req.body?.paymentMade === 'boolean') {
+      update.paymentMade = req.body.paymentMade;
+      update.paidAt = req.body.paymentMade ? new Date() : null;
+    }
+
     if (Object.keys(update).length === 0) {
       return res.status(400).json({ success: false, error: 'No valid fields to update.' });
     }
 
-    const updated = await Enquiry.findOneAndUpdate(
+    const updated = await Model.findOneAndUpdate(
       { quoteId: safeQuoteId },
       { $set: update },
       { new: true, runValidators: true }
@@ -1117,7 +1149,12 @@ app.delete('/api/admin/enquiries/:quoteId', async (req: Request, res: Response) 
       return res.status(503).json({ success: false, error: 'MongoDB is not configured yet.' });
     }
 
-    const deleted = await Enquiry.findOneAndDelete({ quoteId: safeQuoteId }).lean();
+    const rawTable = typeof req.query.table === 'string' ? req.query.table.trim().toLowerCase() : '';
+    const Model = ALLOWED_SOURCES.includes(rawTable)
+      ? getEnquiryModel(rawTable)
+      : getEnquiryModelByQuoteId(safeQuoteId);
+
+    const deleted = await Model.findOneAndDelete({ quoteId: safeQuoteId }).lean();
     if (!deleted) {
       return res.status(404).json({ success: false, error: 'Enquiry not found.' });
     }

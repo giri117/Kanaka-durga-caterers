@@ -71,6 +71,7 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
                     </div>
 
                     <h3 className="font-serif text-xl font-semibold text-[#F7F1E5] group-hover:text-[#E5C158] transition-colors leading-snug">
+                      <span className="text-[#E5C158] tabular-nums">{String(idx + 1).padStart(2, '0')} · </span>
                       {occ.title}
                     </h3>
 

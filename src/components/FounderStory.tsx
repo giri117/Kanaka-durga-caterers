@@ -24,9 +24,11 @@ export const FounderStory: React.FC<FounderStoryProps> = ({ currentLang }) => {
           {t.founder.title}
         </h2>
         <div className="mt-6 max-w-3xl mx-auto text-left bg-[#181511]/90 border border-[#D4AF37]/25 rounded-2xl p-5 sm:p-7 space-y-4 shadow-md">
-          <p className="text-sm sm:text-base text-[#D4C8B6] leading-relaxed">
-            {t.founder.storyPara1}
-          </p>
+          {t.founder.storyPara1.split(/\n\s*\n/).map((para, i) => (
+            <p key={`p1-${i}`} className="text-sm sm:text-base text-[#D4C8B6] leading-relaxed">
+              {para}
+            </p>
+          ))}
           <div className="space-y-2 pt-1">
             <p className="text-sm sm:text-base font-medium text-[#E5C158] leading-relaxed">
               {t.founder.storyPillarsLead}
@@ -40,9 +42,11 @@ export const FounderStory: React.FC<FounderStoryProps> = ({ currentLang }) => {
               ))}
             </ul>
           </div>
-          <p className="text-sm sm:text-base text-[#D4C8B6] leading-relaxed pt-1">
-            {t.founder.storyPara2}
-          </p>
+          {t.founder.storyPara2.split(/\n\s*\n/).map((para, i) => (
+            <p key={`p2-${i}`} className="text-sm sm:text-base text-[#D4C8B6] leading-relaxed pt-1">
+              {para}
+            </p>
+          ))}
         </div>
       </div>
 
@@ -80,15 +84,15 @@ export const FounderStory: React.FC<FounderStoryProps> = ({ currentLang }) => {
 
           {/* Key Metrics */}
           <div className="grid grid-cols-2 gap-3 mt-6">
-            <div className="bg-[#141210] border border-[#332B1E] hover:border-[#D4AF37]/50 transition-all duration-300 hover:-translate-y-0.5 rounded-xl p-3 text-center" title="26+ Years of Culinary Mastery and Taste Purity">
+            <div className="bg-[#141210] border border-[#332B1E] hover:border-[#D4AF37]/50 transition-all duration-300 hover:-translate-y-0.5 rounded-xl p-3 text-center" title="27+ Years of Excellence">
               <span className="block font-serif text-2xl font-semibold text-[#E5C158] tabular-nums">
-                <AnimatedCounter target={26} suffix="+" />
+                <AnimatedCounter target={27} suffix="+" />
               </span>
               <span className="font-small-label text-[11px] text-[#A89984] uppercase">{t.founder.yearsPurity}</span>
             </div>
             <div className="bg-[#141210] border border-[#332B1E] hover:border-[#D4AF37]/50 transition-all duration-300 hover:-translate-y-0.5 rounded-xl p-3 text-center" title="Thousands of grand auspicious celebrations and wedding banquets delivered">
               <span className="block font-serif text-2xl font-semibold text-[#E5C158] tabular-nums">
-                <AnimatedCounter target={10000} suffix="+" formatLocale />
+                <AnimatedCounter target={15000} suffix="+" formatLocale />
               </span>
               <span className="font-small-label text-[11px] text-[#A89984] uppercase">{t.founder.megaFeasts}</span>
             </div>
@@ -110,7 +114,7 @@ export const FounderStory: React.FC<FounderStoryProps> = ({ currentLang }) => {
               target="_blank"
               rel="noopener noreferrer"
               className="font-btn w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#141210] hover:bg-[#24211D] text-[#E5C158] text-xs border border-[#D4AF37]/35 transition-colors cursor-pointer"
-              title="Read our clients reviews (4.8 rating · 67 reviews)"
+              title="Read our clients reviews (4.8 rating · 68 reviews)"
             >
               <Star className="w-4 h-4 fill-current text-[#E5C158]" />
               <span>{t.founder.reviewsBtn}</span>
@@ -185,9 +189,18 @@ export const FounderStory: React.FC<FounderStoryProps> = ({ currentLang }) => {
                     {t.founder.govtApproved}
                   </span>
                 </div>
-                <p className="text-xs sm:text-[13px] text-[#D4C8B6] mt-1 leading-relaxed">
-                  {t.founder.fssaiDesc}
-                </p>
+                {t.founder.fssaiDesc.split(/\n\s*\n/).map((part, i, arr) => (
+                  <p
+                    key={i}
+                    className={
+                      arr.length > 1 && i === 0
+                        ? 'text-xs sm:text-sm font-semibold text-[#A7F3D0] mt-1 leading-snug'
+                        : 'text-xs sm:text-[13px] text-[#D4C8B6] mt-1 leading-relaxed'
+                    }
+                  >
+                    {part}
+                  </p>
+                ))}
               </div>
             </div>
           </StaggerCard>

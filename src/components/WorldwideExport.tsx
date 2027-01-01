@@ -80,9 +80,15 @@ export const WorldwideExport: React.FC<WorldwideExportProps> = ({ currentLang })
               {t.export.title}
             </h2>
 
-            <p className="text-xs sm:text-sm text-[#D4C8B6] leading-relaxed break-words">
-              {t.export.desc}
-            </p>
+            <div className="space-y-3 text-xs sm:text-sm text-[#D4C8B6] leading-relaxed break-words">
+              {t.export.desc
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(Boolean)
+                .map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+            </div>
 
             {/* Export Specialties List */}
             <div className="space-y-2.5 pt-1">

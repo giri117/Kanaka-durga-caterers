@@ -13,7 +13,7 @@ export const ReserveDatesBanner: React.FC<ReserveDatesBannerProps> = ({ currentL
   const t = translations[currentLang].reserveBanner;
 
   return (
-    <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <section id="reserve-dates-banner" className="pt-12 pb-28 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div className="bg-gradient-to-br from-[#1C1915] via-[#181511] to-[#231D14] text-[#F7F1E5] rounded-3xl p-8 sm:p-12 shadow-2xl border border-[#D4AF37]/50 relative overflow-hidden">
         {/* Decorative gold ambient accent */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/12 rounded-full blur-3xl pointer-events-none animate-orb-drift" />
@@ -88,7 +88,7 @@ export const ReserveDatesBanner: React.FC<ReserveDatesBannerProps> = ({ currentL
           </div>
 
           {/* Right Action Buttons */}
-          <div className="lg:col-span-4 flex flex-col gap-3">
+          <div className="lg:col-span-4 relative z-20 flex flex-col gap-3.5 sm:gap-4 mb-4 sm:mb-6 lg:mb-2 w-full">
             <a
               href={CONTACTS.primaryTelLink}
               className="font-btn btn-gold-shimmer w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:-translate-y-0.5 text-[#141210] text-xs sm:text-sm tracking-wide shadow-sm transition-all active:scale-[0.98]"
