@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Calendar, Star, Award } from 'lucide-react';
+import { Calendar, Star, Award, Package } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { AnimatedCounter } from './AnimatedCounter';
 import { CONTACTS } from '../data/constants';
@@ -10,6 +10,15 @@ interface HeroSectionProps {
   currentLang: Language;
   onPlanBudgetClick: () => void;
 }
+
+const PACKAGING_CTA_LABEL: Record<Language, string> = {
+  en: 'Packaging Food Menu',
+  te: 'ప్యాకేజింగ్ ఫుడ్ మెనూ',
+  hi: 'पैकेजिंग फूड मेन्यू',
+  ta: 'பேக்கேஜிங் உணவு மெனு',
+  ml: 'പാക്കേജിംഗ് ഫുഡ് മെനു',
+  kn: 'ಪ್ಯಾಕೇಜಿಂಗ್ ಫುಡ್ ಮೆನು',
+};
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBudgetClick }) => {
   const t = translations[currentLang];
@@ -214,6 +223,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBud
               >
                 <WhatsAppIcon className="w-5 h-5 text-white group-hover:scale-110 transition-transform shrink-0" />
                 <span>{t.hero.whatsappDirect}</span>
+              </a>
+
+              <a
+                href="/?page=worldwide-menu"
+                className="font-btn inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-lg bg-[#1C1915] hover:bg-[#26211A] hover:-translate-y-0.5 text-[#F7DF94] border border-[#D4AF37]/60 hover:border-[#E5C158] text-sm sm:text-base tracking-wide shadow-md transition-all active:scale-[0.98] cursor-pointer group"
+              >
+                <Package className="w-5 h-5 text-[#E5C158] group-hover:scale-110 transition-transform shrink-0" />
+                <span>{PACKAGING_CTA_LABEL[currentLang]}</span>
               </a>
             </div>
 

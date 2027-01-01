@@ -228,6 +228,7 @@ export function isMongoConfigured() {
 }
 
 export async function connectMongo() {
+  mongoose.set('bufferCommands', false);
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri || (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://'))) {
     return null;

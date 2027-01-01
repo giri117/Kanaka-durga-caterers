@@ -347,24 +347,24 @@ export const NewYearWishesModal: React.FC<NewYearWishesModalProps> = ({
       {/* Centered Festive Wishes Card */}
       <div
         onClick={e => e.stopPropagation()}
-        className={`relative z-10 w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#211B13]/95 via-[#18140F]/95 to-[#120F0B]/95 border border-[#D4AF37]/75 shadow-[0_24px_80px_rgba(0,0,0,0.8),0_0_55px_rgba(212,175,55,0.28)] overflow-hidden transition-all duration-400 ease-out ${
+        className={`relative z-10 w-full max-w-[300px] sm:max-w-lg rounded-2xl sm:rounded-3xl bg-gradient-to-b from-[#211B13]/90 via-[#18140F]/90 to-[#120F0B]/92 sm:from-[#211B13]/95 sm:via-[#18140F]/95 sm:to-[#120F0B]/95 border border-[#D4AF37]/75 shadow-[0_24px_80px_rgba(0,0,0,0.8),0_0_55px_rgba(212,175,55,0.28)] overflow-hidden transition-all duration-400 ease-out ${
           isVisible ? 'scale-100 translate-y-0 opacity-100' : 'scale-95 translate-y-3 opacity-0'
         }`}
       >
         {/* Inner Ornamental Gold Hairline */}
         <div
           aria-hidden="true"
-          className="absolute inset-2 rounded-[20px] border border-[#E5C158]/25 pointer-events-none"
+          className="absolute inset-1.5 sm:inset-2 rounded-[13px] sm:rounded-[20px] border border-[#E5C158]/25 pointer-events-none"
         />
 
         {/* Ambient Warm Golden Glows */}
         <div
           aria-hidden="true"
-          className="absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-44 bg-[#D4AF37]/25 rounded-full blur-3xl pointer-events-none"
+          className="absolute -top-20 left-1/2 -translate-x-1/2 w-56 sm:w-72 h-36 sm:h-44 bg-[#D4AF37]/25 rounded-full blur-3xl pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute -bottom-16 left-1/2 -translate-x-1/2 w-64 h-36 bg-[#FB7185]/12 rounded-full blur-3xl pointer-events-none"
+          className="absolute -bottom-16 left-1/2 -translate-x-1/2 w-52 sm:w-64 h-28 sm:h-36 bg-[#FB7185]/12 rounded-full blur-3xl pointer-events-none"
         />
 
         {/* Close Button */}
@@ -372,40 +372,40 @@ export const NewYearWishesModal: React.FC<NewYearWishesModalProps> = ({
           type="button"
           onClick={handleDismiss}
           aria-label="Close New Year wishes"
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-[#1C1915]/90 hover:bg-[#2C251B] text-[#E5C158] border border-[#D4AF37]/40 transition-colors cursor-pointer"
+          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 p-1.5 sm:p-2 rounded-full bg-[#1C1915]/90 hover:bg-[#2C251B] text-[#E5C158] border border-[#D4AF37]/40 transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
 
         {/* Card Content */}
-        <div className="relative z-10 px-6 sm:px-9 pt-8 pb-7 text-center flex flex-col items-center">
+        <div className="relative z-10 px-4 sm:px-9 pt-5 sm:pt-8 pb-4 sm:pb-7 text-center flex flex-col items-center">
           {/* Official Brand Emblem */}
-          <div className="mb-4">
+          <div className="mb-1.5 sm:mb-4 scale-75 sm:scale-100 origin-center">
             <BrandLogo size="lg" />
           </div>
 
           {/* Main Display Heading */}
           <h2
             id="new-year-wishes-heading"
-            className="font-highlighted-heading text-3xl sm:text-[42px] leading-tight text-transparent bg-clip-text bg-gradient-to-r from-[#F7DF94] via-[#E5C158] to-[#F7DF94] drop-shadow"
+            className="font-highlighted-heading text-[24px] sm:text-[42px] leading-tight text-transparent bg-clip-text bg-gradient-to-r from-[#F7DF94] via-[#E5C158] to-[#F7DF94] drop-shadow"
           >
             Happy New Year!
           </h2>
 
           {/* Year Accent */}
-          <div className="mt-1 mb-4 font-brand-name text-4xl sm:text-5xl tracking-[0.14em] text-[#F7F1E5] drop-shadow-[0_4px_18px_rgba(229,193,88,0.45)] tabular-nums">
+          <div className="mt-0.5 mb-2.5 sm:mt-1 sm:mb-4 font-brand-name text-3xl sm:text-5xl tracking-[0.14em] text-[#F7F1E5] drop-shadow-[0_4px_18px_rgba(229,193,88,0.45)] tabular-nums">
             2027
           </div>
 
           {/* Decorative Divider */}
-          <div className="flex items-center justify-center gap-2.5 w-44 mb-5" aria-hidden="true">
+          <div className="flex items-center justify-center gap-2.5 w-28 sm:w-44 mb-3 sm:mb-5" aria-hidden="true">
             <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[#D4AF37]/80" />
             <span className="w-1.5 h-1.5 rotate-45 bg-[#F7DF94]" />
             <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[#D4AF37]/80" />
           </div>
 
           {/* Heartfelt Wish Copy */}
-          <div className="space-y-3 text-sm sm:text-[15px] text-[#F1E6D2] leading-relaxed max-w-md">
+          <div className="space-y-2 sm:space-y-3 text-xs sm:text-[15px] text-[#F1E6D2] leading-snug sm:leading-relaxed max-w-md">
             <p>
               As we welcome another year of new beginnings, may your days be filled with happiness,
               your homes with togetherness, and your celebrations with delightful flavours.
@@ -416,20 +416,20 @@ export const NewYearWishesModal: React.FC<NewYearWishesModalProps> = ({
             </p>
           </div>
 
-          <p className="mt-4 font-serif italic text-sm sm:text-base text-[#E5C158]">
+          <p className="mt-2.5 sm:mt-4 font-serif italic text-xs sm:text-base text-[#E5C158]">
             — Mr. Parvateesam Viswanadhuni &amp; the KDC Family
           </p>
 
           {/* Action Row + Countdown Text */}
-          <div className="mt-6 flex flex-col items-center gap-2.5 w-full">
+          <div className="mt-4 sm:mt-6 flex flex-col items-center gap-1.5 sm:gap-2.5 w-full">
             <button
               type="button"
               onClick={handleDismiss}
-              className="font-btn btn-gold-shimmer px-6 py-2.5 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 text-[#141210] text-xs sm:text-sm tracking-wide shadow-md transition-transform active:scale-95 cursor-pointer"
+              className="font-btn btn-gold-shimmer px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 text-[#141210] text-[11px] sm:text-sm tracking-wide shadow-md transition-transform active:scale-95 cursor-pointer"
             >
               Continue to Website
             </button>
-            <span className="text-[11px] text-[#A89984] tabular-nums">
+            <span className="text-[10px] sm:text-[11px] text-[#A89984] tabular-nums">
               {secondsLeft > 0 ? `Closes automatically in ${secondsLeft}s` : 'Welcome!'}
             </span>
           </div>
