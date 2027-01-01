@@ -118,8 +118,7 @@ const PAGE_COPY: Record<
     gheeAlertDesc:
       'Our Desi Cow Ghee is prepared fresh for each confirmed order and is free from Vanaspati and Dalda. We do not keep ready stock, so advance booking is required.',
     discountAlertTitle: 'Bulk Order Discounts – Orders Over 2 kg',
-    discountAlertDesc:
-      'Bulk discounts are available on orders exceeding 2 kg. Choose 250 g, 500 g or 1 kg packs and select the required quantity for each product.',
+    discountAlertDesc: 'Bulk discounts are available on orders exceeding 2 kg.',
     searchPh: 'Search products (Chilli Powder, Desi Ghee, Mango Pickle, Mutton Pickle, Kandi Podi, Laddu...)',
     packSizeLabel: 'Select Weight',
     qtyLabel: 'Quantity',
