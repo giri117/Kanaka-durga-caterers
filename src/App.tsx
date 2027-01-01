@@ -13,6 +13,7 @@ import { AllOccasions } from './components/AllOccasions';
 import { WorldwideExport } from './components/WorldwideExport';
 import { MenuAdvisory } from './components/MenuAdvisory';
 import { Testimonials } from './components/Testimonials';
+import { InstagramFollowBanner } from './components/InstagramFollowBanner';
 import { QuoteForm, QuoteFormData } from './components/QuoteForm';
 import { FAQSection } from './components/FAQSection';
 import { ReserveDatesBanner } from './components/ReserveDatesBanner';
@@ -236,6 +237,11 @@ export default function App() {
         {/* 4. Testimonials: Client Experiences & Honest Reviews */}
         <ScrollReveal>
           <Testimonials currentLang={currentLang} />
+        </ScrollReveal>
+
+        {/* Instagram Follow Strip for Daily Updates & Offers */}
+        <ScrollReveal>
+          <InstagramFollowBanner currentLang={currentLang} />
         </ScrollReveal>
 
         {/* 5. All Occasions */}

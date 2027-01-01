@@ -26,6 +26,7 @@ import { Language } from '../data/translations';
 import { generateQuoteId, trackEnquiryToDb } from '../utils/quoteTracker';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { MenuDishImage } from './MenuDishImage';
+import { BrandLogo } from './BrandLogo';
 
 interface WorldwideExportMenuPageProps {
   currentLang: Language;
@@ -459,12 +460,10 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
               <span>{c.backHome}</span>
             </a>
 
-            <div className="flex items-center gap-2 min-w-0">
-              <img
-                src="/assets/kdc_logo.webp"
-                alt="Kanaka Durga Caterers"
-                className="w-8 h-8 rounded-lg object-cover border border-[#D4AF37]/40 shrink-0 hidden sm:block"
-              />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="hidden sm:inline-flex shrink-0">
+                <BrandLogo size="sm" />
+              </span>
               <span className="font-brand-name text-sm sm:text-base text-[#F7DF94] truncate">
                 {c.brandTitle}
               </span>
