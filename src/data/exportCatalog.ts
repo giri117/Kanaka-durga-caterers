@@ -24,9 +24,14 @@ import janthikaluImg from '../assets/images/export_janthikalu_1798809036463.jpg'
 import pappuChekkaluImg from '../assets/images/export_pappu_chekkalu_1798809035778.jpg';
 import chekodiluImg from '../assets/images/export_chekodilu_1798809035572.jpg';
 import kaarapuGavvaluImg from '../assets/images/export_kaarapu_gavvalu_1798809037272.jpg';
+import vetapalemCashewsImg from '../assets/images/vetapalem_cashews_1798878662284.jpg';
+import idlyKaaramPodiImg from '../assets/images/idly_kaaram_podi_1798878662111.jpg';
+import bestSellersCoverImg from '../assets/images/export_bestsellers_cover_1798878662580.jpg';
+import trioSpicesGheeCashewsImg from '../assets/images/export_trio_spices_ghee_cashews_1798878663680.jpg';
 import { Language } from './translations';
 
 export type ExportCategoryId =
+  | 'best-sellers'
   | 'all'
   | 'spices-ghee'
   | 'veg-pickles'
@@ -62,7 +67,7 @@ export function formatINR(amount: number): string {
 
 export interface ExportProduct {
   id: string;
-  category: Exclude<ExportCategoryId, 'all'>;
+  category: Exclude<ExportCategoryId, 'all' | 'best-sellers'>;
   name: Record<Language, string>;
   description: Record<Language, string>;
   highlights: Record<Language, string[]>;
@@ -70,24 +75,182 @@ export interface ExportProduct {
   packSizes: ExportPackSize[];
   image: string;
   isVeg: boolean;
+  isBestSeller?: boolean;
   preOrderOnly?: boolean;
   preOrderNote?: Record<Language, string>;
   shelfLife: Record<Language, string>;
 }
+
+export const BEST_SELLER_IDS: string[] = [
+  'exp-tomato-pickle',
+  'exp-pandu-mirchi-pickle',
+  'exp-gongura-pickle',
+  'exp-chicken-pickle',
+  'exp-chicken-keema-pickle',
+  'exp-prawns-pickle',
+  'exp-palli-podi',
+  'exp-munagaku-podi',
+  'exp-idly-kaaram',
+  'exp-sunnunda',
+  'exp-ariselu',
+  'exp-baadhusha',
+  'exp-dry-fruit-laddu',
+  'exp-janthikalu',
+  'exp-pappu-chekkalu',
+  'exp-jeedi-pappu-fry',
+];
 
 export const EXPORT_HERO_PARCEL_IMAGE = airtightParcelImg;
 
 export const EXPORT_CATEGORIES: {
   id: ExportCategoryId;
   label: Record<Language, string>;
+  image: string;
+  images: string[];
 }[] = [
-  { id: 'all', label: { en: 'All Export Products', te: 'అన్ని ఎగుమతి వస్తువులు', hi: 'सभी एक्सपोर्ट आइटम', ta: 'அனைத்து ஏற்றுமதி பொருட்களும்', ml: 'എല്ലാ എക്സ്പോർട്ട് ഇനങ്ങളും', kn: 'ಎಲ್ಲಾ ರಫ್ತು ವಸ್ತುಗಳು' } },
-  { id: 'spices-ghee', label: { en: 'Chilli Powder & Desi Cow Ghee', te: 'కారం & ఆర్గానిక్ నెయ్యి', hi: 'मिर्च पाउडर व देसी घी', ta: 'மிளகாய்த்தூள் & ஆர்கானிக் நெய்', ml: 'മുളകുപൊടി & ഓർഗാനിക് നെയ്യ്', kn: 'ಮೆಣಸಿನ ಪುಡಿ & ಸಾವಯವ ತುಪ್ಪ' } },
-  { id: 'veg-pickles', label: { en: 'Vegetarian Pickles', te: 'శాకాహార పచ్చళ్ళు', hi: 'वेज अचार', ta: 'சைவ ஊறுகாய்கள்', ml: 'വെജ് അച്ചാറുകൾ', kn: 'ಸಸ್ಯಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ' } },
-  { id: 'nonveg-pickles', label: { en: 'Non-Vegetarian Pickles', te: 'నాన్-వెజ్ పచ్చళ్ళు', hi: 'नॉन-वेज अचार', ta: 'அசைவ ஊறுகாய்கள்', ml: 'നോൺ-വെജ് അച്ചാറുകൾ', kn: 'ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ' } },
-  { id: 'powders', label: { en: 'Traditional Podis (Spice Powders)', te: 'కారం పొడులు', hi: 'मसाला पाउडर (पोडु)', ta: 'பொடிகள் (பொடுலு)', ml: 'പൊടികൾ (പൊഡുലു)', kn: 'ಖಾರದ ಪುಡಿಗಳು (ಪೊಡುಲು)' } },
-  { id: 'sweets', label: { en: 'Traditional Andhra Sweets', te: 'సంప్రదాయ స్వీట్లు', hi: 'पारंपरिक मिठाइयाँ', ta: 'பாரம்பரிய இனிப்புகள்', ml: 'പരമ്പരാഗത മധുരപലഹാരങ്ങൾ', kn: 'ಸಾಂಪ್ರದಾಯಿಕ ಸಿಹಿತಿಂಡಿಗಳು' } },
-  { id: 'hot-items', label: { en: 'Hot Items (Savouries)', te: 'హాట్ ఐటెమ్స్ (కారం తిండ్లు)', hi: 'हॉट आइटम्स (नमकीन)', ta: 'ஹாட் ஐட்டம்ஸ் (காரப் பலகாரம்)', ml: 'ഹോട്ട് ഐറ്റംസ് (പലഹാരങ്ങൾ)', kn: 'ಹಾಟ್ ಐಟಮ್ಸ್ (ಖಾರ ತಿಂಡಿಗಳು)' } },
+  {
+    id: 'best-sellers',
+    image: bestSellersCoverImg,
+    images: [
+      '/assets/export-items/tomato_pickle_jar.jpg',
+      panduMirchiHdImg,
+      chickenKeemaHdImg,
+      minapaSunnundaHdImg,
+    ],
+    label: {
+      en: 'Best Sellers',
+      te: 'బెస్ట్ సెల్లర్స్',
+      hi: 'बेस्ट सेलर्स',
+      ta: 'சிறந்த விற்பனை',
+      ml: 'ബെസ്റ്റ് സെല്ലേഴ്സ്',
+      kn: 'ಬೆಸ್ಟ್ ಸೆಲ್ಲರ್ಸ್',
+    },
+  },
+  {
+    id: 'spices-ghee',
+    image: trioSpicesGheeCashewsImg,
+    images: [
+      chilliPowderImg,
+      desiGheeImg,
+      vetapalemCashewsImg,
+    ],
+    label: {
+      en: 'Chilli Powder, Buffalo Ghee & Cashews',
+      te: 'కారం, గేదె నెయ్యి & వేటపాలెం జీడిపప్పు',
+      hi: 'मिर्च पाउडर, भैंस का घी व काजू',
+      ta: 'மிளகாய்த்தூள், எருமை நெய் & முந்திரி',
+      ml: 'മുളകുപൊടി, എരുമ നെയ്യ് & കശുവണ്ടി',
+      kn: 'ಮೆಣಸಿನ ಪುಡಿ, ಎಮ್ಮೆ ತುಪ್ಪ & ಗೋಡಂಬಿ',
+    },
+  },
+  {
+    id: 'veg-pickles',
+    image: '/assets/export-items/mango_pickle_jar.jpg',
+    images: [
+      '/assets/export-items/mango_pickle_jar.jpg',
+      '/assets/menu/prem_gongura_pickle.webp',
+      '/assets/export-items/tomato_pickle_jar.jpg',
+      panduMirchiHdImg,
+    ],
+    label: {
+      en: 'Vegetarian Pickles',
+      te: 'శాకాహార పచ్చళ్ళు',
+      hi: 'वेज अचार',
+      ta: 'சைவ ஊறுகாய்கள்',
+      ml: 'വെജ് അച്ചാറുകൾ',
+      kn: 'ಸಸ್ಯಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ',
+    },
+  },
+  {
+    id: 'nonveg-pickles',
+    image: chickenKeemaHdImg,
+    images: [
+      '/assets/menu/prem_chicken_pickle.webp',
+      chickenKeemaHdImg,
+      '/assets/menu/prem_prawns_pickle.webp',
+      '/assets/menu/prem_mutton_pickle.webp',
+    ],
+    label: {
+      en: 'Non-Vegetarian Pickles',
+      te: 'నాన్-వెజ్ పచ్చళ్ళు',
+      hi: 'नॉन-वेज अचार',
+      ta: 'அசைவ ஊறுகாய்கள்',
+      ml: 'നോൺ-വെജ് അച്ചാറുകൾ',
+      kn: 'ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿ',
+    },
+  },
+  {
+    id: 'powders',
+    image: idlyKaaramPodiImg,
+    images: [
+      idlyKaaramPodiImg,
+      '/assets/export-items/palli_podi.jpg',
+      velluliKaaramHdImg,
+      kobbariKaaramHdImg,
+    ],
+    label: {
+      en: 'Traditional Podis',
+      te: 'కారం పొడులు',
+      hi: 'मसाला पाउडर (पोडु)',
+      ta: 'பொடிகள் (பொடுலு)',
+      ml: 'പൊടികൾ (പൊഡുലു)',
+      kn: 'ಖಾರದ ಪುಡಿಗಳು (ಪೊಡುಲು)',
+    },
+  },
+  {
+    id: 'sweets',
+    image: pootharekuluImg,
+    images: [
+      pootharekuluImg,
+      '/assets/menu/des_ariselu.webp',
+      '/assets/menu/des_badusha.webp',
+      '/assets/menu/des_dry_fruit_laddu.webp',
+    ],
+    label: {
+      en: 'Heritage Sweets',
+      te: 'సంప్రదాయ స్వీట్లు',
+      hi: 'पारंपरिक मिठाइयाँ',
+      ta: 'பாரம்பரிய இனிப்புகள்',
+      ml: 'പരമ്പരാഗത മധുരപലഹാരങ്ങൾ',
+      kn: 'ಸಾಂಪ್ರದಾಯಿಕ ಸಿಹಿತಿಂಡಿಗಳು',
+    },
+  },
+  {
+    id: 'hot-items',
+    image: pappuChekkaluImg,
+    images: [
+      janthikaluImg,
+      pappuChekkaluImg,
+      chekodiluImg,
+      '/assets/menu/snk_masala_kaju.webp',
+    ],
+    label: {
+      en: 'Hot Items (Savouries)',
+      te: 'హాట్ ఐటెమ్స్ (కారం తిండ్లు)',
+      hi: 'हॉट आइटम्स (नमकीन)',
+      ta: 'ஹாட் ஐட்டம்ஸ் (காரப் பலகாரம்)',
+      ml: 'ഹോട്ട് ഐറ്റംസ് (പലഹാരങ്ങൾ)',
+      kn: 'ಹಾಟ್ ಐಟಮ್ಸ್ (ಖಾರ ತಿಂಡಿಗಳು)',
+    },
+  },
+  {
+    id: 'all',
+    image: airtightParcelImg,
+    images: [
+      trioSpicesGheeCashewsImg,
+      bestSellersCoverImg,
+      pootharekuluImg,
+      '/assets/menu/prem_prawns_pickle.webp',
+    ],
+    label: {
+      en: 'All Products',
+      te: 'అన్ని వస్తువులు',
+      hi: 'सभी उत्पाद',
+      ta: 'அனைத்து பொருட்களும்',
+      ml: 'എല്ലാ ഉൽപ്പന്നങ്ങളും',
+      kn: 'ಎಲ್ಲಾ ಉತ್ಪನ್ನಗಳು',
+    },
+  },
 ];
 
 const ALL_PACKS: ExportPackSize[] = ['250g', '500g', '1kg'];
@@ -110,12 +273,12 @@ const hl = (items: string[]): Record<Language, string[]> => ({
 });
 
 export const exportProductsCatalog: ExportProduct[] = [
-  // ======================== CHILLI POWDER & ORGANIC GHEE (2) ========================
+  // ======================== CHILLI POWDER, BUFFALO GHEE & CASHEWS (3) ========================
   {
     id: 'exp-guntur-chilli-powder',
     category: 'spices-ghee',
     name: label(
-      'Guntur Chilli Powder (No Added Preservatives)',
+      'Guntur Chilli Powder (Zero Preservatives)',
       'గుంటూరు మిరప కారం (ప్రిజర్వేటివ్స్ లేనిది)',
       'गुंटूर मिर्च पाउडर (बिना प्रिजर्वेटिव)',
       'குண்டூர் மிளகாய்த்தூள் (பதப்படுத்தி இல்லாதது)',
@@ -123,20 +286,20 @@ export const exportProductsCatalog: ExportProduct[] = [
       'ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ (ಸಂರಕ್ಷಕ ಮುಕ್ತ)'
     ),
     description: label(
-      'Made from carefully selected, sun-dried Guntur chillies, destemmed and freshly ground in small batches. No added preservatives, artificial colours or fillers.',
-      'ఎలాంటి రసాయన రంగులు, కల్తీలు లేదా ప్రిజర్వేటివ్స్ లేకుండా ఎండలో ఆరబెట్టిన గుంటూరు మిరపతో తాజాగా ఆడించిన కారం.',
-      'बिना किसी प्रिजर्वेटिव, कृत्रिम रंग या मिलावट के धूप में सुखाई गुंटूर लाल मिर्च से ताज़ा पिसा शुद्ध पाउडर।',
-      'செயற்கை நிறமிகள் அல்லது பதப்படுத்திகள் இன்றி வெயிலில் உலர்த்திய குண்டூர் மிளகாயிலிருந்து புதிதாக அரைத்த தூய மிளகாய்த்தூள்.',
-      'കൃത്രിമ നിറങ്ങളോ പ്രിസർവേറ്റീവുകളോ ചേർക്കാതെ വെയിലിൽ ഉണക്കിയ ഗുണ്ടൂർ മുളകിൽ നിന്ന് പുതുതായി പൊടിച്ചെടുത്ത ശുദ്ധമായ മുളകുപൊടി.',
-      'ಯಾವುದೇ ಕೃತಕ ಬಣ್ಣ ಅಥವಾ ಸಂರಕ್ಷಕಗಳಿಲ್ಲದೆ ಬಿಸಿಲಿನಲ್ಲಿ ಒಣಗಿಸಿದ ಗುಂಟೂರು ಮೆಣಸಿನಿಂದ ತಾಜಾವಾಗಿ ಬೀಸಿದ ಶುದ್ಧ ಮೆಣಸಿನ ಪುಡಿ.'
+      'Obtained from world-famous Guntur chillies — naturally sun-dried, carefully destemmed, and freshly ground in small batches for bold crimson colour and unmistakable aroma. We add zero preservatives, artificial colours, or fillers.',
+      'ప్రపంచ ప్రఖ్యాతి గాంచిన గుంటూరు మిరపకాయల నుండి తయారుచేసిన కారం — సహజంగా ఎండబెట్టి, ఎలాంటి ప్రిజర్వేటివ్స్, రసాయన రంగులు లేదా కల్తీలు లేకుండా తాజాగా ఆడించినది.',
+      'विश्व प्रसिद्ध गुंटूर लाल मिर्च से तैयार — धूप में सुखाकर ताज़ा पिसा शुद्ध पाउडर। इसमें कोई प्रिजर्वेटिव, कृत्रिम रंग या मिलावट नहीं है।',
+      'உலகப் புகழ்பெற்ற குண்டூர் மிளகாயிலிருந்து தயாரிக்கப்பட்டது — செயற்கை நிறமிகள் அல்லது பதப்படுத்திகள் இன்றி புதிதாக அரைத்த தூய மிளகாய்த்தூள்.',
+      'ലോകപ്രശസ്തമായ ഗുണ്ടൂർ മുളകിൽ നിന്ന് തയ്യാറാക്കിയത് — കൃത്രിമ നിറങ്ങളോ പ്രിസർവേറ്റീവുകളോ ചേർക്കാതെ പുതുതായി പൊടിച്ചെടുത്ത ശുദ്ധമായ മുളകുപൊടി.',
+      'ವಿಶ್ವಪ್ರಸಿದ್ಧ ಗುಂಟೂರು ಮೆಣಸಿನಕಾಯಿಯಿಂದ ತಯಾರಿಸಿದ — ಯಾವುದೇ ಕೃತಕ ಬಣ್ಣ ಅಥವಾ ಸಂರಕ್ಷಕಗಳಿಲ್ಲದೆ ತಾಜಾವಾಗಿ ಬೀಸಿದ ಶುದ್ಧ ಮೆಣಸಿನ ಪುಡಿ.'
     ),
     highlights: {
-      en: ['No Added Preservatives', 'No Artificial Colours', 'Vacuum-Sealed for Freshness'],
-      te: ['100% ప్రిజర్వేటివ్-ఫ్రీ', 'కృత్రిమ రంగు లేదు', 'వాక్యూమ్ ప్యాకింగ్'],
-      hi: ['100% प्रिजर्वेटिव मुक्त', 'कोई कृत्रिम रंग नहीं', 'वैक्यूम सील्ड'],
-      ta: ['100% பதப்படுத்தி இல்லை', 'செயற்கை நிறமில்லை', 'வாக்கியூம் சீல்'],
-      ml: ['100% പ്രിസർവേറ്റീവ് രഹിതം', 'കൃത്രിമ നിറങ്ങളില്ല', 'വാക്വം സീൽഡ്'],
-      kn: ['100% ಸಂರಕ್ಷಕ ಮುಕ್ತ', 'ಕೃತಕ ಬಣ್ಣವಿಲ್ಲ', 'ವ್ಯಾಕ್ಯೂಮ್ ಸೀಲ್ಡ್'],
+      en: ['World-Famous Guntur Chillies', 'Zero Preservatives', 'No Artificial Colours'],
+      te: ['ప్రపంచ ప్రఖ్యాత గుంటూరు మిర్చి', 'ప్రిజర్వేటివ్స్ లేనిది', 'కృత్రిమ రంగులు లేవు'],
+      hi: ['विश्व प्रसिद्ध गुंटूर मिर्च', 'जीरो प्रिजर्वेटिव', 'कोई कृत्रिम रंग नहीं'],
+      ta: ['உலகப் புகழ் குண்டூர் மிளகாய்', 'பதப்படுத்தி இல்லை', 'செயற்கை நிறமில்லை'],
+      ml: ['ലോകപ്രശസ്ത ഗുണ്ടൂർ മുളക്', 'പ്രിസർവേറ്റീവ് രഹിതം', 'കൃത്രിമ നിറങ്ങളില്ല'],
+      kn: ['ವಿಶ್ವಪ್ರಸಿದ್ಧ ಗುಂಟೂರು ಮೆಣಸು', 'ಸಂರಕ್ಷಕ ಮುಕ್ತ', 'ಕೃತಕ ಬಣ್ಣವಿಲ್ಲ'],
     },
     pricePerKg: 700,
     packSizes: ALL_PACKS,
@@ -148,28 +311,28 @@ export const exportProductsCatalog: ExportProduct[] = [
     id: 'exp-organic-desi-ghee',
     category: 'spices-ghee',
     name: label(
-      'Pure Desi Cow Ghee (Vanaspati & Dalda-Free)',
-      'ఆర్గానిక్ దేశీ ఆవు నెయ్యి (వనస్పతి / డాల్డా రహితం)',
-      'ऑर्गेनिक देसी गाय का घी (वनस्पति / डालडा मुक्त)',
-      'ஆர்கானிக் தேசி பசு நெய் (வனஸ்பதி / டால்டா இல்லாதது)',
-      'ഓർഗാനിക് നാടൻ പശു നെയ്യ് (വനസ്പതി / ഡാൽഡ രഹിതം)',
-      'ಸಾವಯವ ದೇಸಿ ಹಸುವಿನ ತುಪ್ಪ (ವನಸ್ಪತಿ / ಡಾಲ್ಡಾ ಮುಕ್ತ)'
+      'Pure Buffalo Ghee (Vanaspati & Dalda-Free)',
+      'స్వచ్ఛమైన గేదె నెయ్యి (వనస్పతి / డాల్డా రహితం)',
+      'शुद्ध देसी भैंस का घी (वनस्पति / डालडा मुक्त)',
+      'தூய எருமை நெய் (வனஸ்பதி / டால்டா இல்லாதது)',
+      'ശുദ്ധമായ എരുമ നെയ്യ് (വനസ്പതി / ഡാൽഡ രഹിതം)',
+      'ಶುದ್ಧ ಎಮ್ಮೆ ತುಪ್ಪ (ವನಸ್ಪತಿ / ಡಾಲ್ಡಾ ಮುಕ್ತ)'
     ),
     description: label(
-      'Aromatic, traditionally bilona-churned cow ghee, prepared without Vanaspati, Dalda or palm oil. No preservatives are added.',
-      'వనస్పతి, డాల్డా లేదా పామాయిల్ లేని 100% స్వచ్ఛమైన సంప్రదాయ దేశీ ఆవు నెయ్యి.',
-      'वनस्पति, डालडा या पाम ऑयल से 100% मुक्त शुद्ध बिलोना दानेदार देसी गाय का घी।',
-      'வனஸ்பதி, டால்டா அல்லது பாமாயில் இல்லாத 100% தூய பாரம்பரிய பசு நெய்.',
-      'വനസ്പതി, ഡാൽഡ, പാമോയിൽ എന്നിവയിൽ നിന്ന് 100% മുക്തമായ ശുദ്ധമായ തനി നാടൻ പശു നെയ്യ്.',
-      'ವನಸ್ಪತಿ, ಡಾಲ್ಡಾ ಅಥವಾ ಪಾಮ್ ಎಣ್ಣೆ ಇಲ್ಲದ 100% ಶುದ್ಧ ಸಾಂಪ್ರದಾಯಿಕ ದೇಸಿ ಹಸುವಿನ ತುಪ್ಪ.'
+      'Obtained from our own buffalos and traditionally bilona-churned for rich, granular aroma and authentic homestyle purity. Prepared without Vanaspati, Dalda, or palm oil, and with zero added preservatives.',
+      'మా సొంత గేదెల పాల నుండి సంప్రదాయ పద్ధతిలో చిలికి తయారు చేసిన 100% స్వచ్ఛమైన గేదె నెయ్యి. వనస్పతి, డాల్డా, పామాయిల్ మరియు ఎలాంటి ప్రిజర్వేటివ్స్ కలపము.',
+      'हमारी अपनी भैंसों के दूध से पारंपरिक बिलोना विधि द्वारा तैयार दानेदार शुद्ध भैंस का घी। वनस्पति, डालडा, पाम ऑयल और किसी भी प्रिजर्वेटिव से 100% मुक्त।',
+      'எங்கள் சொந்த எருமைகளின் பாலிலிருந்து பாரம்பரிய முறையில் தயாரிக்கப்பட்ட 100% தூய எருமை நெய். வனஸ்பதி, டால்டா அல்லது பதப்படுத்திகள் எதுவும் சேர்க்கப்படவில்லை.',
+      'ഞങ്ങളുടെ സ്വന്തം എരുമകളുടെ പാലിൽ നിന്ന് പരമ്പരാഗതമായി കടഞ്ഞെടുത്ത ശുദ്ധമായ എരുമ നെയ്യ്. വനസ്പതി, ഡാൽഡ, പ്രിസർവേറ്റീവുകൾ എന്നിവ ഒട്ടും ചേർത്തിട്ടില്ല.',
+      'ನಮ್ಮ ಸ್ವಂತ ಎಮ್ಮೆಗಳ ಹಾಲಿನಿಂದ ಸಾಂಪ್ರದಾಯಿಕವಾಗಿ ಮಂಥಿಸಿ ತಯಾರಿಸಿದ 100% ಶುದ್ಧ ಎಮ್ಮೆ ತುಪ್ಪ. ವನಸ್ಪತಿ, ಡಾಲ್ಡಾ ಮತ್ತು ಯಾವುದೇ ಸಂರಕ್ಷಕಗಳು ಇಲ್ಲ.'
     ),
     highlights: {
-      en: ['Vanaspati & Dalda-Free', 'Freshly Prepared to Order', 'Secure, Leak-Resistant Packaging'],
-      te: ['వనస్పతి & డాల్డా లేనిది', 'ముందస్తు ఆర్డర్‌పై తయారీ', 'లీక్-ప్రూఫ్ జార్'],
-      hi: ['वनस्पति व डालडा मुक्त', 'प्री-ऑर्डर पर ताज़ा तैयार', 'लीक-प्रूफ जार'],
-      ta: ['வனஸ்பதி & டால்டா இல்லை', 'ஆர்டருக்கு ஏற்ப தயாரிப்பு', 'கசிவற்ற ஜார்'],
-      ml: ['വനസ്പതി & ഡാൽഡ രഹിതം', 'ഓർഡർ അനുസരിച്ച് തയ്യാറാക്കുന്നത്', 'ലീക്ക്-പ്രൂഫ് ജാർ'],
-      kn: ['ವನಸ್ಪತಿ ಮತ್ತು ಡಾಲ್ಡಾ ಮುಕ್ತ', 'ಮುಂಗಡ ಆರ್ಡರ್ ಮೇಲೆ ತಾಜಾ ತಯಾರಿ', 'ಲೀಕ್-ಪ್ರೂಫ್ ಜಾರ್'],
+      en: ['From Our Own Buffalos', 'Zero Preservatives', 'Vanaspati & Dalda-Free'],
+      te: ['మా సొంత గేదెల నెయ్యి', 'ప్రిజర్వేటివ్స్ లేనిది', 'వనస్పతి & డాల్డా రహితం'],
+      hi: ['हमारी अपनी भैंसों का घी', 'जीरो प्रिजर्वेटिव', 'वनस्पति व डालडा मुक्त'],
+      ta: ['எங்கள் சொந்த எருமை நெய்', 'பதப்படுத்தி இல்லை', 'வனஸ்பதி & டால்டா இல்லை'],
+      ml: ['ഞങ്ങളുടെ സ്വന്തം എരുമ നെയ്യ്', 'പ്രിസർവേറ്റീവ് രഹിതം', 'വനസ്പതി & ഡാൽഡ രഹിതം'],
+      kn: ['ನಮ್ಮ ಸ್ವಂತ ಎಮ್ಮೆ ತುಪ್ಪ', 'ಸಂರಕ್ಷಕ ಮುಕ್ತ', 'ವನಸ್ಪತಿ ಮತ್ತು ಡಾಲ್ಡಾ ಮುಕ್ತ'],
     },
     pricePerKg: 1800,
     packSizes: ALL_PACKS,
@@ -177,14 +340,47 @@ export const exportProductsCatalog: ExportProduct[] = [
     isVeg: true,
     preOrderOnly: true,
     preOrderNote: label(
-      'Advance Order Required – Freshly Prepared for Each Booking.',
-      'ముందస్తు ఆర్డర్ మాత్రమే — ఆర్డర్ చేసిన తర్వాతే తాజాగా తయారు చేస్తాము.',
-      'केवल प्री-ऑर्डर — बुकिंग के बाद ही ताज़ा तैयार किया जाता है।',
-      'முன்-ஆர்டர் மட்டுமே — முன்பதிவுக்குப் பிறகே புதிதாகத் தயாரிக்கிறோம்.',
+      'Advance Order Required – Freshly Prepared from Our Buffalos for Each Booking.',
+      'ముందస్తు ఆర్డర్ మాత్రమే — ఆర్డర్ చేసిన తర్వాతే మా గేదెల పాలతో తాజాగా తయారు చేస్తాము.',
+      'केवल प्री-ऑर्डर — बुकिंग के बाद ही हमारी भैंसों के दूध से ताज़ा तैयार किया जाता है।',
+      'முன்-ஆர்டர் மட்டுமே — முன்பதிவுக்குப் பிறகே எங்கள் எருமைப் பாலிலிருந்து புதிதாகத் தயாரிக்கிறோம்.',
       'പ്രീ-ഓർഡർ മാത്രം — ബുക്കിംഗിന് ശേഷം മാത്രമേ പുതുതായി ഉണ്ടാക്കുകയുള്ളൂ.',
       'ಮುಂಗಡ ಆರ್ಡರ್ ಮಾತ್ರ — ಬುಕಿಂಗ್ ನಂತರವೇ ತಾಜಾವಾಗಿ ತಯಾರಿಸುತ್ತೇವೆ.'
     ),
     shelfLife: shelf('9 Months (Airtight Sealed)', '9 నెలలు', '9 महीने', '9 மாதங்கள்', '9 മാസം', '9 ತಿಂಗಳು'),
+  },
+  {
+    id: 'exp-vetapalem-cashews',
+    category: 'spices-ghee',
+    name: label(
+      'Vetapalem Farm Cashews (Zero Preservatives)',
+      'వేటపాలెం తోటల జీడిపప్పు (ప్రిజర్వేటివ్స్ లేనిది)',
+      'वेटपालेम फार्म काजू (बिना प्रिजर्वेटिव)',
+      'வேடபாலెం பண்ணை முந்திரி (பதப்படுத்தி இல்லாதது)',
+      'വേട്ടപ്പാലം ഫാം കശുവണ്ടി (പ്രിസർവേറ്റീവുകളില്ലാത്തത്)',
+      'ವೇಟಪಾಲೆಂ ತೋಟದ ಗೋಡಂಬಿ (ಸಂರಕ್ಷಕ ಮುಕ್ತ)'
+    ),
+    description: label(
+      'Sourced straight from our family farms in Vetapalem village — a coastal Andhra belt renowned far and wide for producing naturally sweet, plump, creamy cashews with an unmistakable buttery crunch. Sun-dried, carefully hand-graded for premium whole kernels, and sealed fresh without any preservatives, bleaching, or artificial glazing. Perfect for everyday snacking, festive sweets, and gifting.',
+      'సహజమైన తియ్యదనం, మృదువైన క్రీమీ రుచికి ప్రసిద్ధి చెందిన వేటపాలెం గ్రామంలోని మా సొంత తోటల నుండి నేరుగా సేకరించిన నాణ్యమైన జీడిపప్పు. ఎండలో ఆరబెట్టి, ఎలాంటి ప్రిజర్వేటివ్స్, బ్లీచింగ్ లేదా కృత్రిమ కోటింగ్ లేకుండా తాజాగా ప్యాక్ చేయబడింది.',
+      'अपनी प्राकृतिक मिठास और मलाईदार स्वाद के लिए प्रसिद्ध वेटपालेम गाँव स्थित हमारे अपने फार्म से सीधे प्राप्त बड़े, साबुत काजू। धूप में सुखाकर बिना किसी प्रिजर्वेटिव या ब्लीचिंग के ताज़ा पैक किया गया।',
+      'இயற்கையான இனிப்பு மற்றும் கிரீமி சுவைக்குப் புகழ்பெற்ற வேடபாலెం கிராமத்தில் உள்ள எங்கள் சொந்தப் பண்ணைகளில் இருந்து நேரடியாகப் பெறப்பட்ட பெரிய முழு முந்திரி பருப்புகள். பதப்படுத்திகள் இன்றி புதிதாக பேக் செய்யப்பட்டது.',
+      'സ്വാഭാവിക മധുരത്തിനും ക്രീമി രുചിക്കും പേരുകേട്ട വേട്ടപ്പാലം ഗ്രാമത്തിലെ ഞങ്ങളുടെ സ്വന്തം ഫാമിൽ നിന്ന് നേരിട്ട് ശേഖരിച്ച കശുവണ്ടി. പ്രിസർവേറ്റീവുകളോ ബ്ലീച്ചിംഗോ ചേർക്കാതെ പുതുതായി പാക്ക് ചെയ്തത്.',
+      'ನೈಸರ್ಗಿಕ ಸಿಹಿ ಮತ್ತು ಮೃದುವಾದ ರುಚಿಗೆ ಹೆಸರುವಾಸಿಯಾದ ವೇಟಪಾಲೆಂ ಗ್ರಾಮದ ನಮ್ಮ ಸ್ವಂತ ತೋಟಗಳಿಂದ ನೇರವಾಗಿ ಸಂಗ್ರಹಿಸಿದ ಗೋಡಂಬಿ. ಯಾವುದೇ ಸಂರಕ್ಷಕಗಳು ಅಥವಾ ಬ್ಲೀಚಿಂಗ್ ಇಲ್ಲದೆ ತಾಜಾವಾಗಿ ಪ್ಯಾಕ್ ಮಾಡಲಾಗಿದೆ.'
+    ),
+    highlights: {
+      en: ['From Our Vetapalem Farms', 'Famous Coastal Variety', 'Zero Preservatives'],
+      te: ['మా వేటపాలెం తోటల నుండి', 'ప్రసిద్ధ కోస్తా జీడిపప్పు', 'ప్రిజర్వేటివ్స్ లేనిది'],
+      hi: ['हमारे वेटपालेम फार्म से', 'प्रसिद्ध तटीय किस्म', 'जीरो प्रिजर्वेटिव'],
+      ta: ['எங்கள் வேடபாலెం பண்ணை', 'புகழ்பெற்ற முந்திரி', 'பதப்படுத்தி இல்லை'],
+      ml: ['ഞങ്ങളുടെ വേട്ടപ്പാലം ഫാം', 'പ്രശസ്ത നാടൻ കശുവണ്ടി', 'പ്രിസർവേറ്റീവ് രഹിതം'],
+      kn: ['ನಮ್ಮ ವೇಟಪಾಲೆಂ ತೋಟದಿಂದ', 'ಪ್ರಸಿದ್ಧ ಕರಾವಳಿ ಗೋಡಂಬಿ', 'ಸಂರಕ್ಷಕ ಮುಕ್ತ'],
+    },
+    pricePerKg: 1100,
+    packSizes: ALL_PACKS,
+    image: vetapalemCashewsImg,
+    isVeg: true,
+    shelfLife: shelf('6 Months (Airtight Sealed)', '6 నెలలు', '6 महीने', '6 மாதங்கள்', '6 മാസം', '6 ತಿಂಗಳು'),
   },
 
   // ======================== VEG PICKLES (10) ========================
@@ -216,6 +412,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/prem_gongura_pickle.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('9 Months', '9 నెలలు', '9 महीने', '9 மாதங்கள்', '9 മാസം', '9 ತಿಂಗಳು'),
   },
   {
@@ -246,6 +443,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/export-items/tomato_pickle_jar.jpg',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('6 Months', '6 నెలలు', '6 महीने', '6 மாதங்கள்', '6 മാസം', '6 ತಿಂಗಳು'),
   },
   {
@@ -276,6 +474,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: panduMirchiHdImg,
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('12 Months', '12 నెలలు', '12 महीने', '12 மாதங்கள்', '12 മാസം', '12 ತಿಂಗಳು'),
   },
   {
@@ -383,6 +582,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/prem_chicken_pickle.webp',
     isVeg: false,
+    isBestSeller: true,
     shelfLife: shelf('3 Months', '3 నెలలు', '3 महीने', '3 மாதங்கள்', '3 മാസം', '3 ತಿಂಗಳು'),
   },
   {
@@ -398,6 +598,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: chickenKeemaHdImg,
     isVeg: false,
+    isBestSeller: true,
     shelfLife: shelf('3 Months', '3 నెలలు', '3 महीने', '3 மாதங்கள்', '3 മാസം', '3 ತಿಂಗಳು'),
   },
   {
@@ -443,6 +644,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/prem_prawns_pickle.webp',
     isVeg: false,
+    isBestSeller: true,
     shelfLife: shelf('3 Months', '3 నెలలు', '3 महीने', '3 மாதங்கள்', '3 മാസം', '3 ತಿಂಗಳು'),
   },
   {
@@ -550,6 +752,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/prem_karivepaku_kandi_podi.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('6 Months', '6 నెలలు', '6 महीने', '6 மாதங்கள்', '6 മാസം', '6 ತಿಂಗಳು'),
   },
   {
@@ -595,7 +798,35 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/export-items/palli_podi.jpg',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('5 Months', '5 నెలలు', '5 महीने', '5 மாதங்கள்', '5 മാസം', '5 ತಿಂಗಳು'),
+  },
+  {
+    id: 'exp-idly-kaaram',
+    category: 'powders',
+    name: label(
+      'Idly Kaaram',
+      'ఇడ్లీ కారం పొడి',
+      'इडली कारम पोडी',
+      'இட்லி காரப் பொடி',
+      'ഇഡ്ഡലി കാരം പൊടി',
+      'ಇಡ್ಲಿ ಖಾರದ ಪುಡಿ'
+    ),
+    description: label(
+      'Classic Andhra breakfast favourite crafted from slow-roasted urad dal, chana dal, Guntur red chillies, toasted sesame, garlic, and cumin. Best served warm with fluffy idlis, crisp dosas, and pure buffalo ghee.',
+      'దోరగా వేయించిన మినప్పప్పు, శనగపప్పు, గుంటూరు ఎండుమిర్చి, నువ్వులు, వెల్లుల్లి & జీలకర్రతో చేసిన సంప్రదాయ ఇడ్లీ కారం. వేడి ఇడ్లీ, దోశ మరియు స్వచ్ఛమైన గేదె నెయ్యితో అద్భుతంగా ఉంటుంది.',
+      'भुनी उड़द दाल, चना दाल, गुंटूर लाल मिर्च, तिल, लहसुन व जीरा से बनी पारंपरिक इडली कारम पोडी। गर्मागर्म इडली, डोसा और शुद्ध घी के साथ लाजवाब।',
+      'வறுத்த உளுந்து, கடலைப்பருப்பு, குண்டூர் மிளகாய், எள்ளு, பூண்டு மற்றும் சீரகத்துடன் அரைத்த பாரம்பரிய இட்லி காரப் பொடி.',
+      'വറുത്ത ഉഴുന്ന്, കടലപ്പരിപ്പ്, ഗുണ്ടൂർ മുളക്, എള്ള്, വെളുത്തുള്ളി, ജീരകം എന്നിവ ചേർത്ത് പൊടിച്ച പരമ്പരാഗത ഇഡ്ഡലി കാരം പൊടി.',
+      'ಹುರಿದ ಉದ್ದಿನಬೇಳೆ, ಕಡಲೆಬೇಳೆ, ಗುಂಟೂರು ಮೆಣಸಿನಕಾಯಿ, ಎಳ್ಳು, ಬೆಳ್ಳುಳ್ಳಿ ಮತ್ತು ಜೀರಿಗೆಯಿಂದ ತಯಾರಿಸಿದ ಸಾಂಪ್ರದಾಯಿಕ ಇಡ್ಲಿ ಖಾರದ ಪುಡಿ.'
+    ),
+    highlights: hl(['Classic Tiffin Favourite', 'Delicious with Buffalo Ghee', 'No Added Preservatives']),
+    pricePerKg: 500,
+    packSizes: ALL_PACKS,
+    image: idlyKaaramPodiImg,
+    isVeg: true,
+    isBestSeller: true,
+    shelfLife: shelf('6 Months', '6 నెలలు', '6 महीने', '6 மாதங்கள்', '6 മാസം', '6 ತಿಂಗಳು'),
   },
   {
     id: 'exp-putnala-pappula-podi',
@@ -664,14 +895,15 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Ghee Nuvvula Ariselu', 'నేతి నువ్వుల అరిసెలు', 'शुद्ध घी तिल अरिसेलु', 'நெய் எள்ளு அதிரசம்', 'നെയ്യ് എള്ള് അരിസെലു', 'ತುಪ್ಪದ ಎಳ್ಳು ಅರಿಸೆಲು'),
     description: label(
-      'A traditional Telugu sweet made with soaked rice flour, jaggery, toasted sesame seeds and pure cow ghee.',
+      'A traditional Telugu sweet made with soaked rice flour, jaggery, toasted sesame seeds and pure buffalo ghee.',
       'ఆర్గానిక్ బెల్లం, నానబెట్టిన బియ్యం పిండి, నువ్వులు & స్వచ్ఛమైన నెయ్యితో చేసిన సంప్రదాయ అరిసెలు.'
     ),
-    highlights: hl(['Jaggery Sweetened', 'Prepared with Pure Ghee', 'No White Sugar Added']),
+    highlights: hl(['Jaggery Sweetened', 'Prepared with Pure Buffalo Ghee', 'No White Sugar Added']),
     pricePerKg: 1000,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_ariselu.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('25 Days', '25 రోజులు', '25 दिन', '25 நாட்கள்', '25 ദിവസം', '25 ದಿನಗಳು'),
   },
   {
@@ -679,10 +911,10 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Bellam Dry Fruit Pootharekulu', 'బెల్లం డ్రై ఫ్రూట్ పూతరేకులు', 'गुड़ ड्राई फ्रूट पूथरेकुलु', 'வெல்லம் உலர் பழ பூதரேகுலு', 'ശർക്കര ഡ്രൈ ഫ്രൂട്ട് പൂതരേഖലു', 'ಬೆಲ್ಲದ ಡ್ರೈ ಫ್ರೂಟ್ ಪೂತರೇಕುಲು'),
     description: label(
-      'Paper-thin Atreyapuram rice starch sheets hand-folded with organic jaggery or sugar powder, pure cow ghee, and dry fruits.',
+      'Paper-thin Atreyapuram rice starch sheets hand-folded with organic jaggery or sugar powder, pure buffalo ghee, and dry fruits.',
       'ఆత్రేయపురం సంప్రదాయ పల్చని బియ్యపు రేకులు, స్వచ్ఛమైన నెయ్యి & బెల్లంతో చుట్టిన అద్భుతమైన పూతరేకులు.'
     ),
-    highlights: hl(['Atreyapuram Paper-Thin Style', 'Pure Cow Ghee', 'Air-Cushioned Gift Box']),
+    highlights: hl(['Atreyapuram Paper-Thin Style', 'Pure Buffalo Ghee', 'Air-Cushioned Gift Box']),
     pricePerKg: 1400,
     packSizes: ALL_PACKS,
     image: pootharekuluImg,
@@ -709,14 +941,15 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Pure Ghee Minapa Sunnunda', 'నేతి మినప సున్నుండలు', 'शुद्ध घी उड़द सुन्नुंडा', 'தூய நெய் உளுந்து லட்டு', 'ശുദ്ധ നെയ്യ് ഉഴുന്ന് ലഡ്ഡു', 'ತುಪ್ಪದ ಉದ್ದಿನ ಸುನ್ನುಂಡೆ'),
     description: label(
-      'Slow-roasted black gram flour, hand-rolled with cardamom, jaggery or sugar and rich cow ghee.',
-      'దోరగా వేయించిన మినప పిండి, యాలకుల పొడి & స్వచ్ఛమైన ఆవు నెయ్యితో చుట్టిన మినప సున్నుండలు.'
+      'Slow-roasted black gram flour, hand-rolled with cardamom, jaggery or sugar and rich buffalo ghee.',
+      'దోరగా వేయించిన మినప పిండి, యాలకుల పొడి & స్వచ్ఛమైన గేదె నెయ్యితో చుట్టిన మినప సున్నుండలు.'
     ),
     highlights: hl(['Melt-in-the-Mouth Texture', 'Roasted Black Gram', 'Protective Gift Packaging']),
     pricePerKg: 1000,
     packSizes: ALL_PACKS,
     image: minapaSunnundaHdImg,
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('30 Days', '30 రోజులు', '30 दिन', '30 நாட்கள்', '30 ദിവസം', '30 ದಿನಗಳು'),
   },
   {
@@ -739,10 +972,10 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Pure Ghee Melting Mysore Pak', 'నేతి మెల్టింగ్ మైసూర్ పాక్', 'शुद्ध घी मेल्टिंग मैसूर पाक', 'தூய நெய் மைசூர் பாக்', 'ശുദ്ധ നെയ്യ് മെൽറ്റിംഗ് മൈസൂർ പാക്', 'ಶುದ್ಧ ತುಪ್ಪದ ಮೈಸೂರು ಪಾಕ್'),
     description: label(
-      'A rich, melt-in-the-mouth sweet made with roasted gram flour and generous amounts of pure cow ghee.',
-      'శనగపిండి మరియు స్వచ్ఛమైన ఆవు నెయ్యితో నోట్లో వెన్నలా కరిగిపోయేలా చేసిన మైసూర్ పాక్.'
+      'A rich, melt-in-the-mouth sweet made with roasted gram flour and generous amounts of pure buffalo ghee.',
+      'శనగపిండి మరియు స్వచ్ఛమైన గేదె నెయ్యితో నోట్లో వెన్నలా కరిగిపోయేలా చేసిన మైసూర్ పాక్.'
     ),
-    highlights: hl(['Prepared with Pure Cow Ghee', 'No Vanaspati', 'Double-Sealed Tray']),
+    highlights: hl(['Prepared with Pure Buffalo Ghee', 'No Vanaspati', 'Double-Sealed Tray']),
     pricePerKg: 1000,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_mysore_pak.webp',
@@ -852,6 +1085,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_badusha.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('15 Days', '15 రోజులు', '15 दिन', '15 நாட்கள்', '15 ദിവസം', '15 ದಿನಗಳು'),
   },
   {
@@ -937,11 +1171,12 @@ export const exportProductsCatalog: ExportProduct[] = [
       'Naturally sweet bites made with dates, figs, almonds, cashews, pistachios and walnuts. Prepared with pure ghee and no added sugar.',
       'ఖర్జూరం, అంజీర్, బాదం, జీడిపప్పు, పిస్తా & స్వచ్ఛమైన నెయ్యితో చేసిన షుగర్-ఫ్రీ డ్రై ఫ్రూట్ లడ్డూ.'
     ),
-    highlights: hl(['No Added Sugar', 'Made with Premium Nuts', 'Prepared with Pure Cow Ghee']),
+    highlights: hl(['No Added Sugar', 'Made with Premium Nuts', 'Prepared with Pure Buffalo Ghee']),
     pricePerKg: 1200,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_dry_fruit_laddu.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('30 Days', '30 రోజులు', '30 दिन', '30 நாட்கள்', '30 ദിവസം', '30 ದಿನಗಳು'),
   },
   {
@@ -994,7 +1229,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Chalimidi', 'చలిమిడి', 'चलिमिडी', 'சலிமிடி', 'ചലിമിഡി', 'ಚಲಿಮಿಡಿ'),
     description: label(
-      'Sacred Telugu heritage sweet crafted from soft wet rice flour, organic jaggery syrup, freshly grated coconut, and pure cow ghee.',
+      'Sacred Telugu heritage sweet crafted from soft wet rice flour, organic jaggery syrup, freshly grated coconut, and pure buffalo ghee.',
       'తడి బియ్యం పిండి, ఆర్గానిక్ బెల్లం పాకం, ఎండు కొబ్బరి & నెయ్యితో చేసిన సంప్రదాయ చలిమిడి.'
     ),
     highlights: hl(['Traditional Wet Rice Flour', 'Organic Bellam (Jaggery)', 'Pure Ghee & Cardamom']),
@@ -1024,10 +1259,10 @@ export const exportProductsCatalog: ExportProduct[] = [
     category: 'sweets',
     name: label('Badam Bites', 'బాదం బైట్స్', 'बादाम बाइट्स', 'பாதாம் பைட்ஸ்', 'ബദാം ബൈറ്റ്സ്', 'ಬಾದಾಮಿ ಬೈಟ್ಸ್'),
     description: label(
-      'Bite-sized golden almond squares slow-cooked with rich blanched badam, pure cow ghee, and delicate saffron cardamom warmth.',
+      'Bite-sized golden almond squares slow-cooked with rich blanched badam, pure buffalo ghee, and delicate saffron cardamom warmth.',
       'నాణ్యమైన బాదం పప్పు, స్వచ్ఛమైన నెయ్యి & కుంకుమపువ్వుతో చేసిన కమ్మని బాదం బైట్స్.'
     ),
-    highlights: hl(['Rich Blanched Almonds', 'Pure Cow Ghee', 'Vacuum Fresh Box']),
+    highlights: hl(['Rich Blanched Almonds', 'Pure Buffalo Ghee', 'Vacuum Fresh Box']),
     pricePerKg: 1200,
     packSizes: ALL_PACKS,
     image: '/assets/menu/des_badam_barfi.webp',
@@ -1049,6 +1284,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: janthikaluImg,
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('30 Days', '30 రోజులు', '30 दिन', '30 நாட்கள்', '30 ദിവസം', '30 ದಿನಗಳು'),
   },
   {
@@ -1079,6 +1315,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: pappuChekkaluImg,
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('30 Days', '30 రోజులు', '30 दिन', '30 நாட்கள்', '30 ദിവസം', '30 ದಿನಗಳು'),
   },
   {
@@ -1169,6 +1406,7 @@ export const exportProductsCatalog: ExportProduct[] = [
     packSizes: ALL_PACKS,
     image: '/assets/menu/snk_masala_kaju.webp',
     isVeg: true,
+    isBestSeller: true,
     shelfLife: shelf('45 Days', '45 రోజులు', '45 दिन', '45 நாட்கள்', '45 ദിവസം', '45 ದಿನಗಳು'),
   },
 ];

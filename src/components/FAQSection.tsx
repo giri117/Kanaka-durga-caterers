@@ -108,9 +108,11 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                   aria-labelledby={`faq-trigger-${idx}`}
                   className="px-5 sm:px-7 pb-5 pl-12 sm:pl-14"
                 >
-                  <p className="text-sm sm:text-[15px] text-[#D4C8B6] leading-relaxed">
-                    {item.answer}
-                  </p>
+                  <div className="space-y-2.5 text-sm sm:text-[15px] text-[#D4C8B6] leading-relaxed">
+                    {item.answer.split(/\n\s*\n/).map((para, pIdx) => (
+                      <p key={pIdx}>{para}</p>
+                    ))}
+                  </div>
                   {item.hasQuoteLink && (
                     <button
                       type="button"

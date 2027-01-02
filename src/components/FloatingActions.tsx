@@ -5,12 +5,12 @@ import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
 
 const PACKAGING_BTN_LABEL: Record<Language, string> = {
-  en: 'View our Products and Parcel menu',
-  te: 'మా ఉత్పత్తులు & పార్శిల్ మెనూ చూడండి',
-  hi: 'हमारे उत्पाद व पार्सल मेन्यू देखें',
-  ta: 'எங்கள் தயாரிப்புகள் & பார்சல் மெனு',
-  ml: 'ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങളും പാഴ്സൽ മെനുവും കാണുക',
-  kn: 'ನಮ್ಮ ಉತ್ಪನ್ನಗಳು & ಪಾರ್ಸೆಲ್ ಮೆನು ನೋಡಿ',
+  en: 'Explore our products',
+  te: 'మా ఉత్పత్తులను చూడండి',
+  hi: 'हमारे उत्पाद देखें',
+  ta: 'எங்கள் தயாரிப்புகளைப் பார்க்க',
+  ml: 'ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ കാണുക',
+  kn: 'ನಮ್ಮ ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ',
 };
 
 interface FloatingActionsProps {

@@ -18,6 +18,14 @@ export const CONTACTS = {
   instagramUrl: "https://www.instagram.com/kanakadurgafoods?gwpx=aDA3Y2lmMm14Njlw",
   instagramHandle: "@kanakadurgafoods",
 
+  address:
+    "Landmark: Downside Gayathri Beauty Parlor, 4-13-26, Kotama Raju Colony, Naidupeta zero line, Koretipadu, Revenue Ward 14, Guntur, Andhra Pradesh 522007",
+  googleMapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(
+      "Downside Gayathri Beauty Parlor, 4-13-26, Kotama Raju Colony, Naidupeta zero line, Koretipadu, Revenue Ward 14, Guntur, Andhra Pradesh 522007"
+    ),
+
   gmailCompose: (subject = '', body = '') => {
     const params = new URLSearchParams({
       view: 'cm',

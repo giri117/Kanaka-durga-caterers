@@ -113,7 +113,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isOccasionsActive = activeSection === 'occasions';
   const isFounderActive = activeSection === 'founder-story';
   const isFaqActive = activeSection === 'faq-section';
-  const isMoreActive = isEthosActive || isTestimonialsActive || isFounderActive;
+  const isMoreActive = isExportActive || isEthosActive || isFounderActive || isFaqActive;
 
   const getNavLinkClass = (isActive: boolean) =>
     `font-nav text-[12px] xl:text-[13px] transition-colors relative py-1 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 decoration-2 outline-none focus:outline-none focus-visible:outline-none ${
@@ -181,18 +181,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </li>
 
-            {/* 3. Worldwide Exports */}
+            {/* 3. Reviews (under Menu) */}
             <li className="shrink-0">
               <button
                 type="button"
-                onClick={e => handleNavClick('worldwide-export', e)}
-                className={getNavLinkClass(isExportActive)}
+                onClick={e => handleNavClick('testimonials', e)}
+                className={getNavLinkClass(isTestimonialsActive)}
               >
-                {t.nav.worldwideExport}
+                {t.nav.testimonials}
               </button>
             </li>
 
-            {/* 4. All Occasions */}
+            {/* 4. Occasions (after Reviews) */}
             <li className="shrink-0">
               <button
                 type="button"
@@ -203,18 +203,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </li>
 
-            {/* 5. FAQ */}
-            <li className="shrink-0">
-              <button
-                type="button"
-                onClick={e => handleNavClick('faq-section', e)}
-                className={getNavLinkClass(isFaqActive)}
-              >
-                {t.nav.faq}
-              </button>
-            </li>
-
-            {/* 6. More Dropdown (Testimonials & Founder Story) */}
+            {/* 5. More Dropdown (Worldwide Exports, Our Ethos, Founder Story, FAQ — exact page order) */}
             <li ref={moreDropdownRef} className="relative shrink-0">
               <button
                 type="button"
@@ -242,6 +231,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     role="menuitem"
+                    onClick={e => handleNavClick('worldwide-export', e)}
+                    className={`font-nav w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      isExportActive
+                        ? 'bg-[#241F17] text-[#F7DF94]'
+                        : 'text-[#D4C8B6] hover:bg-[#221D15] hover:text-[#F7DF94]'
+                    }`}
+                  >
+                    <span>{t.nav.worldwideExport}</span>
+                    {isExportActive && <Check className="w-3.5 h-3.5 text-[#D4AF37]" />}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
                     onClick={e => handleNavClick('our-ethos', e)}
                     className={`font-nav w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
                       isEthosActive
@@ -255,19 +257,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={e => handleNavClick('testimonials', e)}
-                    className={`font-nav w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                      isTestimonialsActive
-                        ? 'bg-[#241F17] text-[#F7DF94]'
-                        : 'text-[#D4C8B6] hover:bg-[#221D15] hover:text-[#F7DF94]'
-                    }`}
-                  >
-                    <span>{t.nav.testimonials}</span>
-                    {isTestimonialsActive && <Check className="w-3.5 h-3.5 text-[#D4AF37]" />}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
                     onClick={e => handleNavClick('founder-story', e)}
                     className={`font-nav w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
                       isFounderActive
@@ -277,6 +266,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <span>{t.nav.founderStory}</span>
                     {isFounderActive && <Check className="w-3.5 h-3.5 text-[#D4AF37]" />}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={e => handleNavClick('faq-section', e)}
+                    className={`font-nav w-full text-left px-4 py-2.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                      isFaqActive
+                        ? 'bg-[#241F17] text-[#F7DF94]'
+                        : 'text-[#D4C8B6] hover:bg-[#221D15] hover:text-[#F7DF94]'
+                    }`}
+                  >
+                    <span>{t.nav.faq}</span>
+                    {isFaqActive && <Check className="w-3.5 h-3.5 text-[#D4AF37]" />}
                   </button>
                 </div>
               )}
@@ -469,10 +471,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <li>
               <button
                 type="button"
-                onClick={() => handleNavClick('worldwide-export')}
-                className={getMobileNavLinkClass(isExportActive)}
+                onClick={() => handleNavClick('testimonials')}
+                className={getMobileNavLinkClass(isTestimonialsActive)}
               >
-                {t.nav.worldwideExport}
+                {t.nav.testimonials}
               </button>
             </li>
             <li>
@@ -484,16 +486,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {t.nav.allOccasions}
               </button>
             </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => handleNavClick('faq-section')}
-                className={getMobileNavLinkClass(isFaqActive)}
-              >
-                {t.nav.faq}
-              </button>
-            </li>
-            {/* Collapsible More Group on Mobile */}
+            {/* Collapsible More Group on Mobile (exact page order) */}
             <li>
               <button
                 type="button"
@@ -513,6 +506,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <li>
                     <button
                       type="button"
+                      onClick={() => handleNavClick('worldwide-export')}
+                      className={`font-nav block w-full text-left py-2 text-xs transition-colors cursor-pointer ${
+                        isExportActive
+                          ? 'text-[#F7DF94]'
+                          : 'text-[#D4C8B6] hover:text-[#F7DF94]'
+                      }`}
+                    >
+                      {t.nav.worldwideExport}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
                       onClick={() => handleNavClick('our-ethos')}
                       className={`font-nav block w-full text-left py-2 text-xs transition-colors cursor-pointer ${
                         isEthosActive
@@ -526,19 +532,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <li>
                     <button
                       type="button"
-                      onClick={() => handleNavClick('testimonials')}
-                      className={`font-nav block w-full text-left py-2 text-xs transition-colors cursor-pointer ${
-                        isTestimonialsActive
-                          ? 'text-[#F7DF94]'
-                          : 'text-[#D4C8B6] hover:text-[#F7DF94]'
-                      }`}
-                    >
-                      {t.nav.testimonials}
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
                       onClick={() => handleNavClick('founder-story')}
                       className={`font-nav block w-full text-left py-2 text-xs transition-colors cursor-pointer ${
                         isFounderActive
@@ -547,6 +540,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }`}
                     >
                       {t.nav.founderStory}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('faq-section')}
+                      className={`font-nav block w-full text-left py-2 text-xs transition-colors cursor-pointer ${
+                        isFaqActive
+                          ? 'text-[#F7DF94]'
+                          : 'text-[#D4C8B6] hover:text-[#F7DF94]'
+                      }`}
+                    >
+                      {t.nav.faq}
                     </button>
                   </li>
                 </ul>

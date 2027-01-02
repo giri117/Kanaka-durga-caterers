@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plane, Phone, CheckCircle2, Globe, ExternalLink } from 'lucide-react';
+import { Plane, Phone, CheckCircle2, Globe, ExternalLink, Star } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
@@ -210,6 +210,18 @@ export const WorldwideExport: React.FC<WorldwideExportProps> = ({ currentLang })
                   >
                     <Phone className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
                     <span>{t.export.callBtn}</span>
+                  </a>
+
+                  {/* Button 4: Google Reviews */}
+                  <a
+                    href={CONTACTS.googleReviewsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#221D15] hover:bg-[#D4AF37] text-[#F7DF94] hover:text-[#141210] text-xs border border-[#D4AF37]/45 transition-colors"
+                  >
+                    <Star className="w-3.5 h-3.5 fill-current shrink-0" />
+                    <span>4.8 ★ Read Google Reviews</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" />
                   </a>
                 </div>
               </div>

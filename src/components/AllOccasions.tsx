@@ -42,7 +42,7 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
                     onSelectOccasion(rawOcc.title);
                   }
                 }}
-                title={`${occ.title} (${occ.guests}): ${occ.desc}`}
+                title={`${occ.title}: ${occ.desc}`}
                 className="h-full bg-[#1C1915] rounded-2xl border border-[#332B1E] overflow-hidden shadow-sm hover:border-[#D4AF37]/75 hover:-translate-y-1.5 hover:shadow-[0_16px_34px_-14px_rgba(212,175,55,0.25)] transition-all duration-300 cursor-pointer group flex flex-col justify-between"
               >
                 <div>
@@ -64,12 +64,6 @@ export const AllOccasions: React.FC<AllOccasionsProps> = ({ currentLang, onSelec
 
                   {/* Card Details */}
                   <div className="p-6 pb-4">
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                      <span className="font-small-label text-[11px] uppercase tracking-wider text-[#E5C158] tabular-nums">
-                        {occ.guests}
-                      </span>
-                    </div>
-
                     <h3 className="font-serif text-xl font-semibold text-[#F7F1E5] group-hover:text-[#E5C158] transition-colors leading-snug">
                       <span className="text-[#E5C158] tabular-nums">{String(idx + 1).padStart(2, '0')} · </span>
                       {occ.title}

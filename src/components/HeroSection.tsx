@@ -1,359 +1,346 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Calendar, Star, Award, Package } from 'lucide-react';
-import { WhatsAppIcon } from './WhatsAppIcon';
+import React, { useEffect, useRef } from 'react';
+import { Package, Star, ArrowRight } from 'lucide-react';
 import { AnimatedCounter } from './AnimatedCounter';
 import { CONTACTS } from '../data/constants';
 import { Language, translations } from '../data/translations';
-import traditionalFeastFallbackImg from '../assets/images/hero_traditional_feast_dining_1797594000449.jpg';
+import heroBiryaniVesselsImg from '../assets/images/hero_biryani_cashews_steam_1798890332531.jpg';
 
 interface HeroSectionProps {
   currentLang: Language;
-  onPlanBudgetClick: () => void;
+  loaderDone?: boolean;
+  onPlanBudgetClick?: () => void;
 }
 
-const PACKAGING_CTA_LABEL: Record<Language, string> = {
-  en: 'Packaging Food Menu',
-  te: 'ప్యాకేజింగ్ ఫుడ్ మెనూ',
-  hi: 'पैकेजिंग फूड मेन्यू',
-  ta: 'பேக்கேஜிங் உணவு மெனு',
-  ml: 'പാക്കേജിംഗ് ഫുഡ് മെനു',
-  kn: 'ಪ್ಯಾಕೇಜಿಂಗ್ ಫುಡ್ ಮೆನು',
+const EXPLORE_PRODUCTS_LABEL: Record<Language, string> = {
+  en: 'Explore our products',
+  te: 'మా ఉత్పత్తులను చూడండి',
+  hi: 'हमारे उत्पाद देखें',
+  ta: 'எங்கள் தயாரிப்புகளைப் பார்க்க',
+  ml: 'ഞങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ കാണുക',
+  kn: 'ನಮ್ಮ ಉತ್ಪನ್ನಗಳನ್ನು ನೋಡಿ',
 };
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ currentLang, onPlanBudgetClick }) => {
+interface SmokePuff {
+  emitterIdx: number;
+  xOffset: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  growth: number;
+  alpha: number;
+  maxAlpha: number;
+  age: number;
+  life: number;
+  swirlPhase: number;
+  swirlAmp: number;
+  warmth: number;
+}
+
+// Normalized (x, y) mouth positions inside the 16:9 hero feast image:
+// 0: Jackfruit Biryani (left), 1: Mutton Biryani (center), 2: Chicken Curry (right)
+const VESSEL_EMITTERS = [
+  { nx: 0.31, ny: 0.51, spread: 0.036, intensity: 1.0, riseFactor: 0.95 },
+  { nx: 0.49, ny: 0.59, spread: 0.044, intensity: 1.35, riseFactor: 1.15 },
+  { nx: 0.72, ny: 0.72, spread: 0.042, intensity: 1.1, riseFactor: 1.05 },
+];
+
+const IMAGE_ASPECT = 16 / 9;
+
+function mapImagePointToCover(
+  nx: number,
+  ny: number,
+  containerW: number,
+  containerH: number
+) {
+  const containerAspect = containerW / Math.max(containerH, 1);
+  let drawW = containerW;
+  let drawH = containerH;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  if (containerAspect > IMAGE_ASPECT) {
+    drawW = containerW;
+    drawH = containerW / IMAGE_ASPECT;
+    offsetY = (containerH - drawH) * 0.5;
+  } else {
+    drawH = containerH;
+    drawW = containerH * IMAGE_ASPECT;
+    offsetX = (containerW - drawW) * 0.5;
+  }
+
+  return {
+    x: offsetX + nx * drawW,
+    y: offsetY + ny * drawH,
+    drawW,
+    drawH,
+  };
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  currentLang,
+  loaderDone = true,
+}) => {
   const t = translations[currentLang];
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const stallTimerRef = useRef<number | null>(null);
-  const userPausedRef = useRef<boolean>(false);
-
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine : true
-  );
-  const [videoReady, setVideoReady] = useState<boolean>(false);
-  const [videoUnavailable, setVideoUnavailable] = useState<boolean>(false);
-
-  const clearStallTimer = useCallback(() => {
-    if (stallTimerRef.current !== null) {
-      window.clearTimeout(stallTimerRef.current);
-      stallTimerRef.current = null;
-    }
-  }, []);
-
-  const attemptPlayVideo = useCallback(async () => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !navigator.onLine) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || userPausedRef.current) return;
-
-    videoEl.defaultMuted = true;
-    videoEl.muted = true;
-    try {
-      await videoEl.play();
-    } catch {
-      // Autoplay may be blocked by browser policies
-    }
-  }, []);
-
-  const retryVideoLoad = useCallback(async () => {
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      setIsOnline(false);
-      setVideoUnavailable(true);
-      return;
-    }
-
-    try {
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 4500);
-      const res = await fetch('/assets/hero_feast_bg.mp4', {
-        method: 'HEAD',
-        cache: 'no-store',
-        signal: controller.signal,
-      });
-      window.clearTimeout(timeoutId);
-
-      if (res.ok) {
-        setIsOnline(true);
-        setVideoUnavailable(false);
-        setVideoReady(false);
-        const videoEl = videoRef.current;
-        if (videoEl) {
-          videoEl.load();
-          attemptPlayVideo();
-        }
-      }
-    } catch {
-      setVideoUnavailable(true);
-    }
-  }, [attemptPlayVideo]);
+  const smokeCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const handleOnline = () => {
-      setIsOnline(true);
-      retryVideoLoad();
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) return;
+
+    const canvas = smokeCanvasRef.current;
+    const container = bgContainerRef.current;
+    if (!canvas || !container) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    // Soft pre-rendered radial smoke sprite for smooth 60fps billowing wisps
+    const spriteSize = 160;
+    const sprite = document.createElement('canvas');
+    sprite.width = spriteSize;
+    sprite.height = spriteSize;
+    const sCtx = sprite.getContext('2d');
+    if (sCtx) {
+      const half = spriteSize / 2;
+      const grad = sCtx.createRadialGradient(half, half, 4, half, half, half);
+      grad.addColorStop(0, 'rgba(255, 248, 236, 0.92)');
+      grad.addColorStop(0.35, 'rgba(246, 236, 218, 0.55)');
+      grad.addColorStop(0.7, 'rgba(232, 218, 196, 0.18)');
+      grad.addColorStop(1, 'rgba(220, 206, 184, 0)');
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, spriteSize, spriteSize);
+    }
+
+    const puffs: SmokePuff[] = [];
+
+    const spawnPuff = (emitterIdx: number, preWarm = false): SmokePuff => {
+      const em = VESSEL_EMITTERS[emitterIdx];
+      const life = 4.2 + Math.random() * 2.8;
+      const age = preWarm ? Math.random() * life : 0;
+      const baseRadius = 22 + Math.random() * 20;
+      const growth = 22 + Math.random() * 18;
+      return {
+        emitterIdx,
+        xOffset: (Math.random() - 0.5) * 2 * em.spread,
+        y: -Math.random() * 10,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -(38 + Math.random() * 28) * em.riseFactor,
+        radius: baseRadius + age * growth * 0.45,
+        growth,
+        alpha: 0,
+        maxAlpha: (0.26 + Math.random() * 0.16) * em.intensity,
+        age,
+        life,
+        swirlPhase: Math.random() * Math.PI * 2,
+        swirlAmp: 12 + Math.random() * 20,
+        warmth: Math.random(),
+      };
     };
 
-    const handleOffline = () => {
-      setIsOnline(false);
-      setVideoUnavailable(true);
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    resize();
+    // Pre-populate realistic smoke already rising above all 3 hot food vessels
+    VESSEL_EMITTERS.forEach((em, idx) => {
+      const count = Math.round(14 * em.intensity);
+      for (let i = 0; i < count; i++) {
+        puffs.push(spawnPuff(idx, true));
+      }
+    });
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < puffs.length; i++) {
+        const p = puffs[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          puffs[i] = spawnPuff(p.emitterIdx, false);
+          continue;
+        }
+
+        const progress = p.age / p.life;
+        const em = VESSEL_EMITTERS[p.emitterIdx];
+        const anchor = mapImagePointToCover(em.nx, em.ny, width, height);
+
+        const riseDist = Math.abs(p.vy) * p.age;
+        const swirl =
+          Math.sin(p.swirlPhase + p.age * 1.15) * p.swirlAmp * (0.4 + progress * 1.1);
+        const drawX =
+          anchor.x + p.xOffset * anchor.drawW + p.vx * p.age + swirl;
+        const drawY = anchor.y + p.y - riseDist;
+        const r = p.radius + p.growth * p.age * 0.72;
+
+        // Smooth fade-in right out of the vessel mouth, long billowing fade-out near top
+        let alpha = p.maxAlpha;
+        if (progress < 0.16) {
+          alpha *= progress / 0.16;
+        } else if (progress > 0.55) {
+          alpha *= Math.max(0, 1 - (progress - 0.55) / 0.45);
+        }
+
+        ctx.globalAlpha = Math.min(0.55, alpha);
+        ctx.drawImage(sprite, drawX - r, drawY - r, r * 2, r * 2);
+      }
+
+      ctx.globalAlpha = 1;
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-      clearStallTimer();
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
     };
-  }, [clearStallTimer, retryVideoLoad]);
-
-  // Periodically check connection recovery when showing the offline/stall fallback image
-  useEffect(() => {
-    if (!videoUnavailable) return;
-
-    const intervalId = window.setInterval(() => {
-      if (typeof navigator !== 'undefined' && navigator.onLine) {
-        retryVideoLoad();
-      }
-    }, 8000);
-
-    return () => window.clearInterval(intervalId);
-  }, [videoUnavailable, retryVideoLoad]);
-
-  // Initial autoplay check
-  useEffect(() => {
-    if (!isOnline || videoUnavailable) return;
-    attemptPlayVideo();
-  }, [isOnline, videoUnavailable, attemptPlayVideo]);
-
-  const handleToggleBackgroundVideo = () => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !isOnline || videoUnavailable) return;
-
-    if (videoEl.paused || videoEl.ended) {
-      userPausedRef.current = false;
-      videoEl.defaultMuted = true;
-      videoEl.muted = true;
-      if (videoEl.readyState === 0) {
-        videoEl.load();
-      }
-      videoEl.play().catch(() => {});
-    } else {
-      userPausedRef.current = true;
-      videoEl.pause();
-    }
-  };
-
-  const handleVideoWaitingOrStalled = () => {
-    if (userPausedRef.current) return;
-    if (!navigator.onLine) {
-      setIsOnline(false);
-      setVideoUnavailable(true);
-      return;
-    }
-    clearStallTimer();
-    stallTimerRef.current = window.setTimeout(() => {
-      if (
-        !navigator.onLine ||
-        (videoRef.current && videoRef.current.readyState < 3 && !videoRef.current.paused)
-      ) {
-        setVideoUnavailable(true);
-      }
-    }, 3500);
-  };
-
-  const showFallbackImage = !isOnline || videoUnavailable || !videoReady;
+  }, []);
 
   return (
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[#11100E] border-b border-[#2E271C]/60"
+      className="relative w-full overflow-hidden bg-[#11100E] border-b border-[#2E271C]/70"
     >
+      {/* Full-Bleed Steaming Feast Background (3 Vessels: Jackfruit Biryani, Mutton Biryani, Chicken Curry + Raita & Sweets Buckets + Pot Curd) */}
+      <div
+        ref={bgContainerRef}
+        className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+        aria-hidden="true"
+      >
+        <img
+          src={heroBiryaniVesselsImg}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-82"
+        />
+
+        {/* Continuous billowing hot smoke/steam rising directly from both biryanis & chicken curry */}
+        <canvas
+          ref={smokeCanvasRef}
+          className="absolute inset-0 h-full w-full mix-blend-screen opacity-90"
+        />
+
+        {/* Balanced warm gradient scrims so the steaming vessels & smoke stay vivid while text stays crisp */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#11100E]/60 via-[#11100E]/30 to-[#11100E]/82" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 82% 72% at 50% 50%, rgba(17,16,14,0.12) 0%, rgba(17,16,14,0.58) 100%)',
+          }}
+        />
+      </div>
+
       {/* Subtle Burnished Gold Ambient Glow */}
-      <div className="absolute -top-6 left-1/4 w-[28rem] h-[28rem] bg-[#D4AF37]/8 rounded-full blur-3xl pointer-events-none z-0 animate-orb-drift" />
-      <div className="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] bg-[#C89B3C]/6 rounded-full blur-3xl pointer-events-none z-0" />
+      <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[44rem] h-[24rem] bg-[#D4AF37]/8 rounded-full blur-3xl pointer-events-none z-0 animate-orb-drift" />
 
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto py-10 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
-          {/* Left Side: Hero Text & Actions */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-5 sm:space-y-6 min-w-0">
-            {/* Established Line */}
-            <div className="animate-hero-fade-1 font-small-label inline-flex items-center gap-2 text-[#F7DF94] text-xs tracking-wider uppercase">
-              <Award className="w-4 h-4 text-[#E5C158] flex-shrink-0" />
-              <span>{t.hero.estBadge}</span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="animate-hero-fade-2 font-display-lg text-display-lg text-[#F7F1E5] tracking-tight">
-              {t.hero.titlePart1}{' '}
-              <span className="font-highlighted-heading text-[#E5C158] italic">{t.hero.titleHighlight}</span>{' '}
-              {t.hero.titlePart2}
-            </h1>
-
-            {/* Description */}
-            <div className="animate-hero-fade-3 space-y-3 text-base sm:text-lg text-[#EDE4D3] leading-relaxed">
-              {t.hero.desc
-                .split(/\n\s*\n/)
-                .map(p => p.trim())
-                .filter(Boolean)
-                .map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
-            </div>
-
-            {/* CTA Action Buttons */}
-            <div className="animate-hero-fade-4 flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
-              <button
-                type="button"
-                onClick={onPlanBudgetClick}
-                className="font-btn btn-gold-shimmer inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-lg bg-gradient-to-r from-[#C89B3C] via-[#E2BD6B] to-[#C89B3C] hover:brightness-110 hover:-translate-y-0.5 text-[#141210] text-sm sm:text-base tracking-wide shadow-lg shadow-[#D4AF37]/25 transition-all active:scale-[0.98] cursor-pointer group"
-              >
-                <Calendar className="w-5 h-5 text-[#141210] group-hover:rotate-6 transition-transform shrink-0" />
-                <span>{t.hero.planBudget}</span>
-              </button>
-
-              <a
-                href={CONTACTS.whatsappPrimary()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-btn inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-lg bg-[#1E5838] hover:bg-[#256D47] hover:-translate-y-0.5 text-white border border-[#2E7D52]/70 text-sm sm:text-base tracking-wide shadow-md transition-all active:scale-[0.98] cursor-pointer group"
-              >
-                <WhatsAppIcon className="w-5 h-5 text-white group-hover:scale-110 transition-transform shrink-0" />
-                <span>{t.hero.whatsappDirect}</span>
-              </a>
-
-              <a
-                href="/?page=worldwide-menu"
-                className="font-btn inline-flex items-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-lg bg-[#1C1915] hover:bg-[#26211A] hover:-translate-y-0.5 text-[#F7DF94] border border-[#D4AF37]/60 hover:border-[#E5C158] text-sm sm:text-base tracking-wide shadow-md transition-all active:scale-[0.98] cursor-pointer group"
-              >
-                <Package className="w-5 h-5 text-[#E5C158] group-hover:scale-110 transition-transform shrink-0" />
-                <span>{PACKAGING_CTA_LABEL[currentLang]}</span>
-              </a>
-            </div>
-
-            {/* Client Reviews Link */}
-            <div className="animate-hero-fade-4">
-              <a
-                href={CONTACTS.googleReviewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#F7DF94] hover:underline cursor-pointer group"
-              >
-                <Star className="w-4 h-4 fill-current text-[#E5C158] group-hover:rotate-12 transition-transform shrink-0" />
-                <span>{t.hero.reviewsLink}</span>
-              </a>
-            </div>
-
-            {/* 4 Stat / Trust Pillars */}
-            <div className="animate-hero-fade-5 pt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 border-t border-[#D4AF37]/25">
-              {/* Stat 1 */}
+      <div className="relative z-10 w-full max-w-[1400px] mx-auto pt-8 pb-14 sm:pt-11 sm:pb-20 lg:pt-14 lg:pb-24 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-center text-center w-full space-y-9 sm:space-y-12">
+          {/* Top Elegant 4 Stat / Trust Pillars Bar with Rolling Numbers */}
+          <div className="animate-hero-fade-1 w-full rounded-2xl bg-[#16130F]/75 backdrop-blur-md border border-[#D4AF37]/35 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.9)] overflow-hidden">
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#D4AF37]/20">
+              {/* Stat 1: 27+ Years (Rolling Number) */}
               <div
-                className="bg-[#181511]/90 border border-[#D4AF37]/25 rounded-lg p-2.5 sm:p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-[0_10px_24px_-10px_rgba(212,175,55,0.28)] flex flex-col justify-center min-w-0"
+                className="group relative px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center justify-center min-w-0 border-r border-[#D4AF37]/20 lg:border-r-0 transition-colors duration-300 hover:bg-[#D4AF37]/[0.06]"
                 title={`${t.hero.statYears}: ${t.hero.statYearsSub}`}
               >
-                <span className="block font-serif text-lg sm:text-xl lg:text-[22px] font-semibold text-[#E5C158] leading-tight tabular-nums">
-                  {currentLang === 'en' ? <AnimatedCounter target={27} suffix="+" /> : t.hero.statYears}
+                <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#F5D67B] leading-none tabular-nums tracking-tight drop-shadow-sm">
+                  <AnimatedCounter target={27} suffix="+" durationMs={1300} active={loaderDone} />
                 </span>
-                <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
+                <span className="font-small-label block text-[10.5px] sm:text-[11px] text-[#E5DAC8] uppercase tracking-[0.14em] mt-2 leading-tight whitespace-normal break-words">
                   {t.hero.statYearsSub}
                 </span>
               </div>
 
-              {/* Stat 2: 15,000+ Occasions */}
+              {/* Stat 2: 15,000+ Occasions (Rolling Number) */}
               <div
-                className="bg-[#181511]/90 border border-[#D4AF37]/25 rounded-lg p-2.5 sm:p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-[0_10px_24px_-10px_rgba(212,175,55,0.28)] flex flex-col justify-center min-w-0"
+                className="group relative px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center justify-center min-w-0 transition-colors duration-300 hover:bg-[#D4AF37]/[0.06]"
                 title={`${t.hero.statOccasions}: ${t.hero.statOccasionsSub}`}
               >
-                <span className="block font-serif text-lg sm:text-xl lg:text-[22px] font-semibold text-[#E5C158] leading-tight tabular-nums">
-                  {currentLang === 'en' ? <AnimatedCounter target={15000} suffix="+" formatLocale /> : t.hero.statOccasions}
+                <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#F5D67B] leading-none tabular-nums tracking-tight drop-shadow-sm">
+                  <AnimatedCounter target={15000} suffix="+" formatLocale durationMs={1600} active={loaderDone} />
                 </span>
-                <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
+                <span className="font-small-label block text-[10.5px] sm:text-[11px] text-[#E5DAC8] uppercase tracking-[0.14em] mt-2 leading-tight whitespace-normal break-words">
                   {t.hero.statOccasionsSub}
                 </span>
               </div>
 
-              {/* Stat 3: FSSAI */}
+              {/* Stat 3: FSSAI Certified */}
               <div
-                className="bg-[#181511]/90 border border-[#D4AF37]/25 rounded-lg p-2.5 sm:p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-[0_10px_24px_-10px_rgba(212,175,55,0.28)] flex flex-col justify-center min-w-0"
+                className="group relative px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center justify-center min-w-0 border-r border-[#D4AF37]/20 lg:border-r-0 transition-colors duration-300 hover:bg-[#D4AF37]/[0.06]"
                 title={`${t.hero.statFssai}: ${t.hero.statFssaiSub}`}
               >
-                <span className="block font-serif text-lg sm:text-xl lg:text-[22px] font-semibold text-[#E5C158] leading-tight">
+                <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#F5D67B] leading-none tracking-tight drop-shadow-sm">
                   {t.hero.statFssai}
                 </span>
-                <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
+                <span className="font-small-label block text-[10.5px] sm:text-[11px] text-[#E5DAC8] uppercase tracking-[0.14em] mt-2 leading-tight whitespace-normal break-words">
                   {t.hero.statFssaiSub}
                 </span>
               </div>
 
-              {/* Stat 4: Worldwide Export */}
+              {/* Stat 4: Worldwide Product is PARCEL available */}
               <div
-                className="bg-[#181511]/90 border border-[#D4AF37]/25 rounded-lg p-2.5 sm:p-3 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 hover:shadow-[0_10px_24px_-10px_rgba(212,175,55,0.28)] flex flex-col justify-center min-w-0"
-                title={`${t.hero.statExport}: ${t.hero.statExportSub}`}
+                className="group relative px-4 py-5 sm:px-6 sm:py-6 flex flex-col items-center justify-center min-w-0 transition-colors duration-300 hover:bg-[#D4AF37]/[0.06]"
+                title={`${t.hero.statExport} ${t.hero.statExportSub}`}
               >
-                <span className="block font-serif text-base sm:text-lg md:text-[17px] lg:text-[18px] xl:text-[20px] font-semibold text-[#E5C158] leading-tight tracking-tight">
+                <span className="block font-serif text-2xl sm:text-3xl font-semibold text-[#F5D67B] leading-none tracking-tight drop-shadow-sm">
                   {t.hero.statExport}
                 </span>
-                <span className="font-small-label block text-[9.5px] sm:text-[10px] text-[#D4C8B6] uppercase tracking-wider mt-1 whitespace-normal break-words leading-tight">
+                <span className="font-small-label block text-[11px] sm:text-[12px] text-[#E5DAC8] tracking-[0.04em] mt-2 leading-tight whitespace-normal break-words">
                   {t.hero.statExportSub}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right Side: Clean Separate Square Video / Offline Feast Fallback (Zero Text Overlay) */}
-          <div className="lg:col-span-6 flex items-center justify-center min-w-0 animate-hero-card">
-            <div
-              onClick={handleToggleBackgroundVideo}
-              title="Click video to play or pause"
-              className="relative w-full max-w-[540px] sm:max-w-[580px] lg:max-w-[620px] aspect-square rounded-2xl overflow-hidden bg-[#181511] border border-[#D4AF37]/35 shadow-2xl shadow-black/50 cursor-pointer"
-            >
-              <img
-                src={traditionalFeastFallbackImg}
-                alt="Traditional South Indian banana leaf feast served to guests in traditional attire"
-                referrerPolicy="no-referrer"
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
-                  showFallbackImage ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+          {/* Full-Width Main Headline */}
+          <h1 className="animate-hero-fade-2 w-full font-display-lg text-[clamp(2rem,4.6vw,4.15rem)] text-[#F7F1E5] tracking-tight leading-[1.12] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+            {t.hero.titlePart1}{' '}
+            <span className="font-highlighted-heading text-[#F0CF70] italic">{t.hero.titleHighlight}</span>{' '}
+            {t.hero.titlePart2}
+          </h1>
 
-              {isOnline && !videoUnavailable && (
-                <video
-                  ref={videoRef}
-                  src="/assets/hero_feast_bg.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  onLoadedData={() => {
-                    clearStallTimer();
-                    setVideoReady(true);
-                  }}
-                  onCanPlay={() => {
-                    clearStallTimer();
-                    setVideoReady(true);
-                    setVideoUnavailable(false);
-                  }}
-                  onPlaying={() => {
-                    clearStallTimer();
-                    setVideoReady(true);
-                    setVideoUnavailable(false);
-                  }}
-                  onWaiting={handleVideoWaitingOrStalled}
-                  onStalled={handleVideoWaitingOrStalled}
-                  onError={() => {
-                    clearStallTimer();
-                    setVideoUnavailable(true);
-                  }}
-                  className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
-                    videoReady ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-              )}
-            </div>
+          {/* Primary Action: Explore our products (Parcel Menu Redirect) */}
+          <div className="animate-hero-fade-3 flex flex-col items-center gap-4 pt-1">
+            <a
+              href="/?page=worldwide-menu"
+              className="font-btn btn-gold-shimmer inline-flex items-center gap-2.5 px-7 sm:px-9 py-4 rounded-xl bg-gradient-to-r from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 hover:-translate-y-0.5 text-[#141210] text-sm sm:text-base font-bold tracking-wide shadow-[0_12px_32px_-8px_rgba(212,175,55,0.5)] transition-all duration-200 active:scale-[0.98] cursor-pointer group"
+            >
+              <Package className="w-5 h-5 text-[#141210] group-hover:scale-110 transition-transform shrink-0" />
+              <span>{EXPLORE_PRODUCTS_LABEL[currentLang]}</span>
+              <ArrowRight className="w-4 h-4 text-[#141210] group-hover:translate-x-1 transition-transform shrink-0" />
+            </a>
+
+            {/* Client Reviews Link */}
+            <a
+              href={CONTACTS.googleReviewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#F7DF94]/95 hover:text-[#F7DF94] hover:underline cursor-pointer group drop-shadow-sm"
+            >
+              <Star className="w-4 h-4 fill-current text-[#E5C158] group-hover:rotate-12 transition-transform shrink-0" />
+              <span>{t.hero.reviewsLink}</span>
+            </a>
           </div>
         </div>
       </div>

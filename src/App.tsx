@@ -22,7 +22,6 @@ import { FloatingActions } from './components/FloatingActions';
 import { QuoteSuccessModal } from './components/QuoteSuccessModal';
 import { ScrollReveal } from './components/ScrollReveal';
 import { CookingLoader } from './components/CookingLoader';
-import { NewYearWishesModal } from './components/NewYearWishesModal';
 import { WorldwideExportMenuPage } from './components/WorldwideExportMenuPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { Language } from './data/translations';
@@ -53,15 +52,10 @@ export default function App() {
     quoteId: string;
   } | null>(null);
 
-  // New Year wishes modal shown for 10s right after loading finishes
-  const [showNewYearWishes, setShowNewYearWishes] = useState<boolean>(false);
+  const [loaderDone, setLoaderDone] = useState<boolean>(false);
 
   const handleLoaderComplete = useCallback(() => {
-    setShowNewYearWishes(true);
-  }, []);
-
-  const handleCloseNewYearWishes = useCallback(() => {
-    setShowNewYearWishes(false);
+    setLoaderDone(true);
   }, []);
 
   const manualScrollUntilRef = useRef<number>(0);
@@ -98,14 +92,14 @@ export default function App() {
 
       // Ordered from bottom to top of the page
       const sections = [
-        { id: 'founder-story', navId: 'founder-story' },
         { id: 'faq-section', navId: 'faq-section' },
+        { id: 'founder-story', navId: 'founder-story' },
+        { id: 'our-ethos', navId: 'our-ethos' },
+        { id: 'worldwide-export', navId: 'worldwide-export' },
         { id: 'quote-section', navId: 'quote-section' },
         { id: 'menu-help', navId: 'quote-section' },
         { id: 'occasions', navId: 'occasions' },
         { id: 'testimonials', navId: 'testimonials' },
-        { id: 'worldwide-export', navId: 'worldwide-export' },
-        { id: 'our-ethos', navId: 'our-ethos' },
         { id: 'menu-list', navId: 'menu-list' },
         { id: 'hero', navId: 'hero' },
       ];
@@ -189,13 +183,6 @@ export default function App() {
       {/* Initial frosted-veil cooking reveal loader */}
       <CookingLoader onComplete={handleLoaderComplete} />
 
-      {/* Centered New Year 2027 wishes modal with firecrackers for 10 seconds after load */}
-      <NewYearWishesModal
-        isOpen={showNewYearWishes}
-        onClose={handleCloseNewYearWishes}
-        durationMs={10000}
-      />
-
       {/* Navigation Header with active tab tracking and cursor pointer */}
       <Navbar
         currentLang={currentLang}
@@ -210,41 +197,27 @@ export default function App() {
         <ScrollReveal immediate>
           <HeroSection
             currentLang={currentLang}
+            loaderDone={loaderDone}
             onPlanBudgetClick={() => scrollToSection('quote-section')}
           />
         </ScrollReveal>
 
-        {/* Full Catering Menu List */}
+        {/* 2. Full Catering Menu List */}
         <FullMenuList
           currentLang={currentLang}
           selectedDishes={selectedDishes}
           onToggleDish={handleToggleDish}
           activeCategoryId={activeMenuCategoryId}
           onSelectCategoryId={setActiveMenuCategoryId}
-          onExitMenu={() => scrollToSection('worldwide-export')}
+          onExitMenu={() => scrollToSection('testimonials')}
         />
 
-        {/* Sacred Culinary Philosophy: Our Ethos */}
-        <ScrollReveal>
-          <OurEthos currentLang={currentLang} />
-        </ScrollReveal>
-
-        {/* 3. Worldwide Exports */}
-        <ScrollReveal>
-          <WorldwideExport currentLang={currentLang} />
-        </ScrollReveal>
-
-        {/* 4. Testimonials: Client Experiences & Honest Reviews */}
+        {/* 3. Testimonials / Reviews (under Menu section) */}
         <ScrollReveal>
           <Testimonials currentLang={currentLang} />
         </ScrollReveal>
 
-        {/* Instagram Follow Strip for Daily Updates & Offers */}
-        <ScrollReveal>
-          <InstagramFollowBanner currentLang={currentLang} />
-        </ScrollReveal>
-
-        {/* 5. All Occasions */}
+        {/* 4. All Occasions (after Reviews) */}
         <ScrollReveal>
           <AllOccasions
             currentLang={currentLang}
@@ -252,12 +225,11 @@ export default function App() {
           />
         </ScrollReveal>
 
-        {/* Dedicated Menu Advisory leading into Get Quote */}
+        {/* 5. Get Quote Section (after Occasions) */}
         <ScrollReveal>
           <MenuAdvisory currentLang={currentLang} />
         </ScrollReveal>
 
-        {/* 6. Get Quote: Tailored Quote Form */}
         <ScrollReveal>
           <QuoteForm
             currentLang={currentLang}
@@ -268,7 +240,22 @@ export default function App() {
           />
         </ScrollReveal>
 
-        {/* 7. Frequently Asked Questions */}
+        {/* 6. Worldwide Parcel Section (after Get Quote) */}
+        <ScrollReveal>
+          <WorldwideExport currentLang={currentLang} />
+        </ScrollReveal>
+
+        {/* 7. Our Ethos Section (after Worldwide Parcel) */}
+        <ScrollReveal>
+          <OurEthos currentLang={currentLang} />
+        </ScrollReveal>
+
+        {/* 8. Founder Story (after Ethos) */}
+        <ScrollReveal>
+          <FounderStory currentLang={currentLang} />
+        </ScrollReveal>
+
+        {/* 9. Frequently Asked Questions */}
         <ScrollReveal>
           <FAQSection
             currentLang={currentLang}
@@ -276,9 +263,9 @@ export default function App() {
           />
         </ScrollReveal>
 
-        {/* 8. Founder Story (shifted after FAQ) */}
+        {/* 10. Instagram Follow Strip */}
         <ScrollReveal>
-          <FounderStory currentLang={currentLang} />
+          <InstagramFollowBanner currentLang={currentLang} />
         </ScrollReveal>
 
         {/* Reserve Auspicious Dates Early Banner */}

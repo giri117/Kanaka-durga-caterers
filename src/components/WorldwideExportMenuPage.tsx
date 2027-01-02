@@ -3,7 +3,10 @@ import {
   ArrowLeft,
   ArrowUp,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  ExternalLink,
   Globe,
   Mail,
   Minus,
@@ -13,14 +16,15 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
+  Star,
   Tag,
   Trash2,
   X,
 } from 'lucide-react';
 import {
+  BEST_SELLER_IDS,
   BULK_DISCOUNT_THRESHOLD_KG,
   EXPORT_CATEGORIES,
-  EXPORT_HERO_PARCEL_IMAGE,
   ExportCategoryId,
   ExportProduct,
   exportProductsCatalog,
@@ -34,6 +38,7 @@ import { generateQuoteId, trackEnquiryToDb } from '../utils/quoteTracker';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import { MenuDishImage } from './MenuDishImage';
 import { BrandLogo } from './BrandLogo';
+import { FoodGradeMark } from './FoodGradeMark';
 
 interface WorldwideExportMenuPageProps {
   currentLang: Language;
@@ -49,6 +54,7 @@ interface BasketItem {
   unitPrice: number;
   unitWeightKg: number;
   quantity: number;
+  isVeg: boolean;
   preOrderOnly?: boolean;
 }
 
@@ -113,13 +119,13 @@ const PAGE_COPY: Record<
     heroKicker: 'AUTHENTIC ANDHRA PRODUCTS · WORLDWIDE DELIVERY',
     heroTitle: 'Authentic Andhra Flavours, Delivered Worldwide',
     heroDesc:
-      'Explore authentic Andhra flavours, including Guntur chilli powder, traditional spice blends, vegetarian and non-vegetarian pickles, roasted podis, pure cow ghee and heritage sweets. Carefully packed for delivery to the USA, UK, Europe, UAE, Australia and other international destinations.',
-    gheeAlertTitle: 'Organic Desi Cow Ghee – Advance Orders Only',
+      'Authentic Andhra flavours — Guntur chilli powder, pure buffalo ghee from our own buffalos, Vetapalem farm cashews, veg & non-veg pickles, roasted podis, and heritage sweets. Zero preservatives added in our chilli powder, ghee, and cashews.',
+    gheeAlertTitle: 'Pure Buffalo Ghee – Advance Orders Only',
     gheeAlertDesc:
-      'Our Desi Cow Ghee is prepared fresh for each confirmed order and is free from Vanaspati and Dalda. We do not keep ready stock, so advance booking is required.',
+      'Obtained from our own buffalos, free from Vanaspati, Dalda & preservatives. Freshly prepared for each advance booking.',
     discountAlertTitle: 'Bulk Order Discounts – Orders Over 2 kg',
     discountAlertDesc: 'Bulk discounts are available on orders exceeding 2 kg.',
-    searchPh: 'Search products (Chilli Powder, Desi Ghee, Mango Pickle, Mutton Pickle, Kandi Podi, Laddu...)',
+    searchPh: 'Search products (Chilli Powder, Buffalo Ghee, Vetapalem Cashews, Mango Pickle, Laddu...)',
     packSizeLabel: 'Select Weight',
     qtyLabel: 'Quantity',
     perKgSuffix: 'per kg',
@@ -127,7 +133,7 @@ const PAGE_COPY: Record<
     addParcelBtn: 'Add to Parcel',
     addedParcelBtn: 'Added in Parcel',
     inParcelLabel: 'In Parcel',
-    vegLabel: 'Pure Veg',
+    vegLabel: 'Veg',
     nonVegLabel: 'Non-Veg',
     basketTitle: 'Your Export Parcel List',
     basketEmpty: 'Choose a pack size (250 g, 500 g or 1 kg), enter the quantity required and add products to build your export parcel.',
@@ -160,14 +166,14 @@ const PAGE_COPY: Record<
     heroKicker: 'అసలైన ఆంధ్ర ఉత్పత్తులు · ప్రపంచవ్యాప్త డెలివరీ',
     heroTitle: 'అసలైన ఆంధ్ర రుచులు, ప్రపంచవ్యాప్తంగా డెలివరీ',
     heroDesc:
-      'ప్రిజర్వేటివ్స్ లేని గుంటూరు కారం, వనస్పతి/డాల్డా లేని దేశీ ఆవు నెయ్యి, వెజ్ & నాన్-వెజ్ పచ్చళ్ళు, కారం పొడులు మరియు స్వచ్ఛమైన నేతి స్వీట్లు ప్రపంచవ్యాప్తంగా USA, UK, UAE, ఆస్ట్రేలియాకు ప్యాక్ చేయబడతాయి.',
-    gheeAlertTitle: 'ఆర్గానిక్ దేశీ నెయ్యి గమనిక (ముందస్తు ఆర్డర్ మాత్రమే)',
+      'ప్రిజర్వేటివ్స్ లేని గుంటూరు కారం, మా సొంత గేదెల స్వచ్ఛమైన గేదె నెయ్యి, వేటపాలెం తోటల జీడిపప్పు, వెజ్ & నాన్-వెజ్ పచ్చళ్ళు, కారం పొడులు మరియు నేతి స్వీట్లు.',
+    gheeAlertTitle: 'స్వచ్ఛమైన గేదె నెయ్యి (ముందస్తు ఆర్డర్ మాత్రమే)',
     gheeAlertDesc:
-      'మా ఆర్గానిక్ దేశీ నెయ్యిలో వనస్పతి లేదా డాల్డా ఉండదు. మేము సిద్ధంగా స్టాక్ ఉంచము — దయచేసి ముందుగానే ఆర్డర్ చేయండి.',
+      'మా సొంత గేదెల పాలతో, వనస్పతి/డాల్డా/ప్రిజర్వేటివ్స్ లేకుండా ఆర్డర్ తర్వాతే తాజాగా తయారు చేస్తాము.',
     discountAlertTitle: '2 కేజీల కంటే ఎక్కువ ఆర్డర్లపై తగ్గింపు',
     discountAlertDesc:
-      '2 కేజీలకు మించిన ఆర్డర్లకు ప్రత్యేక తగ్గింపు (డిస్కౌంట్) ఇవ్వబడుతుంది. 250g, 500g లేదా 1kg ఎంచుకుని కావలసిన సంఖ్యలో చేర్చండి.',
-    searchPh: 'పార్శిల్ వస్తువులు వెతకండి (కారం, నెయ్యి, మామిడి, మటన్, కంది పొడి...)',
+      '2 కేజీలకు మించిన ఆర్డర్లకు ప్రత్యేక తగ్గింపు (డిస్కౌంట్) ఇవ్వబడుతుంది.',
+    searchPh: 'వస్తువులు వెతకండి (కారం, గేదె నెయ్యి, వేటపాలెం జీడిపప్పు, మామిడి, మటన్...)',
     packSizeLabel: 'బరువు ఎంచుకోండి',
     qtyLabel: 'సంఖ్య (Qty)',
     perKgSuffix: '/ కేజీ',
@@ -208,14 +214,14 @@ const PAGE_COPY: Record<
     heroKicker: 'प्रामाणिक आंध्र उत्पाद · वर्ल्डवाइड डिलीवरी',
     heroTitle: 'प्रामाणिक आंध्र स्वाद, दुनिया भर में डिलीवरी',
     heroDesc:
-      'बिना प्रिजर्वेटिव वाला गुंटूर मिर्च पाउडर, वनस्पति/डालडा मुक्त देसी घी, वेज व नॉन-वेज आंध्र अचार, मसाला पोडी और शुद्ध घी की मिठाइयाँ USA, UK, UAE व विश्वभर में डिलीवरी के लिए तैयार।',
-    gheeAlertTitle: 'ऑर्गेनिक देसी घी सूचना (केवल प्री-ऑर्डर)',
+      'बिना प्रिजर्वेटिव गुंटूर मिर्च पाउडर, हमारी अपनी भैंसों का शुद्ध घी, वेटपालेम फार्म काजू, वेज व नॉन-वेज आंध्र अचार, मसाला पोडी और मिठाइयाँ।',
+    gheeAlertTitle: 'शुद्ध भैंस का घी (केवल प्री-ऑर्डर)',
     gheeAlertDesc:
-      'हमारा ऑर्गेनिक देसी घी वनस्पति और डालडा से 100% मुक्त है। हम तैयार स्टॉक नहीं रखते — कृपया पहले से ऑर्डर बुक करें।',
+      'हमारी अपनी भैंसों के दूध से बिना वनस्पति, डालडा व प्रिजर्वेटिव के बुकिंग पर ताज़ा तैयार।',
     discountAlertTitle: '2 किलो से अधिक ऑर्डर पर डिस्काउंट',
     discountAlertDesc:
-      '2 किग्रा से अधिक के ऑर्डर पर छूट दी जाएगी। 250g, 500g या 1kg चुनें और मनचाही मात्रा जोड़ें।',
-    searchPh: 'पार्सल आइटम खोजें (मिर्च पाउडर, देसी घी, आम, मटन, पोडी...)',
+      '2 किग्रा से अधिक के ऑर्डर पर छूट दी जाएगी।',
+    searchPh: 'आइटम खोजें (मिर्च पाउडर, भैंस का घी, वेटपालेम काजू, आम, मटन...)',
     packSizeLabel: 'वज़न चुनें',
     qtyLabel: 'मात्रा (Qty)',
     perKgSuffix: '/ किग्रा',
@@ -256,14 +262,14 @@ const PAGE_COPY: Record<
     heroKicker: 'உண்மையான ஆந்திர தயாரிப்புகள் · உலகளாவிய டெலிவரி',
     heroTitle: 'உண்மையான ஆந்திர சுவைகள், உலகம் முழுவதும் டெலிவரி',
     heroDesc:
-      'பிரிசர்வேட்டிவ் இல்லாத குண்டூர் மிளகாய் தூள், வனஸ்பதி/டால்டா இல்லாத சுத்தமான பசு நெய், சைவ மற்றும் அசைவ ஊறுகாய்கள், பொடிகள் மற்றும் இனிப்புகள் USA, UK, UAE, ஆஸ்திரேலியா ஆகிய நாடுகளுக்கு அனுப்பப்படும்.',
-    gheeAlertTitle: 'ஆர்கானிக் தேசி நெய் அறிவிப்பு (முன்பதிவு மட்டுமே)',
+      'பதப்படுத்தி இல்லாத குண்டூர் மிளகாய் தூள், எங்கள் எருமைகளின் தூய எருமை நெய், வேடபாலెం பண்ணை முந்திரி, சைவ மற்றும் அசைவ ஊறுகாய்கள், பொடிகள் மற்றும் இனிப்புகள்.',
+    gheeAlertTitle: 'தூய எருமை நெய் (முன்பதிவு மட்டுமே)',
     gheeAlertDesc:
-      'எங்கள் ஆர்கானிக் தேசி நெய் 100% வனஸ்பதி / டால்டா இல்லாதது. தயார் ஸ்டாக் இல்லை — முன்பதிவு செய்யும்போது புதிதாகத் தயாரிக்கப்படும்.',
+      'எங்கள் சொந்த எருமைகளின் பாலிலிருந்து வனஸ்பதி, டால்டா மற்றும் பதப்படுத்திகள் இன்றி புதிதாகத் தயாரிக்கப்படும்.',
     discountAlertTitle: '2 கிலோவிற்கு மேல் தள்ளுபடி',
     discountAlertDesc:
-      '2 கிலோவிற்கு அதிகமான ஆர்டர்களுக்கு சிறப்பு தள்ளுபடி வழங்கப்படும். 250g, 500g அல்லது 1kg தேர்வு செய்து எண்ணிக்கையை உள்ளிடவும்.',
-    searchPh: 'பொருட்களைத் தேடுங்கள் (மிளகாய் தூள், நெய், மாங்காய், மட்டன், பொடி...)',
+      '2 கிலோவிற்கு அதிகமான ஆர்டர்களுக்கு சிறப்பு தள்ளுபடி வழங்கப்படும்.',
+    searchPh: 'பொருட்களைத் தேடுங்கள் (மிளகாய் தூள், எருமை நெய், முந்திரி, மாங்காய்...)',
     packSizeLabel: 'எடை தேர்வு',
     qtyLabel: 'எண்ணிக்கை',
     perKgSuffix: '/ கிலோ',
@@ -304,14 +310,14 @@ const PAGE_COPY: Record<
     heroKicker: 'യഥാർത്ഥ ആന്ധ്ര ഉൽപ്പന്നങ്ങൾ · വേൾഡ്‌വൈഡ് ഡെലിവറി',
     heroTitle: 'യഥാർത്ഥ ആന്ധ്ര രുചികൾ, ലോകമെമ്പാടും ഡെലിവറി',
     heroDesc:
-      'പ്രിസർവേറ്റീവുകൾ ഇല്ലാത്ത ഗുണ്ടൂർ മുളകുപൊടി, വനസ്പതി/ഡാൽഡ ഇല്ലാത്ത ശുദ്ധമായ പശു നെയ്യ്, വെജ് & നോൺ-വെജ് അച്ചാറുകൾ, പൊടികൾ, പലഹാരങ്ങൾ എന്നിവ USA, UK, UAE, ഓസ്ട്രേലിയ എന്നിവിടങ്ങളിലേക്ക് അയക്കുന്നു.',
-    gheeAlertTitle: 'ഓർഗാനിക് ദേശി നെയ്യ് അറിയിപ്പ് (മുൻകൂർ ഓർഡർ മാത്രം)',
+      'പ്രിസർവേറ്റീവുകളില്ലാത്ത ഗുണ്ടൂർ മുളകുപൊടി, ഞങ്ങളുടെ എരുമകളുടെ ശുദ്ധമായ എരുമ നെയ്യ്, വേട്ടപ്പാലം ഫാം കശുവണ്ടി, വെജ് & നോൺ-വെജ് അച്ചാറുകൾ, പൊടികൾ, പലഹാരങ്ങൾ.',
+    gheeAlertTitle: 'ശുദ്ധമായ എരുമ നെയ്യ് (മുൻകൂർ ഓർഡർ മാത്രം)',
     gheeAlertDesc:
-      'ഞങ്ങളുടെ ഓർഗാനിക് ദേശി നെയ്യിൽ വനസ്പതിയും ഡാൽഡയും 100% ഇല്ല. റെഡി സ്റ്റോക്ക് സൂക്ഷിക്കാറില്ല — മുൻകൂർ ഓർഡർ പ്രകാരം പുതിയതായി തയ്യാറാക്കുന്നു.',
+      'ഞങ്ങളുടെ സ്വന്തം എരുമകളുടെ പാലിൽ നിന്ന് വനസ്പതി, ഡാൽഡ, പ്രിസർവേറ്റീവുകൾ ഇല്ലാതെ ഓർഡർ പ്രകാരം തയ്യാറാക്കുന്നു.',
     discountAlertTitle: '2 കിലോയിൽ കൂടുതൽ ഓർഡറുകൾക്ക് ഡിസ്കൗണ്ട്',
     discountAlertDesc:
-      '2 കിലോയിൽ കൂടുതലുള്ള ഓർഡറുകൾക്ക് പ്രത്യേക ഡിസ്കൗണ്ട് ലഭിക്കും. 250g, 500g അല്ലെങ്കിൽ 1kg തിരഞ്ഞെടുത്ത് ആവശ്യമായ എണ്ണം ചേർക്കുക.',
-    searchPh: 'ഉൽപ്പന്നങ്ങൾ തിരയുക (മുളകുപൊടി, നെയ്യ്, മാങ്ങാ, മട്ടൺ, പൊടി...)',
+      '2 കിലോയിൽ കൂടുതലുള്ള ഓർഡറുകൾക്ക് പ്രത്യേക ഡിസ്കൗണ്ട് ലഭിക്കും.',
+    searchPh: 'ഉൽപ്പന്നങ്ങൾ തിരയുക (മുളകുപൊടി, എരുമ നെയ്യ്, കശുവണ്ടി, മാങ്ങാ...)',
     packSizeLabel: 'ഭാരം തിരഞ്ഞെടുക്കുക',
     qtyLabel: 'എണ്ണം (Qty)',
     perKgSuffix: '/ കിലോ',
@@ -352,14 +358,14 @@ const PAGE_COPY: Record<
     heroKicker: 'ನೈಜ ಆಂಧ್ರ ಉತ್ಪನ್ನಗಳು · ವಿಶ್ವಾದ್ಯಂತ ವಿತರಣೆ',
     heroTitle: 'ನೈಜ ಆಂಧ್ರ ರುಚಿಗಳು, ವಿಶ್ವಾದ್ಯಂತ ವಿತರಣೆ',
     heroDesc:
-      'ಸಂರಕ್ಷಕ-ರಹಿತ ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ, ವನಸ್ಪತಿ/ಡಾಲ್ಡಾ ಇಲ್ಲದ ಶುದ್ಧ ದೇಸಿ ತುಪ್ಪ, ಸಸ್ಯಾಹಾರಿ & ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿಗಳು, ಪುಡಿಗಳು ಮತ್ತು ಸಿಹಿತಿಂಡಿಗಳನ್ನು USA, UK, UAE ಮತ್ತು ಆಸ್ಟ್ರೇಲಿಯಾಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.',
-    gheeAlertTitle: 'ಸಾವಯವ ದೇಸಿ ತುಪ್ಪದ ಸೂಚನೆ (ಮುಂಗಡ ಆರ್ಡರ್ ಮಾತ್ರ)',
+      'ಸಂರಕ್ಷಕ-ರಹಿತ ಗುಂಟೂರು ಮೆಣಸಿನ ಪುಡಿ, ನಮ್ಮ ಎಮ್ಮೆಗಳ ಶುದ್ಧ ಎಮ್ಮೆ ತುಪ್ಪ, ವೇಟಪಾಲೆಂ ತೋಟದ ಗೋಡಂಬಿ, ಸಸ್ಯಾಹಾರಿ & ಮಾಂಸಾಹಾರಿ ಉಪ್ಪಿನಕಾಯಿಗಳು, ಪುಡಿಗಳು ಮತ್ತು ಸಿಹಿತಿಂಡಿಗಳು.',
+    gheeAlertTitle: 'ಶುದ್ಧ ಎಮ್ಮೆ ತುಪ್ಪ (ಮುಂಗಡ ಆರ್ಡರ್ ಮಾತ್ರ)',
     gheeAlertDesc:
-      'ನಮ್ಮ ಸಾವಯವ ದೇಸಿ ತುಪ್ಪವು ವನಸ್ಪತಿ ಮತ್ತು ಡಾಲ್ಡಾದಿಂದ 100% ಮುಕ್ತವಾಗಿದೆ. ಸಿದ್ಧ ಸ್ಟಾಕ್ ಇರುವುದಿಲ್ಲ — ಮುಂಗಡ ಆರ್ಡರ್ ನಂತರವೇ ತಾಜಾವಾಗಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ.',
+      'ನಮ್ಮ ಸ್ವಂತ ಎಮ್ಮೆಗಳ ಹಾಲಿನಿಂದ ವನಸ್ಪತಿ, ಡಾಲ್ಡಾ ಮತ್ತು ಸಂರಕ್ಷಕಗಳಿಲ್ಲದೆ ಆರ್ಡರ್ ನಂತರವೇ ತಾಜಾವಾಗಿ ತಯಾರಿಸಲಾಗುತ್ತದೆ.',
     discountAlertTitle: '2 ಕೆಜಿ ಮೇಲಿನ ಆರ್ಡರ್‌ಗಳಿಗೆ ರಿಯಾಯಿತಿ',
     discountAlertDesc:
-      '2 ಕೆಜಿಗಿಂತ ಹೆಚ್ಚಿನ ಆರ್ಡರ್‌ಗಳಿಗೆ ವಿಶೇಷ ರಿಯಾಯಿತಿ ನೀಡಲಾಗುವುದು. 250g, 500g ಅಥವಾ 1kg ಆಯ್ಕೆ ಮಾಡಿ ಬೇಕಾದ ಪ್ರಮಾಣ ಸೇರಿಸಿ.',
-    searchPh: 'ಉತ್ಪನ್ನಗಳನ್ನು ಹುಡುಕಿ (ಮೆಣಸಿನ ಪುಡಿ, ತುಪ್ಪ, ಮಾವಿನಕಾಯಿ, ಮಟನ್, ಪುಡಿ...)',
+      '2 ಕೆಜಿಗಿಂತ ಹೆಚ್ಚಿನ ಆರ್ಡರ್‌ಗಳಿಗೆ ವಿಶೇಷ ರಿಯಾಯಿತಿ ನೀಡಲಾಗುವುದು.',
+    searchPh: 'ಉತ್ಪನ್ನಗಳನ್ನು ಹುಡುಕಿ (ಮೆಣಸಿನ ಪುಡಿ, ಎಮ್ಮೆ ತುಪ್ಪ, ಗೋಡಂಬಿ, ಮಾವಿನಕಾಯಿ...)',
     packSizeLabel: 'ತೂಕ ಆಯ್ಕೆ',
     qtyLabel: 'ಪ್ರಮಾಣ (Qty)',
     perKgSuffix: '/ ಕೆಜಿ',
@@ -402,7 +408,8 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
 }) => {
   const c = PAGE_COPY[currentLang];
 
-  const [activeCategory, setActiveCategory] = useState<ExportCategoryId>('all');
+  const [activeCategory, setActiveCategory] = useState<ExportCategoryId>('best-sellers');
+  const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'nonveg'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPackByProduct, setSelectedPackByProduct] = useState<Record<string, string>>({});
   const [pendingQtyByKey, setPendingQtyByKey] = useState<Record<string, number>>({});
@@ -418,7 +425,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
   const headerRef = useRef<HTMLElement>(null);
   const filterBarRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(60);
-  const [filterHeight, setFilterHeight] = useState(112);
+  const [filterHeight, setFilterHeight] = useState(68);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -448,7 +455,10 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
   };
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: exportProductsCatalog.length };
+    const counts: Record<string, number> = {
+      all: exportProductsCatalog.length,
+      'best-sellers': exportProductsCatalog.filter(item => item.isBestSeller).length,
+    };
     for (const item of exportProductsCatalog) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
@@ -458,12 +468,21 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return exportProductsCatalog.filter(item => {
-      if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+      if (activeCategory === 'best-sellers') {
+        if (!item.isBestSeller) return false;
+      } else if (activeCategory !== 'all' && item.category !== activeCategory) {
+        return false;
+      }
+      if (dietFilter === 'veg' && !item.isVeg) return false;
+      if (dietFilter === 'nonveg' && item.isVeg) return false;
       if (!q) return true;
       const haystack = [
         item.name.en,
         item.name.te,
         item.name.hi,
+        item.name.ta,
+        item.name.ml,
+        item.name.kn,
         item.description.en,
         item.description.te,
         item.description.hi,
@@ -472,17 +491,35 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, dietFilter, searchQuery]);
 
   const groupedSections = useMemo(() => {
-    return EXPORT_CATEGORIES.filter(cat => cat.id !== 'all')
+    if (activeCategory === 'best-sellers') {
+      const bestSellerMeta = EXPORT_CATEGORIES.find(cat => cat.id === 'best-sellers');
+      const ordered = [...filteredProducts].sort((a, b) => {
+        const ai = BEST_SELLER_IDS.indexOf(a.id);
+        const bi = BEST_SELLER_IDS.indexOf(b.id);
+        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+      });
+      return ordered.length > 0
+        ? [
+            {
+              id: 'best-sellers' as ExportCategoryId,
+              label: bestSellerMeta?.label[currentLang] || 'Best Sellers',
+              items: ordered,
+            },
+          ]
+        : [];
+    }
+
+    return EXPORT_CATEGORIES.filter(cat => cat.id !== 'all' && cat.id !== 'best-sellers')
       .map(cat => ({
         id: cat.id,
         label: cat.label[currentLang],
         items: filteredProducts.filter(item => item.category === cat.id),
       }))
       .filter(section => section.items.length > 0);
-  }, [filteredProducts, currentLang]);
+  }, [activeCategory, filteredProducts, currentLang]);
 
   const totalUnits = useMemo(
     () => basket.reduce((sum, item) => sum + item.quantity, 0),
@@ -537,6 +574,7 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
           unitPrice,
           unitWeightKg,
           quantity: safeQty,
+          isVeg: item.isVeg,
           preOrderOnly: item.preOrderOnly,
         },
       ];
@@ -726,6 +764,20 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
             </div>
 
             <a
+              href={CONTACTS.googleReviewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#141210] border border-[#F7DF94]/60 text-xs font-bold shadow-sm transition-colors shrink-0"
+              aria-label="Read Google Reviews"
+              title="Read Google Reviews"
+            >
+              <Star className="w-3.5 h-3.5 fill-current shrink-0" />
+              <span className="hidden sm:inline">4.8 Reviews</span>
+              <span className="sm:hidden">Reviews</span>
+              <ExternalLink className="w-3 h-3 opacity-80 hidden md:inline shrink-0" />
+            </a>
+
+            <a
               href="#parcel-basket"
               className="font-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#256D47] hover:bg-[#1E5838] text-white text-xs tabular-nums transition-colors"
             >
@@ -741,102 +793,229 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 pb-24 space-y-8">
-        {/* Hero Overview Card */}
-        <section className="rounded-3xl bg-[#181613] border border-[#D4AF37]/30 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-4">
-            <span className="font-small-label inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#6EE7B7]">
-              <Globe className="w-3.5 h-3.5" />
-              <span>{c.heroKicker}</span>
-            </span>
-
-            <h1 className="font-display-lg text-2xl sm:text-3xl lg:text-4xl text-[#F7F1E5] leading-tight">
-              {c.heroTitle}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-[#D4C8B6] leading-relaxed">
-              {c.heroDesc}
-            </p>
-
-            {/* Prior Order Notice for Organic Desi Ghee */}
-            <div className="p-4 rounded-xl bg-[#241C11] border border-[#D4AF37]/50 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#F7DF94]">
-                <Clock className="w-4 h-4 text-[#E5C158] shrink-0" />
-                <span>{c.gheeAlertTitle}</span>
-              </div>
-              <p className="text-xs text-[#E8DBC5] leading-relaxed">
-                {c.gheeAlertDesc}
-              </p>
-            </div>
-
-            {/* Bulk Discount Banner */}
-            <div className="p-4 rounded-xl bg-[#14261C] border border-[#34D399]/50 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#6EE7B7]">
-                <Tag className="w-4 h-4 text-[#34D399] shrink-0" />
-                <span>{c.discountAlertTitle}</span>
-              </div>
-              <p className="text-xs text-[#D1FAE5] leading-relaxed">
-                {c.discountAlertDesc}
-              </p>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 space-y-5 sm:space-y-6">
+        {/* Compact Key Notices Strip (Replaces Full Hero Section) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="px-4 py-3 rounded-xl bg-[#201910] border border-[#D4AF37]/40 flex items-start gap-2.5">
+            <Clock className="w-4 h-4 text-[#E5C158] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#F7DF94] leading-snug">{c.gheeAlertTitle}</p>
+              <p className="text-[11px] text-[#E8DBC5] leading-snug mt-0.5">{c.gheeAlertDesc}</p>
             </div>
           </div>
 
-          <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full bg-[#0E0D0B] border-t lg:border-t-0 lg:border-l border-[#2B2419]">
-            <MenuDishImage
-              src={EXPORT_HERO_PARCEL_IMAGE}
-              alt={c.brandTitle}
-              loaderSize="md"
-              className="w-full h-full object-cover"
-            />
+          <div className="px-4 py-3 rounded-xl bg-[#132219] border border-[#34D399]/40 flex items-start gap-2.5">
+            <Tag className="w-4 h-4 text-[#34D399] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#6EE7B7] leading-snug">{c.discountAlertTitle}</p>
+              <p className="text-[11px] text-[#D1FAE5] leading-snug mt-0.5">{c.discountAlertDesc}</p>
+            </div>
           </div>
         </section>
 
-        {/* Sticky Filter Bar: Categories + Search */}
-        <section
-          ref={filterBarRef}
-          style={{ top: `${headerHeight}px` }}
-          className="sticky z-30 bg-[#181613]/95 backdrop-blur-md rounded-2xl border border-[#332B1E] shadow-lg shadow-black/40 p-3 sm:p-4 space-y-2.5 sm:space-y-3"
-        >
-          <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap gap-2 [scrollbar-width:thin]">
+        {/* Image-Based Square Category Menu Cards — Horizontal Scroll Row */}
+        <section aria-label="Product categories" className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-small-label text-[11px] uppercase tracking-widest text-[#E5C158]">
+              Categories
+            </span>
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={e => {
+                  const row = e.currentTarget.closest('section')?.querySelector('[data-category-row="true"]');
+                  row?.scrollBy({ left: -360, behavior: 'smooth' });
+                }}
+                className="w-7 h-7 rounded-lg bg-[#1C1915] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#332B1E] flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll categories left"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={e => {
+                  const row = e.currentTarget.closest('section')?.querySelector('[data-category-row="true"]');
+                  row?.scrollBy({ left: 360, behavior: 'smooth' });
+                }}
+                className="w-7 h-7 rounded-lg bg-[#1C1915] hover:bg-[#D4AF37] text-[#E5C158] hover:text-[#141210] border border-[#332B1E] flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll categories right"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+          <div
+            data-category-row="true"
+            className="flex flex-nowrap overflow-x-auto gap-3 pb-2 snap-x snap-mandatory [scrollbar-width:thin]"
+          >
             {EXPORT_CATEGORIES.map(cat => {
               const isActive = activeCategory === cat.id;
+              const mosaic = cat.images && cat.images.length >= 3 ? cat.images.slice(0, 4) : [cat.image];
+              const isThreeTile = mosaic.length === 3;
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`group relative aspect-square w-[156px] sm:w-[178px] lg:w-[196px] shrink-0 snap-start rounded-xl overflow-hidden text-left bg-[#11100E] cursor-pointer transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
                     isActive
-                      ? 'bg-[#D4AF37] text-[#141210]'
-                      : 'bg-[#141210] text-[#D4C8B6] border border-[#2E261B] hover:border-[#D4AF37]/50 hover:text-[#F7DF94]'
+                      ? 'border-2 border-[#D4AF37] ring-2 ring-[#D4AF37]/40 shadow-lg shadow-[#D4AF37]/20'
+                      : 'border border-[#332B1E] hover:border-[#D4AF37]/65'
                   }`}
                 >
-                  {cat.label[currentLang]} ({categoryCounts[cat.id] || 0})
+                  {mosaic.length >= 3 ? (
+                    <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-[2px] bg-[#11100E]">
+                      {mosaic.map((src, idx) => (
+                        <div
+                          key={`${cat.id}-${idx}`}
+                          className={`relative min-w-0 min-h-0 overflow-hidden bg-[#1A1713] ${
+                            isThreeTile && idx === 0 ? 'col-span-2' : ''
+                          }`}
+                        >
+                          <MenuDishImage
+                            src={src}
+                            alt={`${cat.label[currentLang]} item ${idx + 1}`}
+                            loaderSize="sm"
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0">
+                      <MenuDishImage
+                        src={cat.image}
+                        alt={cat.label[currentLang]}
+                        loaderSize="sm"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <div
+                    className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
+                      isActive
+                        ? 'bg-gradient-to-t from-black/95 via-black/45 to-black/10'
+                        : 'bg-gradient-to-t from-black/92 via-black/40 to-black/10 group-hover:via-black/25'
+                    }`}
+                  />
+                  {isActive && (
+                    <span className="pointer-events-none absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-[#D4AF37] text-[#141210] flex items-center justify-center shadow-md">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                  )}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 sm:p-3.5 flex flex-col justify-end">
+                    <span
+                      className={`block text-xs sm:text-sm font-bold leading-snug line-clamp-2 drop-shadow ${
+                        isActive ? 'text-[#F7DF94]' : 'text-[#F7F1E5]'
+                      }`}
+                    >
+                      {cat.label[currentLang]}
+                    </span>
+                    <span className="block text-[10px] sm:text-[11px] font-medium text-[#E0D4C1] tabular-nums mt-0.5">
+                      {categoryCounts[cat.id] || 0}{' '}
+                      {(categoryCounts[cat.id] || 0) === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
                 </button>
               );
             })}
           </div>
+        </section>
 
-          <div className="relative">
-            <Search className="w-4 h-4 text-[#A89984] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder={c.searchPh}
-              className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-[#11100E] border border-[#332B1E] focus:border-[#D4AF37] text-sm text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none"
-            />
-            {searchQuery && (
+        {/* Sticky Search & Filtering Toolbar (Stays pinned under header on scroll — packaging page only) */}
+        <section
+          ref={filterBarRef}
+          style={{ top: `${headerHeight}px` }}
+          className="sticky z-30 bg-[#181613]/95 backdrop-blur-md rounded-xl border border-[#D4AF37]/40 shadow-[0_12px_30px_rgba(0,0,0,0.55)] p-2.5 sm:p-3 space-y-2.5"
+        >
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-[#A89984] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder={c.searchPh}
+                className="w-full pl-10 pr-9 py-2 rounded-lg bg-[#11100E] border border-[#332B1E] focus:border-[#D4AF37] text-xs sm:text-sm text-[#F7F1E5] placeholder:text-[#8E7F6B] outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A89984] hover:text-[#F7F1E5] cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Standard Food-Grade Veg / Non-Veg Filter Controls */}
+            <div
+              className="flex items-center gap-1 p-1 rounded-lg bg-[#11100E] border border-[#332B1E] shrink-0 self-start sm:self-auto"
+              role="group"
+              aria-label="Filter by Veg or Non-Veg"
+            >
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A89984] hover:text-[#F7F1E5] cursor-pointer"
-                aria-label="Clear search"
+                onClick={() => setDietFilter('all')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  dietFilter === 'all'
+                    ? 'bg-[#D4AF37] text-[#141210]'
+                    : 'text-[#D4C8B6] hover:text-[#F7DF94]'
+                }`}
               >
-                <X className="w-4 h-4" />
+                All
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setDietFilter('veg')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  dietFilter === 'veg'
+                    ? 'bg-[#163122] text-[#86EFAC] border border-[#16A34A]/60'
+                    : 'text-[#D4C8B6] hover:text-[#86EFAC] border border-transparent'
+                }`}
+              >
+                <FoodGradeMark isVeg size="sm" label={c.vegLabel} />
+                <span>{c.vegLabel}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setDietFilter('nonveg')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  dietFilter === 'nonveg'
+                    ? 'bg-[#311616] text-[#FCA5A5] border border-[#DC2626]/60'
+                    : 'text-[#D4C8B6] hover:text-[#FCA5A5] border border-transparent'
+                }`}
+              >
+                <FoodGradeMark isVeg={false} size="sm" label={c.nonVegLabel} />
+                <span>{c.nonVegLabel}</span>
+              </button>
+            </div>
           </div>
+
+          {/* Quick Category Filter Buttons (appears immediately on scroll when top square cards move out of view) */}
+          {showScrollTop && (
+            <div className="flex flex-nowrap overflow-x-auto gap-1.5 pt-1.5 border-t border-[#2E271C] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {EXPORT_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                return (
+                  <button
+                    key={`sticky-${cat.id}`}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                      isActive
+                        ? 'bg-[#D4AF37] text-[#141210] border-[#D4AF37]'
+                        : 'bg-[#141210] text-[#D4C8B6] border-[#332B1E] hover:border-[#D4AF37]/50 hover:text-[#F7DF94]'
+                    }`}
+                  >
+                    {cat.label[currentLang]}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* Main Grid: Products Catalog (8 cols) + Sticky Parcel Basket (4 cols) */}
@@ -895,30 +1074,29 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                               loading="lazy"
                               decoding="async"
                             />
-                            <span
-                              className="absolute top-3 left-3 w-6 h-6 rounded-md bg-[#11100E]/85 border border-[#332B1E] flex items-center justify-center"
-                              title={item.isVeg ? c.vegLabel : c.nonVegLabel}
-                            >
-                              <span
-                                className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center ${
-                                  item.isVeg ? 'border-[#34D399]' : 'border-[#E06C4D]'
-                                }`}
-                              >
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full ${
-                                    item.isVeg ? 'bg-[#34D399]' : 'bg-[#E06C4D]'
-                                  }`}
-                                />
-                              </span>
-                            </span>
-
-                            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-[#11100E]/90 border border-[#D4AF37]/50 text-xs font-bold text-[#F7DF94] tabular-nums">
-                              {formatINR(item.pricePerKg)} {c.perKgSuffix}
-                            </span>
+                            <div className="absolute top-3 left-3">
+                              <FoodGradeMark
+                                isVeg={item.isVeg}
+                                showText
+                                label={item.isVeg ? c.vegLabel : c.nonVegLabel}
+                              />
+                            </div>
                           </div>
 
                           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
                             <div className="space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                {item.isBestSeller && activeCategory !== 'best-sellers' ? (
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5C158]">
+                                    Best Seller
+                                  </span>
+                                ) : (
+                                  <span />
+                                )}
+                                <span className="text-xs font-bold text-[#F7DF94] tabular-nums shrink-0">
+                                  {formatINR(item.pricePerKg)} {c.perKgSuffix}
+                                </span>
+                              </div>
                               <h3 className="font-serif text-base sm:text-lg font-semibold text-[#F7F1E5] leading-snug">
                                 {item.name[currentLang]}
                               </h3>
@@ -1129,10 +1307,17 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#F7F1E5] leading-snug">
-                            {item.productName}
-                          </p>
-                          <p className="text-[11px] text-[#E5C158] tabular-nums">
+                          <div className="flex items-center gap-1.5">
+                            <FoodGradeMark
+                              isVeg={item.isVeg}
+                              size="sm"
+                              label={item.isVeg ? c.vegLabel : c.nonVegLabel}
+                            />
+                            <p className="font-semibold text-[#F7F1E5] leading-snug truncate">
+                              {item.productName}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-[#E5C158] tabular-nums pl-5">
                             {item.packSize} · {formatINR(item.unitPrice)} each
                             {item.preOrderOnly ? ' · Pre-Order' : ''}
                           </p>
@@ -1376,10 +1561,36 @@ export const WorldwideExportMenuPage: React.FC<WorldwideExportMenuPageProps> = (
                 <Phone className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
                 <span>{c.callDeskBtn}</span>
               </a>
+
+              <a
+                href={CONTACTS.googleReviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-btn w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#221D15] hover:bg-[#D4AF37] text-[#F7DF94] hover:text-[#141210] border border-[#D4AF37]/50 text-xs transition-colors"
+              >
+                <Star className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span>4.8 ★ Read Google Reviews</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
             </div>
           </aside>
         </div>
       </main>
+
+      {/* Fixed Right-Side Reviews Redirecting Tab (Visible on all screens — Packaging Page Only) */}
+      <a
+        href={CONTACTS.googleReviewsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex fixed right-0 top-1/2 -translate-y-1/2 z-50 flex-col items-center gap-1.5 py-3 px-2 rounded-l-xl bg-gradient-to-b from-[#C89B3C] via-[#E5C158] to-[#C89B3C] hover:brightness-110 text-[#141210] border border-r-0 border-[#F7DF94]/70 shadow-[0_8px_24px_rgba(0,0,0,0.65)] transition-all cursor-pointer"
+        aria-label="Read Google Reviews"
+        title="Read Google Reviews"
+      >
+        <Star className="w-4 h-4 fill-current shrink-0" />
+        <span className="font-btn text-[10px] font-bold tracking-[0.14em] uppercase [writing-mode:vertical-rl] rotate-180">
+          Reviews · 4.8
+        </span>
+      </a>
 
       {/* Scroll to Top Up Arrow Button (matches main page FloatingActions) */}
       {showScrollTop && (
